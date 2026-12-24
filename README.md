@@ -2,7 +2,7 @@
 
 En levande trädgård som växer av Toms dagar: varje dag med något han bryr sig om blir en växt, varje månad är en egen trädgård. Inga svitar, poäng, påminnelser eller dåligt samvete.
 
-**Status:** förslag 2 med loggning och inloggning är byggt och testat mot emulator (2026-12-24). Kvar: Firebase-projektet och publicering, därefter Journal-import, Apple Hälsa och Flippa.
+**Status:** förslag 2 med loggning och inloggning är byggt och testat mot emulator (2026-12-24). Live på https://tom-airaksinen.github.io/tradgarden/. Kvar: Firebase-projektet, därefter Journal-import, Apple Hälsa och Flippa.
 
 **Förlaga:** [J&JS 001 Trädgården, text 1.4](https://johnandjulius.com/sv/catalog/001-garden.md), av Toms bror John. Metoden inspirerar, ytan kopieras inte (inte hans arter, ruin eller utseende). Avsnitt 7 är checklistan för klart, avsnitt 9 är inristningen som ska in i koden från första filen.
 
