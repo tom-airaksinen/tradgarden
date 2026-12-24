@@ -8,7 +8,7 @@ await c.addInitScript(()=>{window.__svar='granted';Object.defineProperty(Notific
 let post=[],nere=false;await c.route('http://localhost:8790/**',r=>{if(nere)return r.abort();post.push([new URL(r.request().url()).pathname,r.request().postDataJSON()]);return r.fulfill({json:{ok:true},headers:{'Access-Control-Allow-Origin':'*'}})});
 const pren=()=>post.filter(q=>q[0]==='/prenumerera').at(-1)?.[1]||{};
 const p=await c.newPage();p.on('pageerror',e=>{console.log('sidfel',e.message);fel++});const redo=()=>p.waitForFunction('window.__bilder>5',null,{timeout:40000});
-await p.goto('http://localhost:8137/?sw&push');await redo();await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>1));
+await p.goto('http://localhost:8137/?sw&push&utanmoln');await redo();await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>1));
 await p.click('#logga');await p.click('text=Börja med mina dagar');await p.click('#l-klar');await p.waitForTimeout(500);await p.click('#mer');
 ok('avstängt från början',!await p.isChecked('#p-morgon')&&!await p.isChecked('#p-kvall')&&!post.length);
 await p.evaluate(()=>window.__svar='denied');await p.click('#p-kvall');await p.waitForTimeout(300);ok('nekad behörighet förklaras',(await p.innerText('#paminn .not')).includes('Inställningar')&&!await p.isChecked('#p-kvall'));
@@ -20,5 +20,6 @@ post=[];await p.click('#logga');await p.fill('#l-tack','Lugnet');await p.click('
 post=[];await p.click('#logga');await p.click('#l-bak');await p.fill('#l-tack','Gårdag');await p.click('#l-klar');await p.waitForTimeout(500);ok('gårdagen påverkar inte dagens',!post.length,JSON.stringify(post));
 await p.evaluate(async()=>(await caches.open('tradgarden-flagga')).put('notis',new Response(String(Date.now()))));await p.reload();await redo();await p.waitForTimeout(2200);ok('tryck på notis öppnar dagens kort',await p.isVisible('#logg')&&await p.inputValue('#l-tack')==='Lugnet');await p.click('#l-klar');
 await p.click('#mer');ok('inställningen minns',await p.inputValue('#pt-kvall')==='20:15');post=[];await p.click('#p-kvall');await p.waitForTimeout(300);await p.click('#p-morgon');await p.waitForTimeout(300);ok('båda av: prenumerationen avslutas',post.at(-1)[0]==='/avsluta');
-const q=await c.newPage();await q.goto('http://localhost:8137/');await q.waitForFunction('window.__bilder>5');await q.click('#mer');ok('syns även utan testläge',await q.locator('#paminn').count()===1);
+const q=await c.newPage();await q.goto('http://localhost:8137/?utanmoln');await q.waitForFunction('window.__bilder>5');await q.click('#mer');ok('syns även utan push i adressen',await q.locator('#paminn').count()===1);
+const v=await(await b.newContext()).newPage();await v.goto('http://localhost:8137/');await v.waitForFunction('window.__bilder>5');await v.evaluate(()=>localStorage.setItem('tradgarden.dagar','{"2026-12-20":{"habits":{"dopp":1}}}'));await v.click('#mer');ok('inloggning erbjuds och väntande dagar nämns',await v.isVisible('#m-losen')&&(await v.innerText('#m-inne')).includes('följer med när du loggar in'));
 await b.close();console.log(fel?fel+' FEL':'ALLT GRÖNT');process.exit(fel?1:0);

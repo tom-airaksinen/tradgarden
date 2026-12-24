@@ -4,7 +4,7 @@ import {KONFIG} from './firebase-config.js';
 import {VANOR} from './dagar.js';
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/',NL='tradgarden.lage',ND='tradgarden.dagar';
 const lokalt=['localhost','127.0.0.1'].includes(location.hostname),EMU=lokalt&&new URLSearchParams(location.search).has('emulator');
-const konf=EMU?{apiKey:'demo',projectId:'demo-tradgarden',authDomain:'localhost'}:KONFIG;
+const konf=EMU?{apiKey:'demo',projectId:'demo-tradgarden',authDomain:'localhost'}:lokalt&&new URLSearchParams(location.search).has('utanmoln')?null:KONFIG;
 const las=k=>{try{return localStorage.getItem(k)}catch{return null}},skriv=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}};
 let dagar=new Map(),lyssna=()=>{},fb=null,avsluta=null;
 export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,
@@ -22,6 +22,8 @@ export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,
   // Ett dokument per bild, så att dagarna går snabbt att hämta och bilderna bara läses när de visas.
   sparaFoto(id,dag,blob){if(this.lage!=='moln')throw Error('Logga in först.');return blob.arrayBuffer().then(b=>fb.f.setDoc(fb.foto(id),{dag,typ:'image/jpeg',bild:fb.f.Bytes.fromUint8Array(new Uint8Array(b))}))},
   async foto(id){if(this.lage!=='moln')return null;let s;try{s=await fb.f.getDocFromCache(fb.foto(id))}catch{s=await fb.f.getDoc(fb.foto(id))}const q=s.data();return q?URL.createObjectURL(new Blob([q.bild.toUint8Array()],{type:'image/jpeg'})):null},
+  // Dagar som skrevs på enheten före inloggningen och väntar på att följa med.
+  vantar(){try{return Object.keys(JSON.parse(las(ND)||'{}')).length}catch{return 0}},
   borjaLokalt(){skriv(NL,'lokal');this.lage='lokal';lasLokalt();lyssna()},
   async starta(cb){lyssna=cb;const l=las(NL);if(l==='lokal'&&!konf){this.lage='lokal';lasLokalt();return}
     if(l==='moln'&&konf)try{await Promise.race([anslut().then(()=>fb.klar),new Promise(r=>setTimeout(r,6000))])}catch(e){this.fel='Kunde inte nå inloggningen. Är du uppkopplad?'}},

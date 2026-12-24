@@ -40,6 +40,7 @@ const FEL={'auth/invalid-credential':'Fel e-post eller lösenord.','auth/wrong-p
 export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>el('p',{textContent:t}),knapp=(t,f,k='')=>{const b=el('button',{type:'button',className:'knapp '+k,textContent:t});b.onclick=()=>f(b);return b},fel=el('p',{className:'fel',role:'alert'});
   if(lager.lage==='demo'){
     m.append(el('h2',{textContent:'Din egen trädgård'}),p('Det du ser nu växer av påhittade dagar.'));
+    if(lager.harMoln&&lager.vantar())m.append(p('Dagarna du redan har skrivit finns kvar på den här enheten. De följer med när du loggar in.'));
     if(lager.harMoln){const e=el('input',{type:'email',id:'m-epost',autocomplete:'username',required:true}),l=el('input',{type:'password',id:'m-losen',autocomplete:'current-password',required:true}),b=el('button',{className:'knapp fylld',textContent:'Logga in'});
       const f=el('form',{},el('label',{htmlFor:'m-epost',textContent:'E-post'}),e,el('label',{htmlFor:'m-losen',textContent:'Lösenord'}),l,b);
       f.onsubmit=async x=>{x.preventDefault();b.disabled=true;b.textContent='Loggar in…';fel.textContent='';try{await lager.loggaIn(e.value.trim(),l.value);$('meny').close()}catch(q){fel.textContent=FEL[q.code]||q.message||'Det gick inte att logga in.'}b.disabled=false;b.textContent='Logga in'};
