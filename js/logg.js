@@ -8,7 +8,7 @@ const $=i=>document.getElementById(i),iso=d=>d.toLocaleDateString('sv-SE');
 const el=(t,a={},...b)=>{const e=document.createElement(t);for(const k in a)k in e&&k!=='list'?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...b);return e};
 const MAX={traning:600,lasning:600,somn:24};
 let dag,sparar=null,innan='',klarCb=()=>{};
-export const oppen=()=>$('logg').open||$('meny').open||$('storbild').open;
+export const oppen=()=>$('logg').open||$('meny').open||$('storbild').open||$('oversikt').open;
 const status=t=>$('sparat').textContent=t;
 function spara(q){status('Sparar…');const nr=spara.nr=(spara.nr||0)+1;
   const p=lager.satt(dag,q);meddela(lager.dag(dag));if(!navigator.onLine&&lager.lage==='moln'){p.catch(()=>{});status('Sparat här, laddas upp när du får nät');return}
@@ -39,7 +39,7 @@ export function byggLogg(klar){klarCb=klar;
   $('storbild').onclick=()=>$('storbild').close();
   for(const d of[$('logg'),$('meny')])d.onclick=e=>{if(e.target===d)d.close()}}
 // Startas när dagarna är inlästa, annars öppnas inloggningen i stället för dagens kort.
-export const startaNotiser=()=>vidNotis(()=>{for(const d of[$('meny'),$('storbild')])if(d.open)d.close();if(!$('logg').open)oppnaLogg()});
+export const startaNotiser=()=>vidNotis(()=>{for(const d of[$('meny'),$('storbild'),$('oversikt')])if(d.open)d.close();if(!$('logg').open)oppnaLogg()});
 // Bilderna till en dag, hämtade först när kortet visas.
 export function bildrad(ids,taBort){const r=el('div',{className:'bilder'});for(const id of ids){const b=el('button',{type:'button',ariaLabel:'Visa bilden större'});r.append(b);lager.foto(id).then(u=>{if(!u){b.remove();return}b.append(el('img',{src:u,alt:''}));b.onclick=()=>{$('storbild').replaceChildren(el('img',{src:u,alt:'Bild från dagen'}));if(taBort){const t=el('button',{type:'button',className:'knapp tabort',textContent:'Ta bort bilden'});t.onclick=e=>{e.stopPropagation();if(!t.dataset.saker){t.dataset.saker=1;t.textContent='Tryck igen för att ta bort';return}$('storbild').close();taBort(id)};$('storbild').append(t)}$('storbild').showModal()}},()=>b.remove())}return r}
 const FEL={'auth/invalid-credential':'Fel e-post eller lösenord.','auth/wrong-password':'Fel e-post eller lösenord.','auth/user-not-found':'Fel e-post eller lösenord.','auth/invalid-email':'E-postadressen ser inte rätt ut.','auth/too-many-requests':'För många försök. Vänta en stund.','auth/network-request-failed':'Ingen kontakt. Är du uppkopplad?'};

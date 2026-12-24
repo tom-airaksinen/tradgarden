@@ -20,7 +20,7 @@
 <canvas id="scen" aria-label="En japansk trädgård som växer av dagarna"></canvas>
 <header>
   <button id="forra" aria-label="Föregående månad">‹</button>
-  <h1 id="manad" aria-live="polite"></h1>
+  <h1><button id="manad" aria-haspopup="dialog" aria-live="polite"></button></h1>
   <button id="nasta" aria-label="Nästa månad">›</button>
 </header>
 <p id="pahittat">Påhittade dagar</p>
@@ -36,6 +36,11 @@
   <div id="l-bilder"></div><label for="l-foto" id="l-fotoknapp" class="knapp">Lägg till bild<input type="file" id="l-foto" accept="image/*" multiple></label>
   <div id="l-gjort"></div><div id="l-vanor"></div>
   <div class="fot"><span id="sparat" role="status"></span><button type="button" id="l-klar" class="knapp fylld">Klart</button></div>
+</dialog>
+<dialog id="oversikt" aria-labelledby="o-manad">
+  <div class="o-topp"><button type="button" id="o-forra" aria-label="Föregående månad">‹</button><h2 id="o-manad"></h2><button type="button" id="o-nasta" aria-label="Nästa månad">›</button><button type="button" id="o-stang" aria-label="Stäng">×</button></div>
+  <div id="o-val" role="group" aria-label="Visa som"><button type="button">Växterna<small>vad som växte</small></button><button type="button">Dagarna<small>när det hände</small></button><button type="button">Kartan<small>var det står</small></button></div>
+  <p id="o-demo" hidden>Påhittade dagar</p><div id="o-inne"></div>
 </dialog>
 <dialog id="meny" aria-label="Inloggning och dina dagar"><div id="m-inne"></div></dialog>
 <dialog id="storbild" aria-label="Bild, tryck för att stänga"></dialog>

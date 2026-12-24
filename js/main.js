@@ -6,6 +6,7 @@ import {VANOR,niva,pahittadManad,minnen} from './dagar.js';
 import {lager} from './lager.js';
 import {byggLogg,oppen,bildrad,startaNotiser} from './logg.js';
 import {hamtaHalsa} from './halsa.js';
+import {byggOversikt} from './oversikt.js';
 import {SASONG} from './sasong.js';
 import * as M from './mark.js';
 import {Vaxter,vind} from './vaxter.js';
@@ -132,7 +133,7 @@ const halla=()=>{m.x=klam(-14,27.5,m.x);m.z=klam(-11,2.5,m.z);m.d=klam(6,K.aspec
 function vaxla(pa){if(pa===fri)return;fri=pa;hm=0;zooma(1/zm,0,0);$('kort').hidden=true;
   if(fri){Object.assign(m,{x:mal,z:K.aspect<1?-4.6:-2.6,d:K.aspect<1?25:17,v:0,h:K.aspect<1?.78:.9});halla();Object.assign(f,m);
     let sett=1;try{sett=localStorage.getItem('tradgarden.fri');localStorage.setItem('tradgarden.fri','1')}catch{}
-    if(!sett){$('kort').textContent=mobil?'Dra för att flytta dig och nyp för att zooma. Vrid eller dra med två fingrar för att se från ett annat håll.':'Dra för att flytta dig och scrolla för att zooma. Håll in skift och dra för att se från ett annat håll.';$('kort').hidden=false}}
+    if(!sett){$('kort').textContent=mobil?'Dra för att flytta dig och nyp för att zooma. Vrid eller dra med två fingrar för att se från ett annat håll.':'Dra för att flytta dig och scrolla för att zooma. Håll in skift och dra för att se från ett annat håll.';$('kort').hidden=false;valt=null}}
   else{mal=cx=klam(...grans,f.x)}
   $('vy').textContent=fri?'Till verandan':'Uppifrån'}
 $('vy').onclick=()=>vaxla(!fri);
@@ -152,8 +153,10 @@ c.onpointermove=e=>{const p=fingrar.get(e.pointerId);if(!p||!drag)return;const d
 const slapp=e=>{if(!fingrar.delete(e.pointerId))return;if(!fingrar.size){if(drag&&!drag.rort&&e.type==='pointerup'&&e.button!==2)tryck(e.clientX,e.clientY);drag=null}};
 c.onpointerup=c.onpointercancel=slapp;c.oncontextmenu=e=>e.preventDefault();
 c.addEventListener('wheel',e=>{e.preventDefault();const k=Math.exp(klam(-60,60,e.deltaY*(e.deltaMode?20:1))*(e.ctrlKey?.01:.003));if(fri){m.d*=k;halla()}else zooma(1/k,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)},{passive:false});
+// Kortet hör till sin växt och försvinner när växten lämnar bilden.
+let valt=null;const vp=new T.Vector3(),foljKort=()=>{if(!valt||$('kort').hidden)return;vp.copy(valt.p).project(K);if(vp.z>1||Math.abs(vp.x)>1.04||Math.abs(vp.y)>1.04){$('kort').hidden=true;valt=null}};
 function tryck(x,y){let b=null,bd=34;const p=new T.Vector3();for(const q of val){p.copy(q.p).project(K);if(p.z>1)continue;const d=Math.hypot((p.x+1)/2*innerWidth-x,(1-p.y)/2*innerHeight-y);if(d<bd){bd=d;b=q}}
-  const k=$('kort');k.hidden=!b;if(!b)return;const d=new Date(b.dag+'T12:00'),V=VANOR[b.v],sm=document.createElement('small');
+  const k=$('kort');k.hidden=!b;valt=b;if(!b)return;const d=new Date(b.dag+'T12:00'),V=VANOR[b.v],sm=document.createElement('small');
   sm.textContent=(b.gammal?`Ett minne, ${b.gammal} · `:'')+d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',...(b.gammal?{year:'numeric'}:{})});
   k.scrollTop=0;k.replaceChildren(sm,b.v==='tack'?b.text||'':V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn);if(b.foton?.length)k.append(bildrad(b.foton))}
 function byt(d){man+=d;if(man<1){man=12;ar--}if(man>12){man=1;ar++}bygg()}
@@ -178,6 +181,10 @@ const karpar=[];{const s=slump('karpar'),F2=[0xd8572a,0xe8e0d0,0xd8572a,0xc9a040
 function simma(){for(const k of karpar){const syns=man>3&&man<12;k.m.visible=syns;if(!syns)continue;const a=k.fas+tid*k.v/k.r,x=k.cx+Math.cos(a)*k.r*1.25,z=k.cz+Math.sin(a)*k.r*.8,dx=-Math.sin(a)*1.25*k.v,dz=Math.cos(a)*.8*k.v;
   k.m.position.set(x,-.108,z);k.m.rotation.set(-Math.PI/2,Math.atan2(-dz,dx),0);const p=k.m.geometry.attributes.position;k.bas.forEach(([X,Y],i)=>p.setXY(i,X,Y+Math.sin(tid*3.2+X*9+k.fas)*.022*(.6-X/.46)));p.needsUpdate=true}}
 const uppdatera=()=>{if(!rot||oppen()||signatur()===sign)return;if(manStr(ar,man)<start())[ar,man]=start().split('-').map(Number);bygg()};
+// Ljusprickar som pekar ut det man valde i översikten
+const prick=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const k=cv.getContext('2d'),g=k.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'#fffbe8ff');g.addColorStop(.35,'#ffe9a0b0');g.addColorStop(1,'#ffd87000');k.fillStyle=g;k.fillRect(0,0,64,64);const o=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({map:new T.CanvasTexture(cv),size:.75,transparent:true,opacity:0,depthTest:false,depthWrite:false}));o.frustumCulled=false;o.visible=false;o.renderOrder=5;S.add(o);return o})();
+let lyst=0;function visaI(v){const l=val.filter(q=>q.v===v&&!q.gammal);if(!l.length)return;const m=k=>l.reduce((a,q)=>a+q.p[k],0)/l.length;till(m('x'),m('z'));prick.geometry.setAttribute('position',new T.Float32BufferAttribute(l.flatMap(q=>[q.p.x,q.p.y,q.p.z]),3));lyst=6}
+byggOversikt(()=>({ar,man,demo:demo(),sas:SASONG[man-1],dagar:hamta(ar,man),val:val.filter(q=>!q.gammal).map(q=>({d:+q.dag.slice(8),v:q.v,m:q.m,x:q.p.x,z:q.p.z}))}),byt,visaI);$('oversikt').onclose=()=>uppdatera();
 byggLogg(d=>{if(!d){uppdatera();halsa();return}const v=new Set(val.map(q=>q.dag+q.v));[ar,man]=d.split('-').map(Number);bygg();
   // Glid till det som nyss växte upp
   const ny=val.filter(q=>q.dag===d&&!q.gammal&&!v.has(q.dag+q.v)).at(-1);if(ny)till(ny.p.x,ny.p.z)});
@@ -194,7 +201,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;c
   if(!still)blas+=dt*(vindstyrka==null?1:.6+.13*vindstyrka);vind.t.value=blas;fall(tid,u>.5?f.x:cx,u>.5?f.z:-5,u>.5?Math.max(26,f.d*1.9):26,u>.5?Math.max(14,f.d*1.3):15,innerHeight*R.getPixelRatio());himmel.position.copy(K.position);const v=rot.userData.vatten;if(v)v.material.uniforms.time.value=tid*.22;
   for(const r of remsor)r.rotation.x=Math.sin(tid*1.1+r.userData.fas)*.07;
   for(const m of ringar){const t=(tid*.05+m.userData.k%1+1)%1;m.scale.setScalar(.12+t*.8);m.material.opacity=.62*(1-t)*Math.min(1,t*6)}
-  simma();
+  simma();if(lyst>0){lyst-=dt;prick.visible=lyst>0;prick.material.opacity=Math.min(1,lyst/1.5)*(still?.9:.7+.3*Math.sin(tid*4))}
   let i=0;HORN.forEach((q,k)=>{if(Math.abs(q[1]-(fri?f.x:cx))<Math.abs(HORN[i][1]-(fri?f.x:cx)))i=k});if(i!==gron){gron=i;[...$('horn').children].forEach((b,k)=>b.setAttribute('aria-current',k===i))}
-  R.render(S,K);window.__bilder=++bilder});
+  foljKort();R.render(S,K);window.__bilder=++bilder});
 window.__vy=q=>{Object.assign(f,q);return Object.assign(m,q)};window.__info=()=>({zoom:zn,hojd:hn,x:cx,sol:ljus.intensity,dis:S.fog.density,vind:vind.styrka.value,...R.info.render,val:val.map(q=>{const p=q.p.clone().project(K);return[q.v,q.gammal,(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})});

@@ -8,7 +8,7 @@ export const DX=5; // mossträdgården ligger så här mycket längre åt höger
 export const strandX=z=>-8.3+Math.sin(z*.7)*.45+Math.sin(z*.23+1)*.5;
 export const BRYGGA={x:-8,z:-2.6,dx:-.86,dz:-.51,l:7.4,y:.24};
 // Dammen i mossan: mjukt sammansmälta cirklar. Negativt värde = vatten.
-const DAMM=[[17,-1.5,2.1],[19.8,-2.4,1.9],[15.9,-3.9,1.1],[18.3,-5.7,1.4]].map(q=>[q[0]+DX,q[1],q[2]]);
+export const DAMM=[[17,-1.5,2.1],[19.8,-2.4,1.9],[15.9,-3.9,1.1],[18.3,-5.7,1.4]].map(q=>[q[0]+DX,q[1],q[2]]);
 export const BRO={x:18.6+DX,z:-4.35,l:3.4};
 export function damm(x,z){let d=9;for(const q of DAMM){const e=Math.hypot(x-q[0],(z-q[1])*1.15)-q[2],k=Math.max(0,.9-Math.abs(d-e))/.9;d=Math.min(d,e)-k*k*.225}return d+(fbm((x-DX)*1.3+60,z*1.3)-.5)*.5}
 export function hojd(x,z){

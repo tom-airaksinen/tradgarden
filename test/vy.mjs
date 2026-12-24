@@ -17,6 +17,7 @@ const vy=p=>p.evaluate(()=>window.__vy({}));
   await p.click('text=Lunden');const l=await vy(p);ok('hörnen fungerar uppifrån',Math.abs(l.x+3.6)<.01);await p.evaluate(()=>window.__vy({v:0,d:14,h:.9}));await p.waitForTimeout(900);
   let traff=0;for(const[,,x,y]of(await p.evaluate(()=>window.__info().val)).filter(q=>q[2]>150&&q[2]<1150&&q[3]>120&&q[3]<600).slice(0,5)){await p.mouse.click(x,y);if(await p.isVisible('#kort'))traff++}ok('tryck på växt visar dagen',traff>=4,traff);
   const t=await p.evaluate(async()=>{const a=window.__bilder,s=performance.now();await new Promise(r=>setTimeout(r,3000));return(window.__bilder-a)/(performance.now()-s)*1000});console.log('     bilder per sekund:',Math.round(t));
+  await p.evaluate(()=>window.__vy({x:20}));await p.waitForTimeout(500);ok('kortet försvinner när växten lämnar bilden',!await p.isVisible('#kort'));
   await p.click('#vy');await p.waitForTimeout(2000);ok('tillbaka på verandan',await p.innerText('#vy')==='Uppifrån')}
 {const{c,p}=await ny({viewport:{width:393,height:852},deviceScaleFactor:2,isMobile:true,hasTouch:true});const s=await c.newCDPSession(p),T=(type,...q)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:q.map(([x,y],id)=>({x,y,id}))});
   await T('touchStart',[150,400]);await T('touchStart',[150,400],[250,400]);for(let i=1;i<=6;i++)await T('touchMove',[150-i*15,400],[250+i*15,400]);await T('touchEnd');await p.waitForTimeout(800);ok('verandan: nyp zoomar in',(await p.evaluate(()=>window.__info().zoom))>1.8);

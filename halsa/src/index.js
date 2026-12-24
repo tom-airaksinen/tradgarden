@@ -22,9 +22,12 @@ const rader = s => typeof s === 'string' ? s.split('\n').map(r => r.trim()).filt
 const VAKEN = /awake|in ?bed|vaken|i sängen|^0$|^2$/i;
 
 // Räknar om proverna till summor för i dag och i går. Äldre dagar kan vara ofullständiga och hoppas över.
+// Med fran (från historikgenvägen) räknas alla dagar från det datumet, högst 58 dagar bakåt.
 export function rakna(b) {
   const nu = tid(b.nu || ''); if (nu == null) throw Error('Datumet gick inte att läsa: ' + String(b.nu).slice(0, 40));
-  const dagar = [dag(nu), dag(nu - 1440)], ut = Object.fromEntries(dagar.map(d => [d, {}]));
+  const bak = b.fran === undefined ? 1 : /^\d{4}-\d\d-\d\d$/.test(b.fran) ? Math.min(58, Math.floor((nu - Date.parse(b.fran) / 6e4) / 1440)) : -1;
+  if (bak < 0) throw Error('Startdatumet gick inte att läsa: ' + String(b.fran).slice(0, 40));
+  const dagar = Array.from({ length: bak + 1 }, (_, i) => dag(nu - i * 1440)), ut = Object.fromEntries(dagar.map(d => [d, {}]));
   const kolla = (n, ...l) => { if (l.some(x => x.length !== l[0].length)) throw Error(`${n}: listorna är olika långa (${l.map(x => x.length).join(', ')})`); };
   const tider = (n, l) => l.map(s => { const t = tid(s); if (t == null) throw Error(`${n}: tiden gick inte att läsa: ${s.slice(0, 40)}`); return t; });
   if ('somnStart' in b) {
@@ -66,19 +69,21 @@ export default { async fetch(req, env) {
   const svar = (o, status = 200) => new Response(typeof o === 'string' ? o : JSON.stringify(o), { status, headers: { 'Content-Type': typeof o === 'string' ? 'text/plain; charset=utf-8' : 'application/json', 'Cache-Control': 'no-store', ...cors } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   // Genvägen som riktig nedladdning: utan de här rubrikerna visar iPhone filen som text
-  if (req.method === 'GET' && new URL(req.url).pathname === '/Tradgarden.shortcut') {
-    const r = await fetch(env.TILLATEN_ORIGIN + '/tradgarden/Tradgarden.shortcut'); if (!r.ok) return svar('Genvägen kunde inte hämtas just nu.', 502);
-    return new Response(r.body, { headers: { 'Content-Type': 'application/x-apple-shortcut', 'Content-Disposition': 'attachment; filename="Tradgarden.shortcut"', 'X-Content-Type-Options': 'nosniff' } });
+  if (req.method === 'GET' && new URL(req.url).pathname.match(/^\/Tradgarden(-historik)?\.shortcut$/)) {
+    const fil = new URL(req.url).pathname;
+    const r = await fetch(env.TILLATEN_ORIGIN + '/tradgarden' + fil); if (!r.ok) return svar('Genvägen kunde inte hämtas just nu.', 502);
+    return new Response(r.body, { headers: { 'Content-Type': 'application/x-apple-shortcut', 'Content-Disposition': 'attachment; filename="' + fil.slice(1) + '"', 'X-Content-Type-Options': 'nosniff' } });
   }
   if (req.method !== 'POST') return svar('Bara POST', 405);
   const vag = new URL(req.url).pathname, bevis = (req.headers.get('Authorization') || '').replace(/^Bearer /, '').trim();
   if (vag === '/lamna') { // från genvägen
     const ratt = await env.KV.get('nyckel');
     if (!ratt || !bevis || await hash(bevis) !== ratt) return svar('Nyckeln stämmer inte. Skapa en ny i Trädgården.', 403);
-    const t = await req.text(); if (t.length > 4e5) return svar('För mycket data', 413);
-    let nya; try { nya = rakna(JSON.parse(t)); } catch (e) { return svar('Trädgården kunde inte läsa det. ' + (e instanceof SyntaxError ? 'Ogiltig JSON.' : e.message), 400); }
+    const t = await req.text(); if (t.length > 3e6) return svar('För mycket data', 413);
+    let nya, hist; try { const b = JSON.parse(t); hist = b.fran !== undefined; nya = rakna(b); } catch (e) { return svar('Trädgården kunde inte läsa det. ' + (e instanceof SyntaxError ? 'Ogiltig JSON.' : e.message), 400); }
     const idag = Object.keys(nya)[0];
     for (const d in nya) if (Object.keys(nya[d]).length) { const f = await env.KV.get('dag:' + d, 'json') || {}, n = { ...f, ...nya[d] }; if (JSON.stringify(n) !== JSON.stringify(f)) await env.KV.put('dag:' + d, JSON.stringify(n), { expirationTtl: TTL }); }
+    if (hist) { const k = v => Object.values(nya).filter(d => d[v]).length; return svar(`Historik till trädgården: sömn ${k('somn')} nätter, motion ${k('traning')} dagar, Andas ${k('andas')} dagar`); }
     const n = nya[idag], l = []; if (n.somn) l.push(`sömn ${String(n.somn).replace('.', ',')} tim`); if (n.traning) l.push(`motion ${n.traning} min`); if (n.andas) l.push('Andas');
     return svar(l.length ? 'Till trädgården i dag: ' + l.join(', ') : 'Inget nytt i Hälsa i dag.');
   }
