@@ -81,7 +81,11 @@ function bygg(){
   rot.add(M.mark(sas,natter),M.grus(ring),M.brygga(),M.bro(),M.sten(-9,-.22,-7.6,1.9,.5,'hall ett',0x8d8780),M.stig(),M.veranda(),X.bygg());
   const v=M.vatten(sas,mobil);rot.add(v);rot.userData.vatten=v.material.uniforms?.time?v:null;
   const ly=M.lykta();ly.position.set(-2.9,M.hojd(-2.9,-2.6),-2.6);rot.add(ly);rot.userData.glas=ly.userData.glas;
-  if(sas.is){const b=M.BRYGGA,g=new T.CircleGeometry(.55+.09*vaten.length,40),m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x0d1d22,roughness:.1}));m.rotation.x=-Math.PI/2;m.position.set(b.x+b.dx*5.4+b.dz*2,-.1,b.z+b.dz*5.4-b.dx*2);rot.add(m)}
+  if(sas.is){ // Handsågad vak vid stegen: fyra sneda hörn och lätt ojämna kanter. Blir lite större för varje dopp.
+    const b=M.BRYGGA,sv=slump('vak'),bx=.85+.02*vaten.length,by=.72+.015*vaten.length,H=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[u*bx+(sv()-.5)*.24,v*by+(v>0?(sv()-.5)*.26:0)]),kant=[];
+    for(let k=0;k<4;k++){const A=H[k],B=H[(k+1)%4];for(let t=0;t<9;t++){const r=t?(sv()-.5)*.035:0;kant.push([mix(A[0],B[0],t/9)+r,mix(A[1],B[1],t/9)+r])}}
+    const yta=(sk,y,mat)=>{const sh=new T.Shape(kant.map(([u,v])=>{const a=5.375+u*sk,c=1.25+by+v*sk;return new T.Vector2(b.x+b.dx*a+b.dz*c,-(b.z+b.dz*a-b.dx*c))})),m=new T.Mesh(new T.ShapeGeometry(sh),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;rot.add(m)};
+    yta(1.09,-.11,new T.MeshStandardMaterial({color:0xe9f2f4,roughness:.7}));yta(1,-.1,new T.MeshStandardMaterial({color:0x0d1d22,roughness:.1}))}
   else for(const p of vaten)for(let k=0;k<3;k++){const m=new T.Mesh(new T.RingGeometry(.94,1,64),new T.MeshBasicMaterial({color:0xe8f2f2,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,-.105,p.z);m.scale.setScalar(.25+k*.26);m.userData.k=k/3+p.x;ringar.push(m);rot.add(m)}
   {const sh=new T.Shape();sh.moveTo(-7,-1);for(let x=-7;x<=42;x+=.2)sh.lineTo(x,(1.3+1.6*fbm(x*.8+40,4))*(sas.bjork==='k'?.7:1)*steg(-7,-4,x));sh.lineTo(42,-1);const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:man>10||man<4?0x2c3024:0x24341e}));m.position.z=-18.5;rot.add(m)}
   {const st=M.stad();rot.add(st);rot.userData.stad=st.userData.tand}
