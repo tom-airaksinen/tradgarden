@@ -121,9 +121,9 @@ export function grus(ringar){ // ringar[g] = antal krattade ringar runt grupp g
   {const n=700,o=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({roughness:.8}),n),d=new T.Object3D(),f=new T.Color();
   for(let i=0;i<n;i++){const r=.035+s()*.035;d.position.set(mix(GRUS.x0,GRUS.x1,s()),.02+s()*.03,GRUS.z1+.13+s()*.46);d.scale.set(r*1.3,r*.7,r);d.rotation.set(s(),s()*6,s());d.updateMatrix();o.setMatrixAt(i,d.matrix);f.setHSL(.58,.04,.16+s()*.24);o.setColorAt(i,f)}o.receiveShadow=o.castShadow=true;G.add(o)}
   return G}
-// En enda vattenyta med två delar: viken och dammen. Då räcker en spegling.
-function yta(){const a=new T.PlaneGeometry(130,140);a.translate(0,-15,0);const b=new T.PlaneGeometry(10.5,11);b.translate(69+18.2+DX,-50+3.2,0);const g=new T.BufferGeometry(),n={position:3,normal:3,uv:2};
-  for(const k in n)g.setAttribute(k,new T.Float32BufferAttribute([...a.attributes[k].array,...b.attributes[k].array],n[k]));g.setIndex([...a.index.array,...[...b.index.array].map(i=>i+4)]);return g}
+// En enda vattenyta med tre delar: viken, dammen och vattnet bakom skogen. Då räcker en spegling.
+function yta(){const a=new T.PlaneGeometry(130,140);a.translate(0,-15,0);const b=new T.PlaneGeometry(10.5,11);b.translate(69+18.2+DX,-50+3.2,0);const e=new T.PlaneGeometry(66,78);e.translate(69+29,16,0);const g=new T.BufferGeometry(),n={position:3,normal:3,uv:2};
+  for(const k in n)g.setAttribute(k,new T.Float32BufferAttribute([...a.attributes[k].array,...b.attributes[k].array,...e.attributes[k].array],n[k]));g.setIndex([...a.index.array,...[...b.index.array].map(i=>i+4),...[...e.index.array].map(i=>i+8)]);return g}
 export function vatten(sas,mobil){
   if(sas.is){const cv=document.createElement('canvas');cv.width=cv.height=512;const c=cv.getContext('2d'),im=c.createImageData(512,512);
     for(let j=0;j<512;j++)for(let i=0;i<512;i++){const n=fbm(i*.02,j*.02),k=(j*512+i)*4;im.data[k]=150+70*n;im.data[k+1]=165+65*n;im.data[k+2]=175+60*n;im.data[k+3]=255}
@@ -134,7 +134,7 @@ export function vatten(sas,mobil){
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){let a=0,b=0;for(const q of w){const t=Math.cos((q[0]*i+q[1]*j)/N*Math.PI*2+q[2])*q[3];a+=q[0]*t;b+=q[1]*t}
     const k=(j*N+i)*4;im.data[k]=128+a*2.6;im.data[k+1]=128+b*2.6;im.data[k+2]=235;im.data[k+3]=255}
   c.putImageData(im,0,0);const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;
-  const o=new Water(yta(),{textureWidth:mobil?384:768,textureHeight:mobil?384:768,waterNormals:t,sunColor:0xffffff,waterColor:0x1c3a3a,distortionScale:1.3,fog:true});
+  const o=new Water(yta(),{textureWidth:mobil?576:768,textureHeight:mobil?576:768,waterNormals:t,sunColor:0xffffff,waterColor:0x1c3a3a,distortionScale:1.3,fog:true});
   o.material.uniforms.size.value=2.2;
   // Speglingen har en fast ljusgrå grundton i three.js; på natten måste den dämpas.
   o.material.uniforms.natt={value:1};const fs=o.material.fragmentShader;

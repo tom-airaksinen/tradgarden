@@ -12,7 +12,7 @@ import {Vaxter,vind} from './vaxter.js';
 import {vader,vadra,visaVader,nederbord,fall} from './vader.js';
 const $=i=>document.getElementById(i),url=new URLSearchParams(location.search),MANAD=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
 const mobil=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const HORN=[['Bryggan',-10.6],['Lunden',-3.6],['Stenarna',9.9],['Mossan',15.8+M.DX]],HORNZ=[-3.6,-4.2,-2.1,-3.4];
+const HORN=[['Bryggan',-11.8],['Lunden',-3.6],['Stenarna',9.9],['Mossan',15.8+M.DX]],HORNZ=[-3.6,-4.2,-2.1,-3.4];
 const R=new T.WebGLRenderer({canvas:$('scen'),antialias:true,powerPreference:'high-performance'});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.ACESFilmicToneMapping;
 R.setPixelRatio(Math.min(devicePixelRatio,mobil?2:1.75));
@@ -47,6 +47,8 @@ function remsa(text,gammal,x,i){const G=new T.Group(),s=slump('r'+i+gammal),m=ne
   const a=new T.Mesh(g,m);a.position.y=-.2;const kn=new T.Mesh(new T.BoxGeometry(.05,.045,.045),m);G.add(a,kn);G.traverse(o=>o.castShadow=true);
   const t=(x-REP.x0)/(REP.x1-REP.x0);G.position.set(x,REP.y-.16*4*t*(1-t),REP.z);G.rotation.set(0,(s()-.5)*.7,(s()-.5)*.12);G.userData.fas=s()*6;return G}
 const remsor=[],ringar=[];
+// Vågkam och skugga bredvid varandra: då syns ringen på både ljust och mörkt vatten.
+const ringgeo=()=>{const g=new T.RingGeometry(.86,1,72,4),p=g.attributes.position,c=[],a=new T.Color(0x24373c),b=new T.Color(0xf4fafa),f=new T.Color();for(let i=0;i<p.count;i++){f.copy(a).lerp(b,steg(.9,.96,Math.hypot(p.getX(i),p.getY(i))));c.push(f.r,f.g,f.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g};
 function bygg(){
   if(rot){S.remove(rot);rensa(rot)}rot=new T.Group();val=[];remsor.length=ringar.length=0;sign=signatur();$('pahittat').hidden=!demo();$('kort').hidden=true;
   const sas=SASONG[man-1],dagar=hamta(ar,man),START=start(),X=new Vaxter(),vinter=man<4||man>9;X.hojd=M.hojd;
@@ -89,7 +91,7 @@ function bygg(){
     for(let k=0;k<4;k++){const A=H[k],B=H[(k+1)%4];for(let t=0;t<9;t++){const r=t?(sv()-.5)*.035:0;kant.push([mix(A[0],B[0],t/9)+r,mix(A[1],B[1],t/9)+r])}}
     const yta=(sk,y,mat)=>{const sh=new T.Shape(kant.map(([u,v])=>{const a=5.375+u*sk,c=1.25+by+v*sk;return new T.Vector2(b.x+b.dx*a+b.dz*c,-(b.z+b.dz*a-b.dx*c))})),m=new T.Mesh(new T.ShapeGeometry(sh),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;rot.add(m)};
     yta(1.09,-.11,new T.MeshStandardMaterial({color:0xe9f2f4,roughness:.7}));yta(1,-.1,new T.MeshStandardMaterial({color:0x0d1d22,roughness:.1,userData:{tork:1}}))}
-  else for(const p of vaten)for(let k=0;k<3;k++){const m=new T.Mesh(new T.RingGeometry(.94,1,64),new T.MeshBasicMaterial({color:0xe8f2f2,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,-.105,p.z);m.scale.setScalar(.25+k*.26);m.userData.k=k/3+p.x;ringar.push(m);rot.add(m)}
+  else{const RINGG=ringgeo();for(const p of vaten)for(let k=0;k<3;k++){const m=new T.Mesh(RINGG,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,-.105,p.z);m.scale.setScalar(.25+k*.26);m.userData.k=k/3+p.x;ringar.push(m);rot.add(m)}}
   {const sh=new T.Shape();sh.moveTo(-7,-1);for(let x=-7;x<=42;x+=.2)sh.lineTo(x,(1.3+1.6*fbm(x*.8+40,4))*(sas.bjork==='k'?.7:1)*steg(-7,-4,x));sh.lineTo(42,-1);const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:man>10||man<4?0x2c3024:0x24341e}));m.position.z=-18.5;rot.add(m);rot.userData.kuliss=m}
   {const st=M.stad();rot.add(st);rot.userData.stad=st.userData.tand}
   // Andra stranden av viken
@@ -119,7 +121,7 @@ function ljusna(){const n=nu(),d=new Date(n),akt=ar===n.getFullYear()&&man===n.g
   R.toneMappingExposure=1.02;R.shadowMap.needsUpdate=true}
 // Kameran sitter på verandan och glider i sidled
 let cx=0,mal=0,grans=[0,0];
-function storlek(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);K.aspect=w/h;const smal=K.aspect<1;vidd=Math.tan((smal?56:43)*Math.PI/360);ram=smal?[-11.3,16.5+M.DX]:[-7.5,13+M.DX];zooma(1,0,0)}
+function storlek(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);K.aspect=w/h;const smal=K.aspect<1;vidd=Math.tan((smal?56:43)*Math.PI/360);ram=smal?[-14.6,16.5+M.DX]:[-9,13+M.DX];zooma(1,0,0)}
 // Zoom från verandan: som en kikare. Man når precis det som syntes innan man zoomade in.
 let vidd=.5,ram=[0,0],zm=1,zn=1,hm=0,hn=0;
 function zooma(k,x,y){const a=vidd/zm;zm=Math.min(5,Math.max(.8,zm*k));const b=vidd/zm,o=Math.max(0,vidd-b);grans=[ram[0]-o*11*K.aspect,ram[1]+o*11*K.aspect];
@@ -191,7 +193,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;c
   {const upp=K.position.y>5.5,d=rot.userData;d.runt.visible=upp;d.kuliss.visible=!upp;d.golv.scale.x=upp?.47:1;d.golv.position.x=upp?9.5-3*.47:0}
   if(!still)blas+=dt*(vindstyrka==null?1:.6+.13*vindstyrka);vind.t.value=blas;fall(tid,u>.5?f.x:cx,u>.5?f.z:-5,u>.5?Math.max(26,f.d*1.9):26,u>.5?Math.max(14,f.d*1.3):15,innerHeight*R.getPixelRatio());himmel.position.copy(K.position);const v=rot.userData.vatten;if(v)v.material.uniforms.time.value=tid*.22;
   for(const r of remsor)r.rotation.x=Math.sin(tid*1.1+r.userData.fas)*.07;
-  for(const m of ringar){const t=(tid*.05+m.userData.k%1+1)%1;m.scale.setScalar(.12+t*.8);m.material.opacity=.3*(1-t)*Math.min(1,t*6)}
+  for(const m of ringar){const t=(tid*.05+m.userData.k%1+1)%1;m.scale.setScalar(.12+t*.8);m.material.opacity=.62*(1-t)*Math.min(1,t*6)}
   simma();
   let i=0;HORN.forEach((q,k)=>{if(Math.abs(q[1]-(fri?f.x:cx))<Math.abs(HORN[i][1]-(fri?f.x:cx)))i=k});if(i!==gron){gron=i;[...$('horn').children].forEach((b,k)=>b.setAttribute('aria-current',k===i))}
   R.render(S,K);window.__bilder=++bilder});
