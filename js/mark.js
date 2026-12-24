@@ -2,31 +2,55 @@
 import * as T from 'three';
 import {Water} from '../vendor/Water.js';
 import {fbm,brus,steg,mix,slump} from './bas.js';
-export const GRUS={x0:2.6,x1:12.2,z0:-8,z1:.8};
+// Ryōan-ji mäter cirka 25 × 10 meter. Här är den i skala 0,584 med samma proportioner.
+const SK=.584;export const GRUS={x0:2.6,x1:17.2,z0:.8-10*SK,z1:.8};
+export const DX=5; // mossträdgården ligger så här mycket längre åt höger än dess egna mått
 export const strandX=z=>-8.3+Math.sin(z*.7)*.45+Math.sin(z*.23+1)*.5;
 export const BRYGGA={x:-8,z:-2.6,dx:-.86,dz:-.51,l:7.4,y:.24};
 // Dammen i mossan: mjukt sammansmälta cirklar. Negativt värde = vatten.
-const DAMM=[[17,-1.5,2.1],[19.8,-2.4,1.9],[15.9,-3.9,1.1],[18.3,-5.7,1.4]];
-export const BRO={x:18.6,z:-4.35,l:3.4};
-export function damm(x,z){let d=9;for(const q of DAMM){const e=Math.hypot(x-q[0],(z-q[1])*1.15)-q[2],k=Math.max(0,.9-Math.abs(d-e))/.9;d=Math.min(d,e)-k*k*.225}return d+(fbm(x*1.3+60,z*1.3)-.5)*.5}
+const DAMM=[[17,-1.5,2.1],[19.8,-2.4,1.9],[15.9,-3.9,1.1],[18.3,-5.7,1.4]].map(q=>[q[0]+DX,q[1],q[2]]);
+export const BRO={x:18.6+DX,z:-4.35,l:3.4};
+export function damm(x,z){let d=9;for(const q of DAMM){const e=Math.hypot(x-q[0],(z-q[1])*1.15)-q[2],k=Math.max(0,.9-Math.abs(d-e))/.9;d=Math.min(d,e)-k*k*.225}return d+(fbm((x-DX)*1.3+60,z*1.3)-.5)*.5}
 export function hojd(x,z){
   const s=strandX(z),land=steg(s-1.5,s+.7,x);
   let y=(fbm(x*.32,z*.32)-.35)*.55*steg(-7.6,-5.5,x);
   const kant=Math.max(GRUS.x0-x,x-GRUS.x1,GRUS.z0-z,z-GRUS.z1);
   y*=steg(0,1.8,kant);
-  y+=steg(12.6,15,x)*fbm(x*.6+4,z*.6)*.5;
-  if(x>12.6){const k=steg(12.6,13.6,x);y=mix(y,Math.max(y,.1),k)*mix(1,steg(3.1,.8,z)*.9+.1,k);y=mix(y,mix(-.7,y,steg(-.55,.6,damm(x,z))),k)}
+  y+=steg(12.6+DX,15+DX,x)*fbm(x*.6+4,z*.6)*.5;
+  if(x>12.6+DX){const k=steg(12.6+DX,13.6+DX,x);y=mix(y,Math.max(y,.1),k)*mix(1,steg(3.1,.8,z)*.9+.1,k);y=mix(y,mix(-.7,y,steg(-.55,.6,damm(x,z))),k)}
   else y*=steg(2.6,.6,z);
   return mix(-1,y,land);
 }
 export const STIG=[];
 for(let i=0;i<13;i++){const t=i/12;STIG.push([mix(-2.6,-7.7,t)+Math.sin(t*6)*.35,mix(1.7,-2.3,t)+Math.sin(t*4.2)*.55])}
-export const STENAR=[ // fem grupper, femton stenar: 5-2-3-2-3
- [[4.3,-2.9,.55,.42],[4.95,-3.3,.3,.2],[3.65,-3.3,.28,.14],[4.6,-2.4,.24,.11],[3.8,-2.5,.2,.1]],
- [[6.2,-6.5,.6,.2],[6.95,-6.3,.26,.3]],
- [[8.2,-3.4,.5,.24],[8.85,-3.7,.24,.13],[7.75,-3.8,.24,.1]],
- [[9.5,-6.4,.3,.36],[10.1,-6.5,.36,.17]],
- [[10.7,-1.8,.5,.33],[11.2,-2.2,.26,.15],[10.25,-1.5,.22,.1]]];
+// Fem grupper, femton stenar: 5-2-3-2-3 från vänster. Lägena är avlästa ur planen i Van Tonder, Lyons och Ejima,
+// "Visual structure of a Japanese Zen garden" (Nature 2002), formerna ur foton. Meter i verkligheten: från vänster, från muren, längd, djup, höjd, form, färg, vridning.
+const RY=[
+ [[2.8,4.8,1.85,1.35,1.6,'topp',0x7d6a58,.1],[1.75,4.95,1.25,.8,.7,'block',0x4f504c,-.35],[3.75,4.45,.6,.5,.32,'rund',0x6b6a62,.4],[1.4,5.95,1,.62,.11,'hall',0x7c7f80,.3],[4.9,5.03,.75,.5,.1,'hall',0x85827a,-.2]],
+ [[8.8,.95,1.95,.72,.62,'as',0x84705a,-.06],[7.7,1.4,.5,.42,.42,'rund',0x74746c,.5]],
+ [[14.7,3.6,.85,.6,1.05,'topp',0x59605c,.2],[15.5,3.15,1.05,.5,.36,'rund',0x5c5c55,.1],[15.3,4.05,.6,.42,.3,'rund',0x90989c,-.3]],
+ [[17.9,2.85,1.6,.8,.52,'as',0x5b5b57,.05],[19.15,2.93,.68,.52,.72,'kub',0x4a4d4b,.12]],
+ [[19.3,7.1,2.1,1.25,1,'as',0x7b685c,.08],[18.2,7.65,.85,.5,.16,'hall',0x85898a,-.1],[20.4,6.75,.7,.45,.17,'hall',0x797d7d,.3]]];
+const px=u=>GRUS.x0+u*SK,pz=v=>GRUS.z0+v*SK;
+export const STENAR=RY.map(g=>g.map(q=>({x:px(q[0]),z:pz(q[1]),l:q[2]*SK,d:q[3]*SK,h:q[4]*SK,form:q[5],farg:q[6],rot:q[7]})));
+// Mossöarna: mitt och halvaxlar. Den första gruppens två hällar ligger direkt i gruset.
+export const MOSSA=[[2.75,4.9,1.75,1.15],[8.25,1.12,1.85,.72],[15.1,3.6,1.25,.85],[18.4,2.95,1.45,.72],[19.3,7.15,2,1.2]].map(q=>({x:px(q[0]),z:pz(q[1]),a:q[2]*SK,b:q[3]*SK}));
+const BAR=[STENAR[0][3],STENAR[0][4]].map(q=>({x:q.x,z:q.z,a:q.l*.56,b:q.d*.56}));
+const oval=(q,x,z)=>{const X=(x-q.x)/q.a,Z=(z-q.z)/q.b,k=Math.hypot(X,Z);return k<.01?-q.b:k*(k-1)/Math.hypot(X/q.a,Z/q.b)};
+// Ett utsnitt ur en form: toppen smalnar av, åsen är låg och lång, kuben har plan ovansida, hällen ligger nästan i marken.
+const fyll=(v,k)=>Math.sign(v)*Math.abs(v)**k,PROFIL={topp:(X,Y,Z)=>{const y=fyll(Y,.7);return[fyll(X,.8)*(1-.34*steg(.1,1,y))+.06*y,y*(1-.16*Math.abs(X+.2)),fyll(Z,.8)*(1-.35*steg(.1,1,y))]},as:(X,Y,Z)=>{const y=fyll(Y,.55);return[fyll(X,.85),y*(1-.3*Math.abs(X-.2)+.09*Math.sin(X*7)),fyll(Z,.8)*(1-.35*Math.max(0,y))]},kub:(X,Y,Z)=>{const k=v=>Math.sign(v)*Math.abs(v)**.42;return[k(X)*.84,Math.min(k(Y),.9)+.05*X,k(Z)*.84]},block:(X,Y,Z)=>[X*(1-.3*Math.max(0,Y)),Y*(1+.35*X),Z],hall:(X,Y,Z)=>[X,Math.min(Y,.62),Z],rund:(X,Y,Z)=>[X,Y,Z]};
+function ryosten(q,fro){
+  const g=new T.IcosahedronGeometry(1,q.l>.6?22:12),p=g.attributes.position,c=[],k=new T.Color(q.farg),lj=new T.Color(q.farg).lerp(new T.Color(0xb9ada0),.45),m=new T.Color(0x59703a),f=new T.Color(),a=slump(fro)()*50,H=new Map();
+  for(let i=0;i<p.count;i++){const ux=p.getX(i),uy=p.getY(i),uz=p.getZ(i),n1=fbm(ux*2+uy*.7+a+9,uz*2+uy*2.6+a),n2=fbm(ux*4.5+uy*2+a+20,uy*8+uz*4+20),n3=fbm(ux*13+a+30,uy*15+uz*13+30);
+    // Bruten yta: djupa sprickor där bruset ligger nära mitten
+    const spr=q.form==='hall'?0:.09*steg(.07,0,Math.abs(n2-.5)),b=.72+.4*n1+.18*n2+.05*n3-spr,[X,Y,Z]=PROFIL[q.form](ux,uy,uz);
+    p.setXYZ(i,X*b*q.l/2*1.02,Math.max(-.12,Y*b*q.h*1.02),Z*b*q.d/2*1.02);
+    f.copy(k).lerp(lj,steg(.45,.75,n1)*.8).multiplyScalar(.62+.65*n2+.2*n3-spr*3.5).lerp(m,steg(.1,-.06,uy-.12*n2)*.7);c.push(f.r,f.g,f.b)}
+  g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();
+  const nm=g.attributes.normal,ny=i=>p.getX(i).toFixed(4)+p.getY(i).toFixed(4)+p.getZ(i).toFixed(4);
+  for(let i=0;i<p.count;i++){const n=ny(i),v=H.get(n)||[0,0,0];v[0]+=nm.getX(i);v[1]+=nm.getY(i);v[2]+=nm.getZ(i);H.set(n,v)}
+  for(let i=0;i<p.count;i++){const v=H.get(ny(i)),l=Math.hypot(...v)||1;nm.setXYZ(i,v[0]/l,v[1]/l,v[2]/l)}
+  const o=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));o.position.set(q.x,.03,q.z);o.rotation.y=q.rot;o.castShadow=o.receiveShadow=true;return o}
 export function sten(x,y,z,r,h,fro,farg=0x77756c){
   const g=new T.IcosahedronGeometry(1,r>.4&&h>.2?14:7),p=g.attributes.position,c=[],k=new T.Color(farg),m=new T.Color(0x59703a),f=new T.Color();
   const s=slump(fro),a=s()*50,rot=s()*3;
@@ -46,7 +70,7 @@ export function mark(sas,natter){
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);let y=hojd(x,z);
     const n=fbm(x*1.7+30,z*1.7+30),fin=brus(x*9,z*9);
     f.copy(gr).multiplyScalar(.62+.6*n+.16*fin);
-    const iM=steg(12.3,13.4,x+n*.6);
+    const iM=steg(12.3+DX,13.4+DX,x+n*.6);
     if(iM>0){let t=.18;for(const q of natter){const d=Math.hypot(x-q.x,z-q.z);t+=steg(q.r,q.r*.25,d)*1.1}
       const m=steg(.42,.62,t*.75+n*.45-.05);const bas=jord.clone().lerp(mo,steg(.3,.6,n)*.62).multiplyScalar(.72+.4*n+.22*fin);
       const mm=mo.clone().lerp(mo2,steg(.35,.7,fbm(x*.9,z*.9+50))).multiplyScalar(.72+.35*fin+.25*n);
@@ -60,39 +84,43 @@ export function mark(sas,natter){
   const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(74/1.7,32/1.7);t.anisotropy=8;
   const o=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1,map:t,color:new T.Color(1.25,1.25,1.25)}));o.receiveShadow=true;return o}
 export function grus(ringar){ // ringar[g] = antal krattade ringar runt grupp g
-  const G=new T.Group(),B=GRUS.x1-GRUS.x0,D=GRUS.z1-GRUS.z0,W=innerWidth<800?1400:2048,H=Math.round(W*D/B),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const G=new T.Group(),B=GRUS.x1-GRUS.x0,D=GRUS.z1-GRUS.z0,W=innerWidth<800?2048:3072,H=Math.round(W*D/B),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const bv=document.createElement('canvas');bv.width=W;bv.height=H;
-  const c=cv.getContext('2d'),b=bv.getContext('2d'),ci=c.createImageData(W,H),bi=b.createImageData(W,H),v=.088,moss=.3,s=slump('grus');
+  const c=cv.getContext('2d'),b=bv.getContext('2d'),ci=c.createImageData(W,H),bi=b.createImageData(W,H),v=.088,s=slump('grus');
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=GRUS.x0+i/W*B,z=GRUS.z0+j/H*D;let a=Math.cos(z/v*Math.PI*2);
-    let dm=9,gm=0;for(let g=0;g<5;g++){let d=9;for(const q of STENAR[g]){const e=Math.hypot(x-q[0],z-q[1])-q[2]*.95;const k=Math.max(0,.3-Math.abs(d-e))/.3;d=Math.min(d,e)-k*k*.075}if(d<dm){dm=d;gm=g}}
-    const o=dm-moss,R=ringar[gm]*v;if(o<R)a=-Math.cos(o/v*Math.PI*2);else if(o<R+.02&&R)a=-1;
+    let dm=9,gm=0;for(let g=0;g<5;g++){const d=oval(MOSSA[g],x,z);if(d<dm){dm=d;gm=g}}const db=Math.min(oval(BAR[0],x,z),oval(BAR[1],x,z));
+    const o=dm,R=ringar[gm]*v;if(o<R)a=-Math.cos(o/v*Math.PI*2);else if(o<R+.02&&R)a=-1;else if(db<v)a=-Math.cos(db/v*Math.PI*2);
     const kant=Math.min(x-GRUS.x0,GRUS.x1-x,z-GRUS.z0,GRUS.z1-z);if(kant<.22)a=.2;
     const korn=s(),h=a*.5+.5,k=(j*W+i)*4,l=(196+h*17+(korn-.5)*46);
-    ci.data[k]=l;ci.data[k+1]=l*.985;ci.data[k+2]=l*.94;ci.data[k+3]=255;const kn=dm-moss+.13*(fbm(x*5,z*5)-.5);if(kn<0){const g=.62+.5*fbm(x*9,z*9)+(korn-.5)*.35;ci.data[k]=84*g;ci.data[k+1]=98*g;ci.data[k+2]=42*g}
+    ci.data[k]=l;ci.data[k+1]=l*.985;ci.data[k+2]=l*.94;ci.data[k+3]=255;const kn=dm+.1*(fbm(x*5,z*5)-.5);if(kn<0){const g=.62+.5*fbm(x*9,z*9)+(korn-.5)*.35;ci.data[k]=84*g;ci.data[k+1]=98*g;ci.data[k+2]=42*g}
     bi.data[k]=bi.data[k+1]=bi.data[k+2]=h*200+korn*50;bi.data[k+3]=255;if(kn<0)bi.data[k]=bi.data[k+1]=bi.data[k+2]=170+korn*85}
   c.putImageData(ci,0,0);b.putImageData(bi,0,0);
   const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;const u=new T.CanvasTexture(bv);u.anisotropy=16;
   const m=new T.Mesh(new T.PlaneGeometry(B,D),new T.MeshStandardMaterial({map:t,bumpMap:u,bumpScale:3.5,roughness:1}));
   m.rotation.x=-Math.PI/2;m.position.set((GRUS.x0+GRUS.x1)/2,.045,(GRUS.z0+GRUS.z1)/2);m.receiveShadow=true;G.add(m);
   const km=new T.MeshStandardMaterial({color:0x9a978d,roughness:1});
-  for(const[x,z,w,d]of[[(GRUS.x0+GRUS.x1)/2,GRUS.z1,B+.3,.2],[(GRUS.x0+GRUS.x1)/2,GRUS.z1+.72,B+.3,.2],[GRUS.x0,(GRUS.z0+GRUS.z1)/2,.16,D],[GRUS.x1,(GRUS.z0+GRUS.z1)/2,.16,D]]){const k=new T.Mesh(new T.BoxGeometry(w,.14,d),km);k.position.set(x,.03,z);k.receiveShadow=true;G.add(k)}
-  STENAR.forEach((g,i)=>g.forEach((q,j)=>G.add(sten(q[0],.03,q[1],q[2],q[3],`s${i}${j}`))));
+  for(const[x,z,w,d]of[[(GRUS.x0+GRUS.x1)/2,GRUS.z1,B+.3,.2],[(GRUS.x0+GRUS.x1)/2,GRUS.z1+.72,B+.3,.2],[GRUS.x0,(GRUS.z0+GRUS.z1)/2,.16,D],[(GRUS.x0+GRUS.x1)/2,GRUS.z0-.16,B+.7,.34],[GRUS.x1+.2,GRUS.z0+1.7,.26,4.4],[GRUS.x1,(GRUS.z0+GRUS.z1)/2,.16,D]]){const k=new T.Mesh(new T.BoxGeometry(w,.14,d),km);k.position.set(x,.03,z);k.receiveShadow=true;G.add(k)}
+  STENAR.forEach((g,i)=>g.forEach((q,j)=>G.add(ryosten(q,`s${i}${j}`))));
   // Leran i muren har mörknat ojämnt, som i Ryōan-ji.
   const lc=document.createElement('canvas');lc.width=1024;lc.height=160;const l=lc.getContext('2d'),li=l.createImageData(1024,160);
   for(let j=0;j<160;j++)for(let i=0;i<1024;i++){const n=fbm(i*.012,j*.03)*.7+fbm(i*.05,j*.012+9)*.3,k=(j*1024+i)*4,fl=steg(.5,.72,fbm(i*.006+5,j*.006+1)*.75+fbm(i*.06,j*.004+3)*.25),d=(.62+.5*n)*(1-.6*fl)*(j<14?.6:1)*(1-.25*steg(110,160,j));li.data[k]=164*d;li.data[k+1]=138*d;li.data[k+2]=104*d;li.data[k+3]=255}
   l.putImageData(li,0,0);const lt=new T.CanvasTexture(lc);lt.colorSpace=T.SRGBColorSpace;
-  const lm=new T.MeshStandardMaterial({map:lt,roughness:1}),tak=new T.MeshStandardMaterial({color:0x5b534b,roughness:1});
-  const mur=(x,z,w,ry)=>{const q=new T.Group(),v=new T.Mesh(new T.BoxGeometry(w,1.35,.3),[km,km,km,km,lm,lm]);v.position.y=.67;q.add(v);
+  const lm=new T.MeshStandardMaterial({map:lt,roughness:1}),tak=new T.MeshStandardMaterial({color:0x4d443d,roughness:1}),stolpe=new T.MeshStandardMaterial({color:0x6f6452,roughness:1});
+  const mur=(x,z,w,ry)=>{const q=new T.Group(),v=new T.Mesh(new T.BoxGeometry(w,1.52,.3),[km,km,km,km,lm,lm]);v.position.y=.76;q.add(v);
+    // Muren går ända upp under taket: gaveltrekant, hammarband och små sparrar
+    const gs=new T.Shape([new T.Vector2(-.36,1.4),new T.Vector2(.36,1.4),new T.Vector2(.36,1.425),new T.Vector2(0,1.63),new T.Vector2(-.36,1.425)]),gg=new T.ExtrudeGeometry(gs,{depth:w+.3,bevelEnabled:false});gg.translate(0,0,-(w+.3)/2);gg.rotateY(Math.PI/2);q.add(new T.Mesh(gg,stolpe));
+    {const n=Math.round(w/.3),o=new T.InstancedMesh(new T.BoxGeometry(.05,.06,.98),tak,n+1),m=new T.Matrix4();for(let i=0;i<=n;i++)o.setMatrixAt(i,m.setPosition((i/n-.5)*(w+.2),1.375,0));q.add(o)}
     for(const s of[-1,1]){const t=new T.Mesh(new T.BoxGeometry(w+.5,.09,.78),tak);t.position.set(0,1.5,s*.3);t.rotation.x=s*.5;q.add(t)}
     const n=new T.Mesh(new T.CylinderGeometry(.08,.08,w+.34,8),tak);n.rotation.z=Math.PI/2;n.position.y=1.7;q.add(n);
-    for(const s of[-1,1])for(let i=0;i<5;i++){const t=new T.Mesh(new T.BoxGeometry(w+.5,.012,.012),new T.MeshStandardMaterial({color:0x37322d}));t.position.set(0,1.66-i*.077,s*(.14+i*.14));q.add(t)}
+    for(const s of[-1,1])for(let i=0;i<4;i++){const t=new T.Mesh(new T.BoxGeometry(w+.5,.012,.012),new T.MeshStandardMaterial({color:0x37322d}));t.position.set(0,1.641-i*.077,s*(.14+i*.14));q.add(t)}
+    for(let i=0,n=Math.round(w/1.75);i<=n;i++){const t=new T.Mesh(new T.BoxGeometry(.075,1.42,.34),stolpe);t.position.set((i/n-.5)*(w-.05),.71,0);q.add(t)}
     q.traverse(o=>{o.castShadow=o.receiveShadow=true});q.position.set(x,0,z);q.rotation.y=ry;return q};
-  G.add(mur((GRUS.x0+GRUS.x1)/2,GRUS.z0-.45,B+.9,0),mur(GRUS.x1+.45,-5.1,6.4,Math.PI/2));
+  G.add(mur((GRUS.x0+GRUS.x1)/2,GRUS.z0-.45,B+.9,0),mur(GRUS.x1+.45,GRUS.z0+1.7,4.6,Math.PI/2));
   {const n=700,o=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({roughness:.8}),n),d=new T.Object3D(),f=new T.Color();
   for(let i=0;i<n;i++){const r=.035+s()*.035;d.position.set(mix(GRUS.x0,GRUS.x1,s()),.02+s()*.03,GRUS.z1+.13+s()*.46);d.scale.set(r*1.3,r*.7,r);d.rotation.set(s(),s()*6,s());d.updateMatrix();o.setMatrixAt(i,d.matrix);f.setHSL(.58,.04,.16+s()*.24);o.setColorAt(i,f)}o.receiveShadow=o.castShadow=true;G.add(o)}
   return G}
 // En enda vattenyta med två delar: viken och dammen. Då räcker en spegling.
-function yta(){const a=new T.PlaneGeometry(130,110),b=new T.PlaneGeometry(10.5,11);b.translate(69+18.2,-50+3.2,0);const g=new T.BufferGeometry(),n={position:3,normal:3,uv:2};
+function yta(){const a=new T.PlaneGeometry(130,140);a.translate(0,-15,0);const b=new T.PlaneGeometry(10.5,11);b.translate(69+18.2+DX,-50+3.2,0);const g=new T.BufferGeometry(),n={position:3,normal:3,uv:2};
   for(const k in n)g.setAttribute(k,new T.Float32BufferAttribute([...a.attributes[k].array,...b.attributes[k].array],n[k]));g.setIndex([...a.index.array,...[...b.index.array].map(i=>i+4)]);return g}
 export function vatten(sas,mobil){
   if(sas.is){const cv=document.createElement('canvas');cv.width=cv.height=512;const c=cv.getContext('2d'),im=c.createImageData(512,512);
@@ -123,7 +151,10 @@ export function brygga(){
   racke([[.7,-.68],[P0,-.68],[P0,-1.22],[b.l-.1,-1.22],[b.l-.1,1.22],[S1,1.22]]);racke([[.7,.68],[P0,.68],[P0,1.22],[S0,1.22]]);
   for(const q of[S0+.17,S1-.17]){const k=new T.CatmullRomCurve3([[.02,.85],[.55,.88],[.74,1.02],[.7,1.2],[.45,1.3],[0,1.33],[-1,1.38]].map(a=>new T.Vector3(q,b.y+a[0],a[1])));add(new T.TubeGeometry(k,44,.026,8),rf,0,0,0)}
   for(let i=0;i<4;i++)add(new T.BoxGeometry(S1-S0-.34,.03,.09),rf,(S0+S1)/2,b.y-.12-i*.24,1.33+i*.012);
-  for(let i=0;i<4;i++)add(new T.BoxGeometry(2.1,.04,.105),st,b.l-1.5,b.y+.46,-1.05+i*.12);for(let i=0;i<3;i++)add(new T.BoxGeometry(2.05,.1,.03),st,b.l-1.5,b.y+.1+i*.13,-.63);
+  // Bänken: ett tätt block klätt med ribbor på alla sidor
+  const bx=b.l-1.5,bz=-.87,karna=new T.MeshStandardMaterial({color:0x2e2822,roughness:1});add(new T.BoxGeometry(2.02,.43,.42),karna,bx,b.y+.235,bz);
+  for(let i=0;i<4;i++)add(new T.BoxGeometry(2.12,.035,.112),st,bx,b.y+.467,bz-.18+i*.12);
+  for(let i=0;i<4;i++){const y=b.y+.075+i*.108;for(const q of[-1,1]){add(new T.BoxGeometry(2.08,.09,.025),st,bx,y,bz+q*.22);add(new T.BoxGeometry(.025,.09,.44),st,bx+q*1.022,y,bz)}}
   G.traverse(o=>{o.castShadow=o.receiveShadow=true});G.position.set(b.x,0,b.z);G.rotation.y=Math.atan2(-b.dz,b.dx);G.scale.z=-1; // spegelvänd: stegen till vänster och bänken till höger när man går ut
   return G}
 export function bro(){const G=new T.Group(),s=slump('bro'),tr=new T.MeshStandardMaterial({color:0x5a4a38,roughness:1}),b=BRO,y=t=>.16+.34*Math.sin(t*Math.PI);
@@ -152,3 +183,20 @@ export function veranda(){const G=new T.Group();const s=slump('golv'),cv=documen
   c.putImageData(im,0,0);const mk=()=>{const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.MirroredRepeatWrapping;t.repeat.x=14;t.offset.x=s()*9;t.anisotropy=8;return t};
   for(let i=0;i<11;i++){const m=new T.Mesh(new T.BoxGeometry(70,.07,.235),new T.MeshStandardMaterial({map:mk(),color:new T.Color(0xcfc3b4).multiplyScalar(.8+.25*s()),roughness:.8}));m.position.set(3,.5,3.35+i*.245);m.receiveShadow=true;G.add(m)}
   return G}
+
+// Det som bara syns uppifrån: skogens trädkronor runt om och taket över verandan.
+export function omgivning(sas,man){const G=new T.Group(),g=new T.PlaneGeometry(170,125,300,220);g.rotateX(-Math.PI/2);g.translate(60,0,-20);
+  const p=g.attributes.position,c=[],f=new T.Color(),gr=new T.Color(sas.gras).multiplyScalar(.8),kal=man>10||man<4;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),ut=Math.max(-18.2-z,x-29.5,z-17),land=steg(1,3.5,x-strandX(z)),n=brus(x*.16+7,z*.16),q=Math.sqrt(Math.abs(Math.sin(x*.95+3*brus(x*.3,z*.3))*Math.sin(z*.95+3*brus(x*.3+40,z*.3))));
+    const inne=x>-27&&x<46&&z>-25.8&&z<4.8,y=ut>0?mix(-1.5,steg(0,3,ut)*(1.8+2.6*n+2.1*q),land):inne?-3:mix(-1.5,-.02,land);p.setY(i,y);
+    if(ut>0)f.setHSL(.24+.06*fbm(x*.2,z*.2+9),kal?.16:.34,(kal?.05:.04)+.05*n+.07*q);else f.copy(gr).multiplyScalar(.7+.5*n);c.push(f.r,f.g,f.b)}
+  g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();// Lövverk som fläckar, annars ser kronorna ut som släta kullar
+  const lc=document.createElement('canvas');lc.width=lc.height=256;const l=lc.getContext('2d'),s0=slump('kronor');l.fillStyle='#777';l.fillRect(0,0,256,256);for(let i=0;i<5200;i++){const v=60+s0()*195|0,X=s0()*256,Y=s0()*256,r=1.5+s0()*3.5;l.fillStyle=`rgba(${v},${v},${v*.85|0},.6)`;for(const a of[0,256,-256])for(const b of[0,256,-256]){l.beginPath();l.ellipse(X+a,Y+b,r,r*.55,s0()*3,0,7);l.fill()}}
+  const lt=new T.CanvasTexture(lc);lt.colorSpace=T.SRGBColorSpace;lt.wrapS=lt.wrapT=T.RepeatWrapping;lt.repeat.set(170/5,25);lt.anisotropy=8;
+  G.add(new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,map:lt,color:new T.Color(1.9,1.9,1.9)})));
+  // Taket: mörka tegelrader ner mot takfoten
+  const cv=document.createElement('canvas');cv.width=64;cv.height=64;const k=cv.getContext('2d');for(let i=0;i<64;i++){const l=74+20*Math.sin(i/64*Math.PI*2);k.fillStyle=`rgb(${l},${l+2},${l+4})`;k.fillRect(i,0,1,64)}k.fillStyle='#0000004d';k.fillRect(0,0,64,7);
+  const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(33/.2,6.2/.26);t.anisotropy=8;const tm=new T.MeshStandardMaterial({map:t,roughness:.85}),x0=9.5;
+  for(const s of[-1,1]){const m=new T.Mesh(new T.BoxGeometry(33,.12,6.2),tm);m.position.set(x0,3.75,11.7+s*2.72);m.rotation.x=s*.49;G.add(m)}
+  const as=new T.Mesh(new T.BoxGeometry(33.3,.34,.42),new T.MeshStandardMaterial({color:0x44474a,roughness:.9}));as.position.set(x0,5.25,11.7);G.add(as);
+  for(const[h,d,z,fg]of[[2.4,9.8,11.7,0xd8cfbb],[.52,1.1,6.4,0x8d7a64]]){const kr=new T.Mesh(new T.BoxGeometry(32.6,h,d),new T.MeshStandardMaterial({color:fg,roughness:1}));kr.position.set(x0,h/2,z);G.add(kr)}return G}

@@ -16,6 +16,7 @@ button:focus-visible{outline:2px solid #fbf8ef;border-radius:6px}
 body::before{content:'';position:fixed;inset:0 0 auto;height:120px;background:linear-gradient(#0f1812a6,#0f181200);pointer-events:none;z-index:1}
 header,#pahittat,#horn,#kort{z-index:2}
 #logga{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 50px);z-index:2;background:#f6f0df;color:#2b2a24;text-shadow:none;border-radius:3px;padding:0 18px;box-shadow:0 3px 14px #0005}
+#vy{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 50px);z-index:2;background:#20261f99;border-radius:3px;padding:0 16px}
 #mer{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:2;font-size:22px}
 @media(max-width:420px){h1{min-width:8.2em}#kort{bottom:124px}}
 dialog{margin:auto;width:min(94vw,430px);max-height:min(88dvh,720px);overflow:auto;border:0;border-radius:4px;background:#f6f0df;color:#2b2a24;padding:18px 20px 20px;box-shadow:0 12px 50px #0008}
