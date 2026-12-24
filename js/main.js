@@ -81,7 +81,7 @@ function bygg(){
   rot.add(M.mark(sas,natter),M.grus(ring),M.brygga(),M.bro(),M.sten(-9,-.22,-7.6,1.9,.5,'hall ett',0x8d8780),M.stig(),M.veranda(),X.bygg());
   const v=M.vatten(sas,mobil);rot.add(v);rot.userData.vatten=v.material.uniforms?.time?v:null;
   const ly=M.lykta();ly.position.set(-2.9,M.hojd(-2.9,-2.6),-2.6);rot.add(ly);rot.userData.glas=ly.userData.glas;
-  if(sas.is){const b=M.BRYGGA,g=new T.CircleGeometry(.55+.09*vaten.length,40),m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x0d1d22,roughness:.1}));m.rotation.x=-Math.PI/2;m.position.set(b.x+b.dx*5.4+.9,-.1,b.z+b.dz*5.4+1.75);rot.add(m)}
+  if(sas.is){const b=M.BRYGGA,g=new T.CircleGeometry(.55+.09*vaten.length,40),m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x0d1d22,roughness:.1}));m.rotation.x=-Math.PI/2;m.position.set(b.x+b.dx*5.4+b.dz*2,-.1,b.z+b.dz*5.4-b.dx*2);rot.add(m)}
   else for(const p of vaten)for(let k=0;k<3;k++){const m=new T.Mesh(new T.RingGeometry(.94,1,64),new T.MeshBasicMaterial({color:0xe8f2f2,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,-.105,p.z);m.scale.setScalar(.25+k*.26);m.userData.k=k/3+p.x;ringar.push(m);rot.add(m)}
   {const sh=new T.Shape();sh.moveTo(-7,-1);for(let x=-7;x<=42;x+=.2)sh.lineTo(x,(1.3+1.6*fbm(x*.8+40,4))*(sas.bjork==='k'?.7:1)*steg(-7,-4,x));sh.lineTo(42,-1);const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:man>10||man<4?0x2c3024:0x24341e}));m.position.z=-18.5;rot.add(m)}
   {const st=M.stad();rot.add(st);rot.userData.stad=st.userData.tand}

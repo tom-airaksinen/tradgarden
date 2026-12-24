@@ -124,7 +124,8 @@ export function brygga(){
   for(const q of[S0+.17,S1-.17]){const k=new T.CatmullRomCurve3([[.02,.85],[.55,.88],[.74,1.02],[.7,1.2],[.45,1.3],[0,1.33],[-1,1.38]].map(a=>new T.Vector3(q,b.y+a[0],a[1])));add(new T.TubeGeometry(k,44,.026,8),rf,0,0,0)}
   for(let i=0;i<4;i++)add(new T.BoxGeometry(S1-S0-.34,.03,.09),rf,(S0+S1)/2,b.y-.12-i*.24,1.33+i*.012);
   for(let i=0;i<4;i++)add(new T.BoxGeometry(2.1,.04,.105),st,b.l-1.5,b.y+.46,-1.05+i*.12);for(let i=0;i<3;i++)add(new T.BoxGeometry(2.05,.1,.03),st,b.l-1.5,b.y+.1+i*.13,-.63);
-  G.traverse(o=>{o.castShadow=o.receiveShadow=true});G.position.set(b.x,0,b.z);G.rotation.y=Math.atan2(-b.dz,b.dx);return G}
+  G.traverse(o=>{o.castShadow=o.receiveShadow=true});G.position.set(b.x,0,b.z);G.rotation.y=Math.atan2(-b.dz,b.dx);G.scale.z=-1; // spegelvänd: stegen till vänster och bänken till höger när man går ut
+  return G}
 export function bro(){const G=new T.Group(),s=slump('bro'),tr=new T.MeshStandardMaterial({color:0x5a4a38,roughness:1}),b=BRO,y=t=>.16+.34*Math.sin(t*Math.PI);
   for(let i=0;i<22;i++){const t=(i+.5)/22,o=new T.Mesh(new T.CylinderGeometry(.075,.075,1.15,8),tr);o.rotation.x=Math.PI/2;o.position.set((t-.5)*b.l,y(t),0);G.add(o)}
   for(const q of[-.4,.4]){const k=new T.CatmullRomCurve3(Array.from({length:9},(_,i)=>new T.Vector3((i/8-.5)*b.l,y(i/8)-.12,q)));G.add(new T.Mesh(new T.TubeGeometry(k,24,.07,7),tr))}
