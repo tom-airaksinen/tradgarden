@@ -1,0 +1,47 @@
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#20261f;color:#fbf8ef;font-family:"Hiragino Mincho ProN","Iowan Old Style",Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+header{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;text-shadow:0 1px 10px #0009}
+h1{font-size:19px;font-weight:500;letter-spacing:.04em;min-width:9.5em;text-align:center}
+button{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-height:44px;cursor:pointer;text-shadow:0 1px 10px #000a}
+header button{font-size:28px}
+button:disabled{opacity:.25}
+button:focus-visible{outline:2px solid #fbf8ef;border-radius:6px}
+#pahittat{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 42px);left:0;right:0;text-align:center;font-size:12px;opacity:.8;text-shadow:0 1px 8px #000b;pointer-events:none}
+#horn{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:4px}
+#horn button{font-size:14px;padding:0 11px;opacity:.72}
+#horn button[aria-current=true]{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+#kort{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:max-content;max-width:min(88vw,380px);background:#f6f0df;color:#2b2a24;padding:13px 18px;border-radius:3px;box-shadow:0 6px 30px #0006;font-size:16px;line-height:1.45}
+#kort small{display:block;font-size:13px;color:#6b6655;margin-bottom:2px}
+body::before{content:'';position:fixed;inset:0 0 auto;height:120px;background:linear-gradient(#0f1812a6,#0f181200);pointer-events:none;z-index:1}
+header,#pahittat,#horn,#kort{z-index:2}
+#logga{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 50px);z-index:2;background:#f6f0df;color:#2b2a24;text-shadow:none;border-radius:3px;padding:0 18px;box-shadow:0 3px 14px #0005}
+#mer{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:2;font-size:22px}
+@media(max-width:420px){h1{min-width:8.2em}#kort{bottom:124px}}
+dialog{margin:auto;width:min(94vw,430px);max-height:min(88dvh,720px);overflow:auto;border:0;border-radius:4px;background:#f6f0df;color:#2b2a24;padding:18px 20px 20px;box-shadow:0 12px 50px #0008}
+dialog::backdrop{background:#10181266}
+dialog button{text-shadow:none}
+dialog button:focus-visible,dialog input:focus-visible,dialog textarea:focus-visible{outline:2px solid #4a6628;outline-offset:1px}
+.dagval{display:flex;align-items:center;justify-content:space-between}
+.dagval button{font-size:26px}
+.dagval div{position:relative;text-align:center;padding:8px 14px}
+.dagval h2::first-letter{text-transform:uppercase}
+dialog h2{font-size:20px;font-weight:500}
+#l-datum{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.dagval div:focus-within{outline:2px solid #4a6628;border-radius:4px}
+dialog label{font-size:15px}
+textarea,dialog input{font:inherit;font-size:17px;color:inherit;background:#fffdf5;border:1px solid #cfc6ab;border-radius:3px;padding:9px 11px;width:100%}
+textarea{display:block;min-height:84px;resize:vertical;line-height:1.45;margin:6px 0 14px}
+#l-gjort{display:flex;gap:8px;margin-bottom:12px}
+.val,.knapp{border:1px solid #b9b092;border-radius:3px;padding:8px 14px}
+.val{flex:1}.val[aria-pressed=true]{background:#4a6628;border-color:#4a6628;color:#fdfaf0}
+#l-vanor label{display:grid;grid-template-columns:1fr 84px 32px;align-items:center;gap:8px;padding:4px 0}
+#l-vanor input{text-align:right}
+#l-vanor small{color:#6b6655}
+.fot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+#sparat{font-size:14px;color:#6b6655}
+.fylld{background:#2f4420;border-color:#2f4420;color:#fdfaf0}
+#m-inne>*{margin-bottom:10px}#m-inne .knapp{display:block;width:100%}
+#m-inne form label{display:block;margin:8px 0 4px}#m-inne form .knapp{margin-top:14px}
+.fel{color:#8c2f22;font-size:15px}.fel:empty{display:none}.fara{color:#8c2f22;border-color:#c9a096}
+#kort{white-space:pre-wrap;max-height:40vh;overflow:auto}

@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Trädgården: bara Toms konto, och bara under det egna kontots mapp.
+// Byt KLISTRA_IN_UID_HAR mot User UID från Authentication → Users.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tradgarden/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == uid
+                         && uid == 'KLISTRA_IN_UID_HAR';
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

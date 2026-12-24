@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden -->
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="inspired-by" content="J&amp;JS 001 Trädgården · text 1.4 · inspirerad av John &amp; Julius Salong · https://johnandjulius.com/catalog/001-garden">
+<meta name="theme-color" content="#20261f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Trädgården</title>
+<meta name="claude:search" content="En lugn japansk trädgård i 3D som växer av påhittade dagar med vanor som träning, läsning och tacksamhet. Man sveper mellan brygga, lund, stenträdgård och mossa, byter månad och trycker på växter för att se dagen de kom ifrån. Zen garden, habit garden, three.js.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23b8433a'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Trädgården", "isBasedOn": "https://johnandjulius.com/catalog/001-garden"}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="scen" aria-label="En japansk trädgård som växer av dagarna"></canvas>
+<header>
+  <button id="forra" aria-label="Föregående månad">‹</button>
+  <h1 id="manad" aria-live="polite"></h1>
+  <button id="nasta" aria-label="Nästa månad">›</button>
+</header>
+<p id="pahittat">Påhittade dagar</p>
+<nav id="horn" aria-label="Trädgårdens hörn"></nav>
+<button id="mer" aria-label="Inloggning och dina dagar">⋯</button>
+<button id="logga">Skriv i dagen</button>
+<div id="kort" role="status" hidden></div>
+<dialog id="logg" aria-labelledby="l-rubrik">
+  <div class="dagval"><button type="button" id="l-bak" aria-label="Dagen före">‹</button><div><h2 id="l-rubrik"></h2><input type="date" id="l-datum" aria-label="Välj dag"></div><button type="button" id="l-fram" aria-label="Dagen efter">›</button></div>
+  <label for="l-tack">Vad är du tacksam för?</label><textarea id="l-tack" maxlength="4000"></textarea>
+  <div id="l-gjort"></div><div id="l-vanor"></div>
+  <div class="fot"><span id="sparat" role="status"></span><button type="button" id="l-klar" class="knapp fylld">Klart</button></div>
+</dialog>
+<dialog id="meny" aria-label="Inloggning och dina dagar"><div id="m-inne"></div></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

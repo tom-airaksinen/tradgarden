@@ -1,0 +1,147 @@
+/*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
+import * as T from 'three';
+import {slump,brus,fbm,mix,steg} from './bas.js';
+import {sol} from './sol.js';
+import {VANOR,niva,pahittadManad,minnen} from './dagar.js';
+import {lager} from './lager.js';
+import {byggLogg,oppen} from './logg.js';
+import {SASONG} from './sasong.js';
+import * as M from './mark.js';
+import {Vaxter,vind} from './vaxter.js';
+const $=i=>document.getElementById(i),url=new URLSearchParams(location.search),MANAD=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
+const mobil=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const HORN=[['Bryggan',-10.6],['Lunden',-3.6],['Stenarna',6.9],['Mossan',15.8]];
+const R=new T.WebGLRenderer({canvas:$('scen'),antialias:true,powerPreference:'high-performance'});
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.ACESFilmicToneMapping;
+R.setPixelRatio(Math.min(devicePixelRatio,mobil?2:1.75));
+const S=new T.Scene(),K=new T.PerspectiveCamera(45,1,.1,260);S.fog=new T.FogExp2(0xffffff,.012);
+const hemi=new T.HemisphereLight(0xffffff,0x556040,1),ljus=new T.DirectionalLight(0xffffff,3);ljus.castShadow=true;ljus.shadow.mapSize.setScalar(mobil?2048:4096);
+Object.assign(ljus.shadow.camera,{left:-24,right:24,top:15,bottom:-15,near:1,far:110});ljus.shadow.bias=-.0004;ljus.shadow.normalBias=.035;S.add(hemi,ljus,ljus.target);ljus.target.position.set(3,0,-4);
+const lampa=new T.PointLight(0xffb060,0,7,1.6);lampa.position.set(-2.9,1.05,-2.6);S.add(lampa);
+const himmel=new T.Mesh(new T.SphereGeometry(200,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{a:{value:new T.Color()},b:{value:new T.Color()},g:{value:new T.Color()},s:{value:new T.Vector3()}},
+  vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec3 v;uniform vec3 a,b,g,s;void main(){float h=pow(clamp(v.y,0.,1.),.5);vec3 c=mix(b,a,h);float d=max(dot(normalize(v),normalize(s)),0.);c+=g*(pow(d,5.)*.35+pow(d,60.)*.5);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));S.add(himmel);
+
+// 31 fasta platser per vana: dag 14 står alltid på plats 14, även om en tidigare dag fylls i efteråt.
+function platser(fro,fn,min){const s=slump(fro),ut=[];while(ut.length<31){let bast=null,bd=-1;for(let i=0;i<40;i++){const p=fn(s);if(!p)continue;let d=9;for(const q of ut)d=Math.min(d,Math.hypot(p.x-q.x,p.z-q.z));if(d>bd){bd=d;bast=p}if(d>min*2)break}ut.push(bast)}return ut}
+const fri=p=>M.STIG.every(q=>Math.hypot(p.x-q[0],p.z-q[1])>.62)&&[[-5.9,-4.6,.8],[-1.2,-6.4,.8],[-2.9,-2.6,.6]].every(q=>Math.hypot(p.x-q[0],p.z-q[1])>q[2])?p:null;
+const pTrad=platser('trad',s=>fri({x:mix(-7,1.4,s()),z:mix(-10.3,-5.4,s())}),1),pBusk=platser('busk',s=>fri({x:mix(-6.7,.9,s()),z:mix(-5.8,-.6,s())}),.8);
+const pBambu=platser('bambu',s=>({x:mix(13.1,14.3,s()),z:mix(-9.4,-4.6,s())}),.2),pMoss=platser('moss',s=>{const p={x:mix(13.6,22,s()),z:mix(-9.5,1.8,s())};return M.damm(p.x,p.z)>.35?p:null},.9);
+const pStrand=platser('strand',s=>{const z=mix(-9,1.2,s());return Math.abs(z-M.BRYGGA.z)<1.1?null:{x:M.strandX(z)-.35+s()*.6,z}},.25);
+const pSmatt=platser('smatt',s=>{const i=Math.floor(s()*M.STIG.length),q=M.STIG[i],a=s()*6.3,r=.42+s()*.2,p={x:q[0]+Math.cos(a)*r,z:q[1]+Math.sin(a)*r};return M.STIG.every(k=>Math.hypot(p.x-k[0],p.z-k[1])>.38)?p:null},.2);
+const pDopp=platser('dopp',s=>{const x=mix(-16,-9.9,s()),z=mix(-1.6,1.4,s());return{x,z:z-(x+9.9)*.12}},.7);
+const utanDopp=q=>Math.hypot(q.x+13.2,q.z+5.7)>2;pDopp.forEach(q=>{if(!utanDopp(q))q.z+=1.6});
+const REP={x0:-1.9,x1:1.9,z:.9,y:1.42};
+
+const DEMOSTART=url.get('start')||'2026-01',manStr=(a,m)=>`${a}-${String(m).padStart(2,'0')}`;
+const demo=()=>lager.lage==='demo',start=()=>demo()?DEMOSTART:lager.forsta()||manStr(new Date().getFullYear(),new Date().getMonth()+1),hamta=(a,m)=>demo()?pahittadManad(a,m,new Date(),DEMOSTART):lager.manad(a,m);
+let sign='';const signatur=()=>JSON.stringify([lager.lage,ar,man,start(),demo()?0:lager.alla()]);
+let rot=null,val=[],ar,man,gron=null;
+const nu=()=>{const d=new Date();if(url.get('t')){const[h,m]=url.get('t').split(':');d.setHours(h,m)}return d};
+function rensa(o){o.traverse(q=>{q.geometry?.dispose();for(const m of[q.material].flat())if(m){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}})}
+function remsa(text,gammal,x,i){const G=new T.Group(),s=slump('r'+i+gammal),m=new T.MeshLambertMaterial({color:gammal?0xd9bd84:0xfbf7ea,side:T.DoubleSide});
+  const g=new T.PlaneGeometry(.075,.36,1,8),p=g.attributes.position,b=(s()-.5)*.09;for(let k=0;k<p.count;k++){const y=p.getY(k);p.setZ(k,Math.sin((y+.18)*7)*b)}g.computeVertexNormals();
+  const a=new T.Mesh(g,m);a.position.y=-.2;const kn=new T.Mesh(new T.BoxGeometry(.05,.045,.045),m);G.add(a,kn);G.traverse(o=>o.castShadow=true);
+  const t=(x-REP.x0)/(REP.x1-REP.x0);G.position.set(x,REP.y-.16*4*t*(1-t),REP.z);G.rotation.set(0,(s()-.5)*.7,(s()-.5)*.12);G.userData.fas=s()*6;return G}
+const remsor=[],ringar=[];
+function bygg(){
+  if(rot){S.remove(rot);rensa(rot)}rot=new T.Group();val=[];remsor.length=ringar.length=0;sign=signatur();$('pahittat').hidden=!demo();$('kort').hidden=true;
+  const sas=SASONG[man-1],dagar=hamta(ar,man),START=start(),X=new Vaxter(),vinter=man<4||man>9;X.hojd=M.hojd;
+  const d=dagar.map(q=>({...q,n:+q.date.slice(8)})),nm=(q,v)=>niva(v,q.habits[v]);
+  const pa=(q,v,x,y,z)=>val.push({p:new T.Vector3(x,y,z),dag:q.date,v,m:q.habits[v],text:q.text,gammal:q.gammal});
+  // Det som alltid står
+  const S1=(x,z,h,a,l,n,f)=>X.trad(x,M.hojd(x,z),z,h,a,l,n,f);
+  S1(-5.9,-4.6,4.7,'korsbar',sas.korsbar,sas.korsbar==='b'?6800:4200,'gamla korsbaret');S1(-1.2,-6.4,4.1,'lonn',sas.lonn,3300,'gamla lonnen');
+  S1(8.6,-10.4,4.8,'korsbar',sas.korsbar,5200,'bakom muren');S1(15.4,-6.9,4.4,'lonn',sas.lonn,3300,'mosslonnen');S1(1.2,-7.7,2.7,'plommon',man===4?'b':sas.korsbar,1500,'plommon');
+  X.tall(1.5,M.hojd(1.5,-9.6),-9.6,4.6,'tall ett');X.tall(12.4,0,-9.9,4.4,'tall tva');X.tall(21.6,M.hojd(21.6,-4.4),-4.4,2.5,'dammtall');X.tall(-7.1,M.hojd(-7.1,-7.6),-7.6,2.7,'strandtall');
+  // Skogen bakom
+  const s=slump('skog'),f=new T.Color();
+  for(const[x,z,h]of[[14.7,-8.9,14],[16.9,-8.4,14],[20.9,-6.9,14],[22.2,-.6,13],[13.9,-2.9,13]])X.stam(x,M.hojd(x,z),z,h,'stam'+x);
+  for(let i=0;i<58;i++){const x=-7.5+i*.62+s()*.5,z=-12.6-s()*5,h=(5+s()*3.2)*(.75+.35*fbm(x*.25,3));i%5<3?X.furu(x,0,z,h,'f'+i):X.bjork(x,0,z,h*.92,sas.bjork,'b'+i)}
+  // Sly och buskar under träden
+  for(let i=0;i<64;i++){const x=-7+i*.56+s()*.4,z=-11.4-s()*2.2,r=.7+s()*.8,gron=i%3===0;for(let k=0;k<(sas.bjork==='k'&&!gron?26:85);k++){const a=s()*6.3,u=s(),v=new T.Vector3(Math.cos(a)*r*Math.sqrt(1-u*u),u*r*1.25,Math.sin(a)*r*Math.sqrt(1-u*u));
+    gron?f.setHSL(.29,.28,.1+s()*.1):sas.bjork==='h'?f.setHSL(.06+s()*.08,.55,.25+s()*.17):sas.bjork==='k'?f.setHSL(.08,.25,.18+s()*.08):f.setHSL(.24+s()*.05,.4,.17+s()*.14);X.l('lov',new T.Vector3(x+v.x,v.y,z+v.z),v.clone().normalize().add(new T.Vector3(0,.4,.3)),.3,f)}}
+  if(sas.lov)for(let i=0;i<700;i++){const x=mix(-7,21,s()),z=mix(-10,1.5,s());if(x>M.GRUS.x0&&x<M.GRUS.x1&&z>M.GRUS.z0&&s()<.96)continue;f.setHSL(.015+s()*.09,.65,man===10?.38:.27);X.l('lonn',new T.Vector3(x,Math.max(-.095,M.hojd(x,z)+.03),z),new T.Vector3((s()-.5)*.4,1,(s()-.5)*.4),.15,f,1)}
+  { // Gräs, tätt nära stigen och glesare bort
+    const g=new T.Color(sas.gras);for(let i=0;i<(mobil?16000:34000);i++){const x=mix(-8,12.6,s()),z=mix(2.6,-9.8,Math.pow(s(),1.25));if((x>M.GRUS.x0-.12&&z<M.GRUS.z1+.86)||M.STIG.some(q=>Math.hypot(x-q[0],z-q[1])<.4)||x<M.strandX(z)+.35||fbm(x*1.2+9,z*1.2)<.27)continue;f.copy(g).offsetHSL((s()-.5)*.03,.04,(s()-.4)*.13);X.langblad(x,M.hojd(x,z)-.01,z,.03+s()*.065,.005,.04*s(),s()*6.3,f)}}
+  // Dagarna
+  const ring=[0,0,0,0,0],natter=[],vaten=[];
+  for(const q of d){const i=q.n-1;let n;
+    if(n=nm(q,'traning')){if(n===2){const p=pTrad[i],y=M.hojd(p.x,p.z),h=1.7+slump(q.date)()*.8,a=['korsbar','lonn','tall'][q.n%3];a==='tall'?X.tall(p.x,y,p.z,h,'t'+q.date):X.trad(p.x,y,p.z,h,a,sas[a],a==='korsbar'?620:480,'t'+q.date);pa(q,'traning',p.x,y+h*.6,p.z)}
+      else{const p=pBusk[i],y=M.hojd(p.x,p.z);X.buske(p.x,y-.03,p.z,.3+slump(q.date)()*.13,sas,man,'b'+q.date);pa(q,'traning',p.x,y+.2,p.z)}}
+    if(nm(q,'situps')){const p=pBambu[i];X.bambu(p.x,M.hojd(p.x,p.z),p.z,'s'+q.date);pa(q,'situps',p.x,1.6,p.z)}
+    if(n=nm(q,'lasning')){const p=pStrand[i],y=Math.max(-.13,M.hojd(p.x,p.z));X.strand(p.x,y,p.z,sas.strand,n===2,'l'+q.date,vinter);pa(q,'lasning',p.x,y+.4,p.z)}
+    if(n=nm(q,'flippa')){const p=pSmatt[i],y=M.hojd(p.x,p.z);X.smatt(p.x,y,p.z,sas.smatt,n===2,'f'+q.date);pa(q,'flippa',p.x,y+.1,p.z)}
+    if(n=nm(q,'somn')){const p=pMoss[i];natter.push({...p,r:n===2?2:1.3});pa(q,'somn',p.x,M.hojd(p.x,p.z)+.1,p.z)}
+    if(n=nm(q,'andas')){const g=q.n%5;ring[g]+=n;const a=M.STENAR[g][0];pa(q,'andas',a[0]-.5+(q.n%4)*.35,.05,a[1]+a[2]+.3+.088*ring[g])}
+    if(nm(q,'dopp')){const p=pDopp[i];vaten.push(p);if(sas.nack)X.nackros(p.x,-.1,p.z,'d'+q.date);pa(q,'dopp',p.x,-.1,p.z)}
+  }
+  {const g=new T.Color();for(let i=0;i<(mobil?12000:30000);i++){const x=mix(12.9,23,s()),z=mix(-9,2.4,s());if(M.damm(x,z)<.3)continue;let t=.18;for(const q of natter)t+=steg(q.r,q.r*.25,Math.hypot(x-q.x,z-q.z))*1.1;const n=fbm(x*1.7+30,z*1.7+30),tat=t*.75+n*.45-.05>.56;if(!tat&&s()<.6)continue;
+    f.setHSL(.19+s()*.06,.42,(tat?.06:.04)+s()*.06);X.langblad(x,M.hojd(x,z)+(tat?.07+.1*brus(x*2.6,z*2.6):0),z,.018+s()*.025,.005,.02*s(),s()*6.3,f)}}
+  rot.add(M.mark(sas,natter),M.grus(ring),M.brygga(),M.bro(),M.sten(-9,-.22,-7.6,1.9,.5,'hall ett',0x8d8780),M.stig(),M.veranda(),X.bygg());
+  const v=M.vatten(sas,mobil);rot.add(v);rot.userData.vatten=v.material.uniforms?.time?v:null;
+  const ly=M.lykta();ly.position.set(-2.9,M.hojd(-2.9,-2.6),-2.6);rot.add(ly);rot.userData.glas=ly.userData.glas;
+  if(sas.is){const b=M.BRYGGA,g=new T.CircleGeometry(.55+.09*vaten.length,40),m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x0d1d22,roughness:.1}));m.rotation.x=-Math.PI/2;m.position.set(b.x+b.dx*5.4+.9,-.1,b.z+b.dz*5.4+1.75);rot.add(m)}
+  else for(const p of vaten)for(let k=0;k<3;k++){const m=new T.Mesh(new T.RingGeometry(.94,1,64),new T.MeshBasicMaterial({color:0xe8f2f2,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,-.105,p.z);m.scale.setScalar(.25+k*.26);m.userData.k=k/3+p.x;ringar.push(m);rot.add(m)}
+  {const sh=new T.Shape();sh.moveTo(-7,-1);for(let x=-7;x<=42;x+=.2)sh.lineTo(x,(1.3+1.6*fbm(x*.8+40,4))*(sas.bjork==='k'?.7:1)*steg(-7,-4,x));sh.lineTo(42,-1);const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:man>10||man<4?0x2c3024:0x24341e}));m.position.z=-18.5;rot.add(m)}
+  {const st=M.stad();rot.add(st);rot.userData.stad=st.userData.tand}
+  // Andra stranden av viken
+  {const sh=new T.Shape();sh.moveTo(-150,-2);for(let x=-150;x<=60;x+=.25)sh.lineTo(x,2+5.5*fbm(x*.035+30,2)+1.1*fbm(x*.55+90,7)+.9*fbm(x*1.7+190,9));sh.lineTo(60,-2);const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:man>10||man<4?0x3d4238:0x3c5232}));m.position.z=-72;rot.add(m)}
+  // Tacksamhet: remsor på ett rep, och minnen från samma månad tidigare år
+  const st=new T.MeshStandardMaterial({color:0x9a8d52,roughness:.8});for(const x of[REP.x0,REP.x1]){const m=new T.Mesh(new T.CylinderGeometry(.03,.034,1.75,9),st);m.position.set(x,.72,REP.z);m.castShadow=true;rot.add(m)}
+  const kv=new T.QuadraticBezierCurve3(new T.Vector3(REP.x0,REP.y,REP.z),new T.Vector3(0,REP.y-.32,REP.z),new T.Vector3(REP.x1,REP.y,REP.z));rot.add(new T.Mesh(new T.TubeGeometry(kv,40,.009,6),new T.MeshStandardMaterial({color:0xb59a63,roughness:1})));
+  const repX=n=>mix(REP.x0+.13,REP.x1-.13,(n-.5)/31);
+  for(const q of d)if(q.tack){const r=remsa(q.tack,0,repX(q.n),q.date);rot.add(r);remsor.push(r);pa({date:q.date,habits:{},text:q.tack},'tack',r.position.x,r.position.y-.2,REP.z)}
+  const upptagna=new Set(d.filter(q=>q.tack).map(q=>q.n)),mi=slump('minne'+ar+man);
+for(const q of minnen(ar,man,START,mi,hamta).slice(0,2)){const l=[...Array(31)].map((_,i)=>i+1).filter(n=>!upptagna.has(n)),n=l[Math.floor(mi()*l.length)];if(!n)break;upptagna.add(n);const r=remsa(q.tack,1,repX(n),q.date);rot.add(r);remsor.push(r);pa({date:q.date,habits:{},text:q.tack,gammal:q.sedan},'tack',r.position.x,r.position.y-.2,REP.z)}
+  S.add(rot);$('manad').textContent=`${MANAD[man-1]} ${ar}`;const n=new Date();$('forra').disabled=`${ar}-${String(man).padStart(2,'0')}`<=START;$('nasta').disabled=ar===n.getFullYear()&&man===n.getMonth()+1;ljusna()}
+const F=(...a)=>a.map(x=>new T.Color(x)),lerpa=(st,h)=>{let i=0;while(i<st.length-2&&h>st[i+1][0])i++;const t=steg(0,1,(h-st[i][0])/(st[i+1][0]-st[i][0]));return st[i].slice(1).map((v,k)=>v.isColor?v.clone().lerp(st[i+1][k+1],t):mix(v,st[i+1][k+1],t))};
+// solhöjd, zenit, horisont, solens färg, solstyrka, himmelsljus
+const LJUS=[[-14,...F(0x070d1c,0x131d30,0x000000),0,.32],[-6,...F(0x142444,0x4a4a63,0x40241c),0,.5],[-.5,...F(0x3f618f,0xe8a884,0xff8850),0,.95],[5,...F(0x5f8ec0,0xf3d0a2,0xffb06a),2.3,1.15],[16,...F(0x4f8ccb,0xdbe4e2,0xffdcae),3.4,1.35],[45,...F(0x3f82cc,0xcfe2ee,0xfff3de),3.9,1.5]];
+function ljusna(){const n=nu(),d=new Date(n),akt=ar===n.getFullYear()&&man===n.getMonth()+1;if(!akt)d.setFullYear(ar,man-1,15);const s=sol(d),[z,h,g,st,hs]=lerpa(LJUS,Math.max(-14,Math.min(45,s.hojd))),u=himmel.material.uniforms;
+  u.a.value.copy(z);u.b.value.copy(h);u.g.value.copy(g).multiplyScalar(.7);u.s.value.set(s.x,Math.max(s.y,.01),s.z);S.fog.color.copy(h);
+  hemi.intensity=hs*1.25;hemi.color.copy(z).lerp(new T.Color(1,1,1),.55);hemi.groundColor.set(0x6b6a4a);ljus.color.copy(g);ljus.intensity=st;ljus.castShadow=st>0;
+  ljus.position.set(s.x,Math.max(s.y,.05),s.z).multiplyScalar(50).add(ljus.target.position);const natt=steg(1,-5,s.hojd);lampa.intensity=natt*9;rot.userData.glas.material.color.set(natt>.1?0xffc070:0x33302a);
+  rot.userData.stad(steg(4,-4,s.hojd));
+  const v=rot.userData.vatten;if(v){v.material.uniforms.sunDirection.value.set(s.x,s.y,s.z).normalize();v.material.uniforms.sunColor.value.copy(g).multiplyScalar(st*.12);v.material.uniforms.waterColor.value.set(0x1c3a3a).multiplyScalar(Math.min(1,.12+hs*.6));v.material.uniforms.natt.value=mix(1,.25,natt)}
+  R.toneMappingExposure=1.02;R.shadowMap.needsUpdate=true}
+// Kameran sitter på verandan och glider i sidled
+let cx=0,mal=0,grans=[0,0];
+function storlek(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);K.aspect=w/h;const smal=K.aspect<1;K.fov=smal?56:43;K.updateProjectionMatrix();grans=smal?[-11.3,16.5]:[-7.5,13];mal=Math.min(grans[1],Math.max(grans[0],mal))}
+function ga(i){mal=Math.min(grans[1],Math.max(grans[0],HORN[i][1]));$('kort').hidden=true}
+HORN.forEach(([n],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>ga(i);$('horn').append(b)});
+let drag=null;const c=$('scen');
+c.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,m:mal,rort:0};c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)drag.rort=1;if(drag.rort)mal=Math.min(grans[1],Math.max(grans[0],drag.m-dx/innerHeight*11))};
+c.onpointerup=e=>{if(drag&&!drag.rort)tryck(e.clientX,e.clientY);drag=null};c.onpointercancel=()=>drag=null;
+function tryck(x,y){let b=null,bd=34;const p=new T.Vector3();for(const q of val){p.copy(q.p).project(K);if(p.z>1)continue;const d=Math.hypot((p.x+1)/2*innerWidth-x,(1-p.y)/2*innerHeight-y);if(d<bd){bd=d;b=q}}
+  const k=$('kort');k.hidden=!b;if(!b)return;const d=new Date(b.dag+'T12:00'),V=VANOR[b.v],sm=document.createElement('small');
+  sm.textContent=(b.gammal?`Ett minne, ${b.gammal} · `:'')+d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',...(b.gammal?{year:'numeric'}:{})});
+  k.replaceChildren(sm,b.v==='tack'?b.text:V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn)}
+function byt(d){man+=d;if(man<1){man=12;ar--}if(man>12){man=1;ar++}bygg()}
+$('forra').onclick=()=>byt(-1);$('nasta').onclick=()=>byt(1);
+addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(e.target.tagName!=='BUTTON'){if(e.key==='ArrowLeft')mal=Math.max(grans[0],mal-2);if(e.key==='ArrowRight')mal=Math.min(grans[1],mal+2)}});
+addEventListener('resize',storlek);setInterval(ljusna,6e4);
+const D=new Date();[ar,man]=(url.get('m')||`${D.getFullYear()}-${D.getMonth()+1}`).split('-').map(Number);
+mal=cx=HORN[url.get('h')??1][1];storlek();cx=mal;
+// Karpar i dammen, april till november. Lugn fart, omkring 0,2 m/s.
+const karpar=[];{const s=slump('karpar'),F2=[0xd8572a,0xe8e0d0,0xd8572a,0xc9a040,0xe07a45];for(let i=0;i<5;i++){const n=14,g=new T.PlaneGeometry(.46,.12,n,2),p=g.attributes.position,bas=[];
+  for(let k=0;k<p.count;k++){const t=p.getX(k)/.46+.5,b=t<.2?mix(.75,.16,t/.2):Math.sin(Math.min(1,(t-.12)/.88)*Math.PI)**.7*.95+.05;bas.push([p.getX(k),p.getY(k)*b])}
+  const m=new T.Mesh(g,new T.MeshLambertMaterial({color:F2[i],transparent:true,opacity:.62,side:T.DoubleSide,depthWrite:false}));m.rotation.order='YXZ';m.renderOrder=2;S.add(m);karpar.push({m,bas,fas:s()*6,cx:17.2+s()*2.2,cz:-1.9-s()*.4,r:.65+s()*.55,v:(i%2?1:-1)*(.16+s()*.08)})}}
+function simma(){for(const k of karpar){const syns=man>3&&man<12;k.m.visible=syns;if(!syns)continue;const a=k.fas+tid*k.v/k.r,x=k.cx+Math.cos(a)*k.r*1.25,z=k.cz+Math.sin(a)*k.r*.8,dx=-Math.sin(a)*1.25*k.v,dz=Math.cos(a)*.8*k.v;
+  k.m.position.set(x,-.108,z);k.m.rotation.set(-Math.PI/2,Math.atan2(-dz,dx),0);const p=k.m.geometry.attributes.position;k.bas.forEach(([X,Y],i)=>p.setXY(i,X,Y+Math.sin(tid*3.2+X*9+k.fas)*.022*(.6-X/.46)));p.needsUpdate=true}}
+const uppdatera=()=>{if(!rot||oppen()||signatur()===sign)return;if(manStr(ar,man)<start())[ar,man]=start().split('-').map(Number);bygg()};
+byggLogg(d=>{if(!d){uppdatera();return}const v=new Set(val.map(q=>q.dag+q.v));[ar,man]=d.split('-').map(Number);bygg();
+  // Glid till det som nyss växte upp
+  const ny=val.filter(q=>q.dag===d&&!q.gammal&&!v.has(q.dag+q.v)).at(-1);if(ny){mal=Math.min(grans[1],Math.max(grans[0],ny.p.x));$('kort').hidden=true}});
+await lager.starta(uppdatera);bygg();
+if('serviceWorker'in navigator&&(location.protocol==='https:'||url.has('sw')))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+const kl=new T.Clock();let tid=0,bilder=0;
+R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;cx+=(mal-cx)*(1-Math.exp(-dt*4));K.position.set(cx,2.75,7.6);K.lookAt(cx,K.aspect<1?1.5:.75,-3.4);
+  vind.t.value=tid;himmel.position.copy(K.position);const v=rot.userData.vatten;if(v)v.material.uniforms.time.value=tid*.22;
+  for(const r of remsor)r.rotation.x=Math.sin(tid*1.1+r.userData.fas)*.07;
+  for(const m of ringar){const t=(tid*.05+m.userData.k%1+1)%1;m.scale.setScalar(.12+t*.8);m.material.opacity=.3*(1-t)*Math.min(1,t*6)}
+  simma();
+  let i=0;HORN.forEach((q,k)=>{if(Math.abs(q[1]-cx)<Math.abs(HORN[i][1]-cx))i=k});if(i!==gron){gron=i;[...$('horn').children].forEach((b,k)=>b.setAttribute('aria-current',k===i))}
+  R.render(S,K);window.__bilder=++bilder});
+window.__info=()=>({...R.info.render,val:val.map(q=>{const p=q.p.clone().project(K);return[q.v,q.gammal,(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})});

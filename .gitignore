@@ -1,0 +1,6 @@
+# Privata anteckningar och skärmbilder stannar på datorn
+docs/
+arkiv/
+node_modules/
+.DS_Store
+*.log
