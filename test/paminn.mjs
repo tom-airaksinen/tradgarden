@@ -20,5 +20,5 @@ post=[];await p.click('#logga');await p.fill('#l-tack','Lugnet');await p.click('
 post=[];await p.click('#logga');await p.click('#l-bak');await p.fill('#l-tack','Gårdag');await p.click('#l-klar');await p.waitForTimeout(500);ok('gårdagen påverkar inte dagens',!post.length,JSON.stringify(post));
 await p.evaluate(async()=>(await caches.open('tradgarden-flagga')).put('notis',new Response(String(Date.now()))));await p.reload();await redo();await p.waitForTimeout(2200);ok('tryck på notis öppnar dagens kort',await p.isVisible('#logg')&&await p.inputValue('#l-tack')==='Lugnet');await p.click('#l-klar');
 await p.click('#mer');ok('inställningen minns',await p.inputValue('#pt-kvall')==='20:15');post=[];await p.click('#p-kvall');await p.waitForTimeout(300);await p.click('#p-morgon');await p.waitForTimeout(300);ok('båda av: prenumerationen avslutas',post.at(-1)[0]==='/avsluta');
-const q=await c.newPage();await q.goto('http://localhost:8137/');await q.waitForFunction('window.__bilder>5');await q.click('#mer');ok('dold tills servern finns',!await q.locator('#paminn').count());
+const q=await c.newPage();await q.goto('http://localhost:8137/');await q.waitForFunction('window.__bilder>5');await q.click('#mer');ok('syns även utan testläge',await q.locator('#paminn').count()===1);
 await b.close();console.log(fel?fel+' FEL':'ALLT GRÖNT');process.exit(fel?1:0);

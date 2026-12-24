@@ -1,7 +1,7 @@
 /*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
 // Påminnelser morgon och kväll via en Cloudflare Worker, se push/. Avstängda från början.
-// null döljer inställningen tills workern är utlagd.
-const PUSH_URL=null,NYCKEL='BBSb94eUaqarnO6_49zccDjN11WECyvi9ttVqd--bIUZtfeRWvQ_bQhF3iE_EMFGvwYXzawzuqPyyQ9OTD1U4zY';
+// null döljer inställningen.
+const PUSH_URL='https://tradgarden-push.tomairaksinen.workers.dev',NYCKEL='BBSb94eUaqarnO6_49zccDjN11WECyvi9ttVqd--bIUZtfeRWvQ_bQhF3iE_EMFGvwYXzawzuqPyyQ9OTD1U4zY';
 const lokalt=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('push'),URLEN=lokalt?'http://localhost:8790':PUSH_URL;
 const K='tradgarden.push',MORGON=['situps','andas','dopp'],iso=()=>new Date().toLocaleDateString('sv-SE');
 const las=()=>{const s={morgon:{pa:false,tid:'07:00'},kvall:{pa:false,tid:'21:00'}};try{const q=JSON.parse(localStorage.getItem(K)||'{}');for(const k in s)Object.assign(s[k],q[k])}catch{}return s},skriv=s=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}};

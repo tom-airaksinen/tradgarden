@@ -8,7 +8,7 @@ crons = ["* * * * *"]          # varje minut; workern avgör själv om någon sk
 
 [[kv_namespaces]]
 binding = "KV"
-id = "FYLLS_I"
+id = "ce1c21961ce14f9aae2cdcad68f90dfc"
 
 [vars]
 TILLATEN_ORIGIN = "https://tom-airaksinen.github.io"
