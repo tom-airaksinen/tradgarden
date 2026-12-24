@@ -21,6 +21,9 @@ export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,
     if(this.lage==='moln')return fb.skriv(d,andring)},
   // Ett dokument per bild, så att dagarna går snabbt att hämta och bilderna bara läses när de visas.
   sparaFoto(id,dag,blob){if(this.lage!=='moln')throw Error('Logga in först.');return blob.arrayBuffer().then(b=>fb.f.setDoc(fb.foto(id),{dag,typ:'image/jpeg',bild:fb.f.Bytes.fromUint8Array(new Uint8Array(b))}))},
+  // Bilden och dagen skrivs i samma steg. Utan nät köas de och syns ändå direkt.
+  async laggFoto(d,blob){if(this.lage!=='moln')throw Error('Logga in först.');const id='f-'+crypto.randomUUID(),bild=new Uint8Array(await blob.arrayBuffer());return{id,klar:Promise.all([fb.f.setDoc(fb.foto(id),{dag:d,typ:'image/jpeg',bild:fb.f.Bytes.fromUint8Array(bild)}),this.satt(d,{foton:[id]})])}},
+  taBortFoto(d,id){const q=dagar.get(d);if(q)dagar.set(d,{...q,foton:(q.foton||[]).filter(x=>x!==id)});return fb.taBortFoto(d,id)},
   async foto(id){if(this.lage!=='moln')return null;let s;try{s=await fb.f.getDocFromCache(fb.foto(id))}catch{s=await fb.f.getDoc(fb.foto(id))}const q=s.data();return q?URL.createObjectURL(new Blob([q.bild.toUint8Array()],{type:'image/jpeg'})):null},
   // Dagar som skrevs på enheten före inloggningen och väntar på att följa med.
   vantar(){try{return Object.keys(JSON.parse(las(ND)||'{}')).length}catch{return 0}},
@@ -44,6 +47,7 @@ async function anslut(){if(fb)return;
   const mapp=()=>f.collection(db,'tradgarden',auth.currentUser.uid,'dagar');
   fb={a,f,auth,db,data:Promise.resolve(),foto:id=>f.doc(db,'tradgarden',auth.currentUser.uid,'foton',id),
     skriv(d,q){const h={},ut={andrad:f.serverTimestamp()};for(const k in q){const v=q[k]==null?f.deleteField():q[k];k==='tack'?ut.tack=v:k==='foton'?ut.foton=f.arrayUnion(...q[k]):h[k]=v}if(Object.keys(h).length)ut.habits=h;return f.setDoc(f.doc(mapp(),d),ut,{merge:true})},
+    taBortFoto:(d,id)=>Promise.all([f.setDoc(f.doc(mapp(),d),{foton:f.arrayRemove(id),andrad:f.serverTimestamp()},{merge:true}),f.deleteDoc(fb.foto(id))]),
     async radera(){for(const m of[f.collection(db,'tradgarden',auth.currentUser.uid,'foton'),mapp()]){let s;do{s=await f.getDocsFromServer(f.query(m,f.limit(m.id==='foton'?25:400)));if(s.empty)break;const b=f.writeBatch(db);s.docs.forEach(x=>b.delete(x.ref));await b.commit()}while(!s.empty)}}};
   fb.klar=new Promise(klar=>a.onAuthStateChanged(auth,u=>{avsluta?.();avsluta=null;
     if(!u){if(lager.lage==='moln'){lager.lage='demo';lager.epost=null;dagar=new Map();lyssna()}klar();return}

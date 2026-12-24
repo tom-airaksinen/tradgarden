@@ -5,9 +5,9 @@ export const VANOR={
   traning:{namn:'Träning',niva:[30,60],enhet:'minuter'},
   situps:{namn:'Situps',niva:[1]},
   lasning:{namn:'Läsning',niva:[20,45],enhet:'minuter'},
-  flippa:{namn:'Flippa',niva:[5,15],enhet:'minuter'},
+  flippa:{namn:'Flippa',niva:[1]},
   somn:{namn:'Sömn',niva:[7,8],enhet:'timmar'},
-  andas:{namn:'Andas',niva:[1,5],enhet:'minuter'},
+  andas:{namn:'Andas',niva:[1]},
   dopp:{namn:'Morgondopp',niva:[1]},
 };
 export const niva=(v,m)=>m==null?0:VANOR[v].niva.filter(n=>m>=n).length;
@@ -28,9 +28,9 @@ export function pahittadManad(ar,m,idag=new Date(),start='0'){
     if(s()<.62)h.traning=Math.round(22+s()*s()*85);
     if(s()<.55)h.situps=1;
     if(s()<.5)h.lasning=Math.round(12+s()*50);
-    if(s()<.65)h.flippa=Math.round(3+s()*20);
+    if(s()<.65)h.flippa=1;
     if(s()<.9)h.somn=Math.round((6+s()*2.6)*10)/10;
-    if(s()<.45)h.andas=Math.round(1+s()*6);
+    if(s()<.45)h.andas=1;
     if(s()<(vinter?.2:.4))h.dopp=1;
     const tack=s()<.42?TACK[Math.floor(s()*TACK.length)]:null;
     ut.push({date:`${ar}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,habits:h,tack});
