@@ -37,7 +37,8 @@ const DEMOSTART=url.get('start')||'2026-01',manStr=(a,m)=>`${a}-${String(m).padS
 const demo=()=>lager.lage==='demo',start=()=>demo()?DEMOSTART:lager.forsta()||manStr(new Date().getFullYear(),new Date().getMonth()+1),hamta=(a,m)=>demo()?pahittadManad(a,m,new Date(),DEMOSTART):lager.manad(a,m);
 let sign='';const signatur=()=>JSON.stringify([lager.lage,ar,man,start(),demo()?0:lager.alla()]);
 let rot=null,val=[],ar,man,gron=null;
-const nu=()=>{const d=new Date();if(url.get('t')){const[h,m]=url.get('t').split(':');d.setHours(h,m)}return d};
+let latsas=null; // påhittat klockslag i minuter, se långtrycket på ⋯
+const nu=()=>{const d=new Date();if(latsas!=null)d.setHours(0,latsas,0,0);else if(url.get('t')){const[h,m]=url.get('t').split(':');d.setHours(h,m)}return d};
 function rensa(o){o.traverse(q=>{q.geometry?.dispose();for(const m of[q.material].flat())if(m){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}})}
 function remsa(text,gammal,x,i){const G=new T.Group(),s=slump('r'+i+gammal),m=new T.MeshLambertMaterial({color:gammal?0xd9bd84:0xfbf7ea,side:T.DoubleSide});
   const g=new T.PlaneGeometry(.075,.36,1,8),p=g.attributes.position,b=(s()-.5)*.09;for(let k=0;k<p.count;k++){const y=p.getY(k);p.setZ(k,Math.sin((y+.18)*7)*b)}g.computeVertexNormals();
@@ -128,7 +129,7 @@ const c=$('scen'),fingrar=new Map();let drag=null;
 // Flyttar marken med fingret, åt det håll kameran tittar
 function dra(dx,dy){const k=2*f.d*Math.tan(K.fov*Math.PI/360)/innerHeight,X=-dx*k,Z=-dy*k/Math.max(.45,Math.cos(f.h));m.x+=X*Math.cos(f.v)+Z*Math.sin(f.v);m.z+=-X*Math.sin(f.v)+Z*Math.cos(f.v);halla()}
 const par=()=>{const[a,b]=[...fingrar.values()];return{l:Math.hypot(a.x-b.x,a.y-b.y),v:Math.atan2(b.y-a.y,b.x-a.x),y:(a.y+b.y)/2}};
-c.onpointerdown=e=>{fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY});c.setPointerCapture(e.pointerId);if(fingrar.size===1)drag={x:e.clientX,y:e.clientY,m:mal,rort:0};else if(drag)drag.rort=1};
+c.onpointerdown=e=>{$('tid').hidden=true;fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY});c.setPointerCapture(e.pointerId);if(fingrar.size===1)drag={x:e.clientX,y:e.clientY,m:mal,rort:0};else if(drag)drag.rort=1};
 c.onpointermove=e=>{const p=fingrar.get(e.pointerId);if(!p||!drag)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(!fri){p.x=e.clientX;p.y=e.clientY;if(fingrar.size>1)return;const s=e.clientX-drag.x;if(Math.abs(s)>6)drag.rort=1;if(drag.rort)mal=klam(...grans,drag.m-s/innerHeight*11);return}
   if(fingrar.size===2){const a=par();p.x=e.clientX;p.y=e.clientY;const b=par();let v=b.v-a.v;v-=Math.PI*2*Math.round(v/Math.PI/2);m.d*=a.l/Math.max(20,b.l);m.v+=v;m.h-=(b.y-a.y)*.005;halla();return}
@@ -143,7 +144,13 @@ function tryck(x,y){let b=null,bd=34;const p=new T.Vector3();for(const q of val)
   k.scrollTop=0;k.replaceChildren(sm,b.v==='tack'?b.text||'':V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn);if(b.foton?.length)k.append(bildrad(b.foton))}
 function byt(d){man+=d;if(man<1){man=12;ar--}if(man>12){man=1;ar++}bygg()}
 $('forra').onclick=()=>byt(-1);$('nasta').onclick=()=>byt(1);
-addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(e.target.tagName!=='BUTTON'){const h=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,l=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(!fri)mal=klam(...grans,mal+h*2);else if(h||l)dra(-h*110,l*110);else if(e.key==='+'||e.key==='-'){m.d*=e.key==='+'?.85:1.18;halla()}}});
+addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(!['BUTTON','INPUT'].includes(e.target.tagName)){const h=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,l=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(!fri)mal=klam(...grans,mal+h*2);else if(h||l)dra(-h*110,l*110);else if(e.key==='+'||e.key==='-'){m.d*=e.key==='+'?.85:1.18;halla()}}});
+// Lite hemligt: håll in ⋯ (eller högerklicka) för att se trädgården vid en annan tid på dygnet. Gäller tills man väljer Nu eller laddar om.
+{const k=$('mer'),v=$('t-val');let t=0,hall=false;const satt=n=>{latsas=n;v.value=n;$('t-klocka').textContent=new Date(2026,0,1,0,n).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});ljusna()},visa=()=>{hall=true;$('kort').hidden=true;$('tid').hidden=false;satt(latsas??720)};
+  k.addEventListener('pointerdown',e=>{hall=false;clearTimeout(t);if(e.button===0)t=setTimeout(visa,550)});for(const n of['pointerup','pointercancel','pointerleave'])k.addEventListener(n,()=>clearTimeout(t));
+  k.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(t);if(!hall)visa()});
+  document.addEventListener('click',e=>{if(hall&&k.contains(e.target)){e.stopPropagation();e.preventDefault()}hall=false},true);
+  v.oninput=()=>satt(+v.value);$('t-nu').onclick=()=>{latsas=null;$('tid').hidden=true;ljusna()}}
 addEventListener('resize',storlek);setInterval(ljusna,6e4);
 const D=new Date();[ar,man]=(url.get('m')||`${D.getFullYear()}-${D.getMonth()+1}`).split('-').map(Number);
 mal=cx=HORN[url.get('h')??1][1];storlek();cx=mal;
@@ -172,4 +179,4 @@ R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;c
   simma();
   let i=0;HORN.forEach((q,k)=>{if(Math.abs(q[1]-(fri?f.x:cx))<Math.abs(HORN[i][1]-(fri?f.x:cx)))i=k});if(i!==gron){gron=i;[...$('horn').children].forEach((b,k)=>b.setAttribute('aria-current',k===i))}
   R.render(S,K);window.__bilder=++bilder});
-window.__vy=q=>{Object.assign(f,q);return Object.assign(m,q)};window.__info=()=>({...R.info.render,val:val.map(q=>{const p=q.p.clone().project(K);return[q.v,q.gammal,(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})});
+window.__vy=q=>{Object.assign(f,q);return Object.assign(m,q)};window.__info=()=>({sol:ljus.intensity,...R.info.render,val:val.map(q=>{const p=q.p.clone().project(K);return[q.v,q.gammal,(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})});
