@@ -2,6 +2,7 @@
 import {lager} from './lager.js';
 import {VANOR} from './dagar.js';
 import {journalVy,krymp} from './journal.js';
+import {halsaVy} from './halsa.js';
 import {finns,paminnVy,meddela,sluta,vidNotis} from './paminn.js';
 const $=i=>document.getElementById(i),iso=d=>d.toLocaleDateString('sv-SE');
 const el=(t,a={},...b)=>{const e=document.createElement(t);for(const k in a)k in e&&k!=='list'?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...b);return e};
@@ -54,6 +55,7 @@ export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>e
   else{const n=lager.alla().length;m.append(el('h2',{textContent:'Dina dagar'}),p(lager.lage==='moln'?`Inloggad som ${lager.epost}.`:'Sparas bara på den här enheten.'),p(n===1?'1 dag finns sparad.':`${n} dagar finns sparade.`));if(lager.fel)fel.textContent=lager.fel;
     if(lager.lage==='moln')m.append(knapp('Hämta från Journal',()=>journalVy(m,{el,p,knapp,stang:()=>$('meny').close()})));
     if(finns())m.append(paminnVy({el,p,knapp,idag:()=>lager.dag(iso(new Date()))}));
+    if(lager.lage==='moln')m.append(halsaVy({el,p,knapp}));
     m.append(fel,knapp('Spara en kopia av texterna',()=>{const u=URL.createObjectURL(new Blob([lager.export()],{type:'application/json'})),a=el('a',{href:u,download:`tradgarden-${iso(new Date())}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)}),
       knapp(lager.lage==='moln'?'Logga ut':'Visa påhittade dagar',async b=>{b.disabled=true;try{await sluta();await lager.loggaUt()}catch(q){fel.textContent=q.message;b.disabled=false}}),
       knapp('Radera alla dagar',async b=>{if(!b.dataset.saker){b.dataset.saker=1;b.textContent=`Tryck igen för att radera ${n===1?'dagen':`alla ${n} dagar`}. Det går inte att ångra.`;return}b.disabled=true;try{await lager.raderaAllt();$('meny').close()}catch(q){fel.textContent='Kunde inte radera. Är du uppkopplad?';b.disabled=false}},'fara'))}

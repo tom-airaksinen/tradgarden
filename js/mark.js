@@ -21,8 +21,10 @@ export function hojd(x,z){
   else y*=steg(2.6,.6,z);
   return mix(-1,y,land);
 }
-export const STIG=[];
-for(let i=0;i<13;i++){const t=i/12;STIG.push([mix(-2.6,-7.7,t)+Math.sin(t*6)*.35,mix(1.7,-2.3,t)+Math.sin(t*4.2)*.55])}
+// Stengången, från en större trampsten vid verandan till bryggan, med jämna steg.
+export const STIG=[[-2.25,2.93]];
+{const P=[[-2.25,2.93],[-2.42,2.2],[-2.75,1.65]];for(let i=2;i<=24;i++){const t=i/24;P.push([mix(-2.6,-7.7,t)+Math.sin(t*6)*.35,mix(1.7,-2.3,t)+Math.sin(t*4.2)*.55])}
+  let kvar=.66;for(let i=1;i<P.length;i++){let[a,b]=P[i-1];const[c,d]=P[i];for(;;){const l=Math.hypot(c-a,d-b);if(l<kvar){kvar-=l;break}a+=(c-a)*kvar/l;b+=(d-b)*kvar/l;STIG.push([a,b]);kvar=.57}}}
 // Fem grupper, femton stenar: 5-2-3-2-3 från vänster. Lägena är avlästa ur planen i Van Tonder, Lyons och Ejima,
 // "Visual structure of a Japanese Zen garden" (Nature 2002), formerna ur foton. Meter i verkligheten: från vänster, från muren, längd, djup, höjd, form, färg, vridning.
 const RY=[
@@ -171,7 +173,7 @@ export function stad(){const G=new T.Group(),s=slump('stad'),mat=[];
   for(let i=0;i<34;i++){const w=3+s()*5,h=1.8+s()*2.6+(s()<.12?2.2:0),o=new T.Mesh(new T.BoxGeometry(w,h,2),mat[i%3]);o.position.set(-88+i*2.2+s()*1.5,4.2+h/2+1.2*Math.sin(i*.35),-73.5-s()*2);G.add(o)}
   const p=[],n=90;for(let i=0;i<n;i++)p.push(-95+s()*85,.25+s()*(i%4?.5:4),-71.5);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));
   const pm=new T.PointsMaterial({color:0xffcf8a,size:.8,transparent:true,opacity:0,depthWrite:false});G.add(new T.Points(g,pm));G.userData.tand=k=>{mat.forEach(m=>m.emissiveIntensity=k*1.5);pm.opacity=k};return G}
-export function stig(){const G=new T.Group();STIG.forEach(([x,z],i)=>G.add(sten(x,hojd(x,z)-.01,z,.24+.035*(i%3),.075,'stig'+i,0x85827a)));return G}
+export function stig(){const G=new T.Group();STIG.forEach(([x,z],i)=>G.add(i?sten(x,hojd(x,z)-.01,z,.24+.03*(i%3),.075,'stig'+i,0x85827a):sten(x,hojd(x,z)-.01,z,.4,.13,'trampsten',0x85827a)));return G}
 export function lykta(){const G=new T.Group(),m=new T.MeshStandardMaterial({color:0x807d73,roughness:1});
   const d=(g,y)=>{const o=new T.Mesh(g,m);o.position.y=y;o.castShadow=o.receiveShadow=true;G.add(o)};
   d(new T.CylinderGeometry(.27,.31,.14,6),.07);d(new T.CylinderGeometry(.1,.13,.62,12),.44);d(new T.CylinderGeometry(.27,.15,.13,6),.8);

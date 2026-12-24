@@ -1,0 +1,17 @@
+/*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
+// Hämtar sömn, motion och Andas som iPhonens genväg har lämnat, se halsa/.
+import {lager} from './lager.js';
+const URLEN='https://tradgarden-halsa.tomairaksinen.workers.dev',K='tradgarden.halsa',GRANS={somn:24,traning:600,andas:1};
+async function fraga(vag){const r=await fetch(URLEN+vag,{method:'POST',headers:{Authorization:'Bearer '+await lager.biljett()},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()}
+// Det man själv har skrivit eller tagit bort rörs aldrig. Bara det som senast kom från Hälsa får ändras av Hälsa.
+export function andringar(dagar,hamta){const ut=[];for(const d in dagar){if(!/^\d{4}-\d\d-\d\d$/.test(d))continue;const{habits:h,halsa:f}=hamta(d),q={},s={};
+  for(const v in GRANS){const n=dagar[d]?.[v];if(typeof n!=='number'||!(n>0)||n>GRANS[v]||f[v]===n)continue;if(f[v]==null?h[v]==null:h[v]===f[v]){q[v]=n;s[v]=n}}
+  if(Object.keys(q).length)ut.push([d,{...q,halsa:s}])}return ut}
+let senast=0;
+export async function hamtaHalsa(tvinga){if(lager.lage!=='moln'||!navigator.onLine||!tvinga&&(document.hidden||Date.now()-senast<6e5))return 0;let pa;try{pa=localStorage.getItem(K)!=='av'}catch{pa=true}if(!pa&&!tvinga)return 0;senast=Date.now();
+  const{dagar}=await fraga('/hamta'),l=andringar(dagar||{},d=>({habits:lager.dag(d).habits,halsa:lager.franHalsa(d)}));for(const[d,q]of l)lager.satt(d,q).catch(e=>console.error(e));return l.length}
+export function halsaVy({el,p,knapp}){const ut=el('section',{id:'halsa'},el('h3',{textContent:'Apple Hälsa'}),p('En genväg i telefonen kan fylla i sömn, motion och Andas åt dig. Det du skrivit själv ändras inte.')),msg=el('p',{className:'not',role:'status'}),kod=el('input',{type:'text',readOnly:true,hidden:true,ariaLabel:'Din nyckel'});
+  const kopiera=knapp('Kopiera nyckeln',async()=>{try{await navigator.clipboard.writeText(kod.value);msg.textContent='Kopierad. Klistra in den när genvägen frågar.'}catch{kod.focus();kod.select();msg.textContent='Markerad. Välj Kopiera.'}});kopiera.hidden=true;
+  const ny=knapp('Skapa nyckel',async()=>{if(!ny.dataset.saker){ny.dataset.saker=1;ny.textContent='Tryck igen. En äldre nyckel slutar gälla.';return}ny.disabled=true;msg.textContent='';try{kod.value=(await fraga('/nyckel')).nyckel;kod.hidden=kopiera.hidden=false;ny.hidden=true;msg.textContent='Nyckeln visas bara nu.'}catch{msg.textContent='Det gick inte. Är du uppkopplad?'}ny.disabled=false;delete ny.dataset.saker;ny.textContent='Skapa nyckel'});
+  const nu=knapp('Hämta nu',async()=>{msg.textContent='Hämtar…';try{const n=await hamtaHalsa(true);msg.textContent=n?`Klart. ${n===1?'En dag':n+' dagar'} fylldes på.`:'Inget nytt.'}catch{msg.textContent='Det gick inte att hämta. Prova igen om en stund.'}});
+  ut.append(ny,kod,kopiera,el('a',{href:'Tradgarden.shortcut',className:'knapp',textContent:'Hämta genvägen',target:'_blank',rel:'noopener'}),nu,msg);return ut}

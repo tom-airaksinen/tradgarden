@@ -5,6 +5,7 @@ import {sol} from './sol.js';
 import {VANOR,niva,pahittadManad,minnen} from './dagar.js';
 import {lager} from './lager.js';
 import {byggLogg,oppen,bildrad,startaNotiser} from './logg.js';
+import {hamtaHalsa} from './halsa.js';
 import {SASONG} from './sasong.js';
 import * as M from './mark.js';
 import {Vaxter,vind} from './vaxter.js';
@@ -164,7 +165,8 @@ addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').h
   v.oninput=()=>satt(+v.value);$('t-vader').onchange=e=>vader.satt(e.target.checked);$('t-nu').onclick=()=>{latsas=null;$('tid').hidden=true;ljusna()}}
 addEventListener('resize',storlek);setInterval(ljusna,6e4);
 // Klockan börjar alltid om på nu när man kommer tillbaka. Vädret är ihågkommet.
-document.addEventListener('visibilitychange',()=>{if(document.hidden){latsas=null;$('tid').hidden=true;return}vader.farsk();if(rot)ljusna()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){latsas=null;$('tid').hidden=true;return}vader.farsk();halsa();if(rot)ljusna()});
+const halsa=()=>hamtaHalsa().then(n=>n&&uppdatera(),()=>{});
 const D=new Date();[ar,man]=(url.get('m')||`${D.getFullYear()}-${D.getMonth()+1}`).split('-').map(Number);
 mal=cx=HORN[url.get('h')??1][1];storlek();cx=mal;
 // Karpar i dammen, april till november. Lugn fart, omkring 0,2 m/s.
@@ -174,10 +176,10 @@ const karpar=[];{const s=slump('karpar'),F2=[0xd8572a,0xe8e0d0,0xd8572a,0xc9a040
 function simma(){for(const k of karpar){const syns=man>3&&man<12;k.m.visible=syns;if(!syns)continue;const a=k.fas+tid*k.v/k.r,x=k.cx+Math.cos(a)*k.r*1.25,z=k.cz+Math.sin(a)*k.r*.8,dx=-Math.sin(a)*1.25*k.v,dz=Math.cos(a)*.8*k.v;
   k.m.position.set(x,-.108,z);k.m.rotation.set(-Math.PI/2,Math.atan2(-dz,dx),0);const p=k.m.geometry.attributes.position;k.bas.forEach(([X,Y],i)=>p.setXY(i,X,Y+Math.sin(tid*3.2+X*9+k.fas)*.022*(.6-X/.46)));p.needsUpdate=true}}
 const uppdatera=()=>{if(!rot||oppen()||signatur()===sign)return;if(manStr(ar,man)<start())[ar,man]=start().split('-').map(Number);bygg()};
-byggLogg(d=>{if(!d){uppdatera();return}const v=new Set(val.map(q=>q.dag+q.v));[ar,man]=d.split('-').map(Number);bygg();
+byggLogg(d=>{if(!d){uppdatera();halsa();return}const v=new Set(val.map(q=>q.dag+q.v));[ar,man]=d.split('-').map(Number);bygg();
   // Glid till det som nyss växte upp
   const ny=val.filter(q=>q.dag===d&&!q.gammal&&!v.has(q.dag+q.v)).at(-1);if(ny)till(ny.p.x,ny.p.z)});
-S.add(nederbord);await lager.starta(uppdatera);bygg();vader.starta(ljusna);startaNotiser();
+S.add(nederbord);await lager.starta(uppdatera);bygg();vader.starta(ljusna);halsa();startaNotiser();
 if('serviceWorker'in navigator&&(location.protocol==='https:'||url.has('sw')))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 const kl=new T.Clock(),A=new T.Vector3(),Q=new T.Quaternion();if(url.get('vy')==='fri'){vaxla(true);u=1}let tid=0,blas=0,bilder=0;
 R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;const mj=1-Math.exp(-dt*4);cx+=(mal-cx)*mj;K.position.set(cx,2.75,7.6);K.lookAt(cx,K.aspect<1?1.5:.75,-3.4);

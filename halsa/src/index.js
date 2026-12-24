@@ -1,0 +1,85 @@
+/*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
+// Brevlåda för Apple Hälsa. iPhonens genväg lämnar prover här med en egen nyckel, trädgården hämtar dagssummorna.
+// Bara sömn i timmar, motion i minuter och om man gjort Andas sparas, i högst 60 dagar. Tider och källor kastas direkt.
+const PROJEKT = 'tradgarden-58857';
+const JWK = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+const TTL = 60 * 86400;
+const MAN = { jan: 1, feb: 2, mar: 3, apr: 4, maj: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, dec: 12 };
+const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+// Klockan som den stod på telefonen, i minuter. Tidszonen spelar ingen roll: det är dagen man upplevde som räknas.
+export function tid(s) {
+  let m = /(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/.exec(s);
+  if (m) return Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5]) / 6e4;
+  m = /(\d{1,2})\.? ([a-zåäö]{3})[a-z.]*,? (\d{4})\D+?(\d{1,2})[:.](\d\d)(?::\d\d)?\s*([ap]\.?m)?/i.exec(s);
+  if (!m || !MAN[m[2].toLowerCase()]) return null;
+  let h = +m[4]; if (m[6]) h = h % 12 + (/p/i.test(m[6]) ? 12 : 0);
+  return Date.UTC(m[3], MAN[m[2].toLowerCase()] - 1, m[1], h, m[5]) / 6e4;
+}
+const dag = min => new Date(min * 6e4).toISOString().slice(0, 10);
+const rader = s => typeof s === 'string' ? s.split('\n').map(r => r.trim()).filter(Boolean) : [];
+const VAKEN = /awake|in ?bed|vaken|i sängen|^0$|^2$/i;
+
+// Räknar om proverna till summor för i dag och i går. Äldre dagar kan vara ofullständiga och hoppas över.
+export function rakna(b) {
+  const nu = tid(b.nu || ''); if (nu == null) throw Error('Datumet gick inte att läsa: ' + String(b.nu).slice(0, 40));
+  const dagar = [dag(nu), dag(nu - 1440)], ut = Object.fromEntries(dagar.map(d => [d, {}]));
+  const kolla = (n, ...l) => { if (l.some(x => x.length !== l[0].length)) throw Error(`${n}: listorna är olika långa (${l.map(x => x.length).join(', ')})`); };
+  const tider = (n, l) => l.map(s => { const t = tid(s); if (t == null) throw Error(`${n}: tiden gick inte att läsa: ${s.slice(0, 40)}`); return t; });
+  if ('somnStart' in b) {
+    const v = rader(b.somnVarde), A = rader(b.somnStart), B = rader(b.somnSlut); kolla('Sömn', A, B, v);
+    const a = tider('Sömn', A), e = tider('Sömn', B), natt = {};
+    // Sömn som börjar efter klockan 18 hör till nästa morgon
+    a.forEach((s, i) => { if (!VAKEN.test(v[i]) && e[i] > s) (natt[dag(s + 360)] ??= []).push([s, e[i]]); });
+    // Klocka och telefon kan ha mätt samma natt: överlapp räknas en gång
+    for (const d of dagar) if (natt[d]) { let slut = -1, sum = 0; for (const [s, t] of natt[d].sort((x, y) => x[0] - y[0])) { sum += Math.max(0, t - Math.max(s, slut)); slut = Math.max(slut, t); } if (sum) ut[d].somn = Math.min(24, Math.round(sum / 6) / 10); }
+  }
+  if ('motionStart' in b) {
+    const A = rader(b.motionStart), v = rader(b.motionVarde); kolla('Motion', A, v);
+    tider('Motion', A).forEach((s, i) => { const n = parseFloat(v[i].replace(',', '.')), d = dag(s); if (ut[d] && n > 0) ut[d].traning = (ut[d].traning || 0) + n; });
+    for (const d of dagar) if (ut[d].traning) ut[d].traning = Math.min(600, Math.round(ut[d].traning));
+  }
+  if ('andasStart' in b) {
+    const A = rader(b.andasStart), k = rader(b.andasKalla); kolla('Andas', A, k);
+    // Apples Journal loggar också medveten närvaro, men att skriva dagbok är inte Andas
+    tider('Andas', A).forEach((s, i) => { const d = dag(s); if (ut[d] && !/journal|dagbok/i.test(k[i])) ut[d].andas = 1; });
+  }
+  return ut;
+}
+
+let jwk = null, jwkTill = 0;
+export async function vem(biljett, projekt = PROJEKT) {
+  const [h, p, s] = (biljett || '').split('.'); if (!s) return null;
+  try {
+    const H = JSON.parse(new TextDecoder().decode(b64(h))), P = JSON.parse(new TextDecoder().decode(b64(p))), nu = Date.now() / 1000;
+    if (H.alg !== 'RS256' || P.aud !== projekt || P.iss !== 'https://securetoken.google.com/' + projekt || !(P.exp > nu) || P.iat > nu + 300 || !P.sub) return null;
+    if (!jwk || Date.now() > jwkTill || !jwk.some(k => k.kid === H.kid)) { const r = await fetch(JWK); if (!r.ok) return null; jwk = (await r.json()).keys; jwkTill = Date.now() + 36e5; }
+    const k = jwk.find(k => k.kid === H.kid); if (!k) return null;
+    const n = await crypto.subtle.importKey('jwk', { kty: k.kty, n: k.n, e: k.e }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', n, b64(s), new TextEncoder().encode(h + '.' + p)) ? P.sub : null;
+  } catch { return null; }
+}
+
+export default { async fetch(req, env) {
+  const cors = { 'Access-Control-Allow-Origin': env.TILLATEN_ORIGIN, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
+  const svar = (o, status = 200) => new Response(typeof o === 'string' ? o : JSON.stringify(o), { status, headers: { 'Content-Type': typeof o === 'string' ? 'text/plain; charset=utf-8' : 'application/json', 'Cache-Control': 'no-store', ...cors } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method !== 'POST') return svar('Bara POST', 405);
+  const vag = new URL(req.url).pathname, bevis = (req.headers.get('Authorization') || '').replace(/^Bearer /, '').trim();
+  if (vag === '/lamna') { // från genvägen
+    const ratt = await env.KV.get('nyckel');
+    if (!ratt || !bevis || await hash(bevis) !== ratt) return svar('Nyckeln stämmer inte. Skapa en ny i Trädgården.', 403);
+    const t = await req.text(); if (t.length > 4e5) return svar('För mycket data', 413);
+    let nya; try { nya = rakna(JSON.parse(t)); } catch (e) { return svar('Trädgården kunde inte läsa det. ' + (e instanceof SyntaxError ? 'Ogiltig JSON.' : e.message), 400); }
+    const idag = Object.keys(nya)[0];
+    for (const d in nya) if (Object.keys(nya[d]).length) { const f = await env.KV.get('dag:' + d, 'json') || {}, n = { ...f, ...nya[d] }; if (JSON.stringify(n) !== JSON.stringify(f)) await env.KV.put('dag:' + d, JSON.stringify(n), { expirationTtl: TTL }); }
+    const n = nya[idag], l = []; if (n.somn) l.push(`sömn ${String(n.somn).replace('.', ',')} tim`); if (n.traning) l.push(`motion ${n.traning} min`); if (n.andas) l.push('Andas');
+    return svar(l.length ? 'Till trädgården i dag: ' + l.join(', ') : 'Inget nytt i Hälsa i dag.');
+  }
+  // Resten är bara för den som är inloggad i trädgården
+  if (req.headers.get('Origin') !== env.TILLATEN_ORIGIN || !env.UID || await vem(bevis) !== env.UID) return svar({ fel: 'inte behörig' }, 403);
+  if (vag === '/nyckel') { const n = [...crypto.getRandomValues(new Uint8Array(20))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); await env.KV.put('nyckel', await hash(n)); return svar({ nyckel: n }); }
+  if (vag === '/hamta') { const l = (await env.KV.list({ prefix: 'dag:' })).keys, ut = {}; await Promise.all(l.map(async k => { ut[k.name.slice(4)] = await env.KV.get(k.name, 'json'); })); return svar({ dagar: ut }); }
+  return svar({ fel: 'okänd väg' }, 404);
+} };
