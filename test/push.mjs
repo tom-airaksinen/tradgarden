@@ -1,0 +1,20 @@
+// Workerns logik med låtsad lagring och låtsad pushtjänst. Kör: node test/push.mjs
+import {readFileSync} from 'node:fs';import {webcrypto as w} from 'node:crypto';
+const W=(await import('data:text/javascript;base64,'+readFileSync(new URL('../push/src/index.js',import.meta.url)).toString('base64'))).default;
+let fel=0;const ok=(n,v)=>{console.log(v?'OK  ':'FEL ',n);if(!v)fel++};
+const b=x=>Buffer.from(x).toString('base64url'),mott=await w.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']),vap=await w.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);
+const sub={endpoint:'https://web.push.apple.com/x',keys:{p256dh:b(await w.subtle.exportKey('raw',mott.publicKey)),auth:b(w.getRandomValues(new Uint8Array(16)))}};
+let lager=null,skickat=[],status=201;const O='https://tom-airaksinen.github.io',env={KV:{get:async()=>lager&&JSON.parse(lager),put:async(k,v)=>{lager=v}},TILLATEN_ORIGIN:O,VAPID_PUBLIC:'x',VAPID_SUB:O,VAPID_JWK:JSON.stringify(await w.subtle.exportKey('jwk',vap.privateKey))};
+globalThis.fetch=async u=>{skickat.push(u);return{status}};
+const post=async(v,q,o=O)=>(await W.fetch(new Request('https://w.dev'+v,{method:'POST',headers:{Origin:o},body:JSON.stringify(q)}),env)).status;
+const kl=async t=>{skickat=[];await W.scheduled({scheduledTime:Date.parse(t)},env);return skickat.length};
+const tz='Europe/Stockholm';
+ok('främmande sida nekas',await post('/prenumerera',{sub,morgon:'07:00',kvall:null,tz},'https://ond.se')===403);
+ok('okänd pushvärd nekas',await post('/prenumerera',{sub:{...sub,endpoint:'https://ond.se/x'},morgon:'07:00',kvall:null,tz})===400);
+ok('båda avstängda nekas',await post('/prenumerera',{sub,morgon:null,kvall:null,tz})===400);ok('trasig tid nekas',await post('/prenumerera',{sub,morgon:'25:00',kvall:null,tz})===400);
+ok('bara kväll går bra',await post('/prenumerera',{sub,morgon:null,kvall:'21:00',tz})===200);
+ok('vintertid 21:00',await kl('2026-12-24T20:00:10Z')===1);ok('sommartid 21:00',await kl('2027-07-01T19:00:10Z')===1);ok('ingen morgonnotis',await kl('2026-12-24T06:00:00Z')===0);ok('fel minut tyst',await kl('2026-12-24T20:01:00Z')===0);
+await post('/ifyllt',{endpoint:sub.endpoint,slot:'kvall',datum:'2026-12-24'});ok('redan skrivet: ingen notis',await kl('2026-12-24T20:00:00Z')===0);ok('men nästa dag kommer den',await kl('2026-12-25T20:00:00Z')===1);
+await post('/prenumerera',{sub,morgon:'07:00',kvall:'22:00',tz});ok('ny tid minns att dagen är klar',await kl('2026-12-24T21:00:00Z')===0);ok('ingen dubblett',JSON.parse(lager).length===1);
+status=410;await kl('2026-12-26T06:00:00Z');ok('uppsagd prenumeration städas',JSON.parse(lager).length===0);
+console.log(fel?fel+' FEL':'ALLT GRÖNT');process.exit(fel?1:0);

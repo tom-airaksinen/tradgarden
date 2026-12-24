@@ -1,0 +1,24 @@
+// Inställningen för påminnelser, med låtsad pushtjänst. Kör mot http://localhost:8137: node test/paminn.mjs <mapp för skärmbild>
+import {chromium} from 'playwright-core';
+let fel=0;const ok=(n,v,x='')=>{console.log(v?'OK  ':'FEL ',n,v?'':x);if(!v)fel++};
+const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--use-angle=metal','--enable-gpu']});
+const c=await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await c.addInitScript(()=>{window.__svar='granted';Object.defineProperty(Notification,'requestPermission',{value:async()=>window.__svar});let s=JSON.parse(sessionStorage.sub||'null');const obj=()=>s&&{endpoint:'https://web.push.apple.com/t',toJSON:()=>({endpoint:'https://web.push.apple.com/t',keys:{p256dh:'a',auth:'b'}}),unsubscribe:async()=>{s=null;sessionStorage.sub='null'}};
+  PushManager.prototype.getSubscription=async()=>obj();PushManager.prototype.subscribe=async()=>{s=1;sessionStorage.sub='1';return obj()}});
+let post=[],nere=false;await c.route('http://localhost:8790/**',r=>{if(nere)return r.abort();post.push([new URL(r.request().url()).pathname,r.request().postDataJSON()]);return r.fulfill({json:{ok:true},headers:{'Access-Control-Allow-Origin':'*'}})});
+const pren=()=>post.filter(q=>q[0]==='/prenumerera').at(-1)?.[1]||{};
+const p=await c.newPage();p.on('pageerror',e=>{console.log('sidfel',e.message);fel++});const redo=()=>p.waitForFunction('window.__bilder>5',null,{timeout:40000});
+await p.goto('http://localhost:8137/?sw&push');await redo();await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>1));
+await p.click('#logga');await p.click('text=Börja med mina dagar');await p.click('#l-klar');await p.waitForTimeout(500);await p.click('#mer');
+ok('avstängt från början',!await p.isChecked('#p-morgon')&&!await p.isChecked('#p-kvall')&&!post.length);
+await p.evaluate(()=>window.__svar='denied');await p.click('#p-kvall');await p.waitForTimeout(300);ok('nekad behörighet förklaras',(await p.innerText('#paminn .not')).includes('Inställningar')&&!await p.isChecked('#p-kvall'));
+await p.evaluate(()=>window.__svar='granted');nere=true;await p.click('#p-kvall');await p.waitForTimeout(300);ok('tjänsten nere: förblir av',!await p.isChecked('#p-kvall')&&(await p.innerText('#paminn .not')).startsWith('Nådde inte'));nere=false;
+await p.click('#p-kvall');await p.waitForTimeout(300);ok('bara kväll på',pren().kvall==='21:00'&&pren().morgon===null&&await p.isChecked('#p-kvall'),JSON.stringify(post));
+await p.fill('#pt-kvall','20:15');await p.waitForTimeout(300);ok('ny tid når tjänsten',pren().kvall==='20:15');await p.click('#p-morgon');await p.waitForTimeout(300);ok('morgon också',pren().morgon==='07:00');
+await p.click('text=Skicka en testnotis');await p.waitForTimeout(300);ok('testnotis',post.at(-1)[0]==='/test');await p.screenshot({path:process.argv[2]+'/p1.png'});await p.click('#meny',{position:{x:3,y:3}}).catch(()=>{});await p.keyboard.press('Escape');await p.waitForTimeout(300);
+post=[];await p.click('#logga');await p.fill('#l-tack','Lugnet');await p.click('#l-situps');await p.click('#l-klar');await p.waitForTimeout(800);const sl=post.filter(q=>q[0]==='/ifyllt');ok('skrivet: dagens notiser uteblir',sl.some(q=>q[1].slot==='kvall'&&q[1].datum)&&sl.some(q=>q[1].slot==='morgon'&&q[1].datum),JSON.stringify(post));ok('texten skickas aldrig',!JSON.stringify(post).includes('Lugnet'));
+post=[];await p.click('#logga');await p.click('#l-bak');await p.fill('#l-tack','Gårdag');await p.click('#l-klar');await p.waitForTimeout(500);ok('gårdagen påverkar inte dagens',!post.length,JSON.stringify(post));
+await p.evaluate(async()=>(await caches.open('tradgarden-flagga')).put('notis',new Response(String(Date.now()))));await p.reload();await redo();await p.waitForTimeout(2200);ok('tryck på notis öppnar dagens kort',await p.isVisible('#logg')&&await p.inputValue('#l-tack')==='Lugnet');await p.click('#l-klar');
+await p.click('#mer');ok('inställningen minns',await p.inputValue('#pt-kvall')==='20:15');post=[];await p.click('#p-kvall');await p.waitForTimeout(300);await p.click('#p-morgon');await p.waitForTimeout(300);ok('båda av: prenumerationen avslutas',post.at(-1)[0]==='/avsluta');
+const q=await c.newPage();await q.goto('http://localhost:8137/');await q.waitForFunction('window.__bilder>5');await q.click('#mer');ok('dold tills servern finns',!await q.locator('#paminn').count());
+await b.close();console.log(fel?fel+' FEL':'ALLT GRÖNT');process.exit(fel?1:0);

@@ -2,6 +2,7 @@
 import {lager} from './lager.js';
 import {VANOR} from './dagar.js';
 import {journalVy} from './journal.js';
+import {finns,paminnVy,meddela,sluta,vidNotis} from './paminn.js';
 const $=i=>document.getElementById(i),iso=d=>d.toLocaleDateString('sv-SE');
 const el=(t,a={},...b)=>{const e=document.createElement(t);for(const k in a)k in e&&k!=='list'?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...b);return e};
 const MAX={traning:600,lasning:600,flippa:600,andas:240,somn:24};
@@ -9,7 +10,7 @@ let dag,sparar=null,innan='',klarCb=()=>{};
 export const oppen=()=>$('logg').open||$('meny').open||$('storbild').open;
 const status=t=>$('sparat').textContent=t;
 function spara(q){status('Sparar…');const nr=spara.nr=(spara.nr||0)+1;
-  const p=lager.satt(dag,q);if(!navigator.onLine&&lager.lage==='moln'){p.catch(()=>{});status('Sparat här, laddas upp när du får nät');return}
+  const p=lager.satt(dag,q);meddela(lager.dag(dag));if(!navigator.onLine&&lager.lage==='moln'){p.catch(()=>{});status('Sparat här, laddas upp när du får nät');return}
   p.then(()=>nr===spara.nr&&status('Sparat'),()=>status('Kunde inte spara. Prova igen.'))}
 function tomText(){if(!sparar)return;clearTimeout(sparar.t);const{d,v}=sparar;sparar=null;const f=dag;dag=d;spara({tack:v.trim()||null});dag=f}
 function visa(d){tomText();const idag=iso(new Date());dag=d>idag?idag:d;const q=lager.dag(dag);$('l-datum').value=dag;$('l-datum').max=idag;$('l-fram').disabled=dag>=idag;
@@ -31,6 +32,8 @@ export function byggLogg(klar){klarCb=klar;
   $('logga').onclick=()=>oppnaLogg();$('mer').onclick=oppnaMeny;
   $('storbild').onclick=()=>$('storbild').close();
   for(const d of[$('logg'),$('meny')])d.onclick=e=>{if(e.target===d)d.close()}}
+// Startas när dagarna är inlästa, annars öppnas inloggningen i stället för dagens kort.
+export const startaNotiser=()=>vidNotis(()=>{for(const d of[$('meny'),$('storbild')])if(d.open)d.close();if(!$('logg').open)oppnaLogg()});
 // Bilderna till en dag, hämtade först när kortet visas.
 export function bildrad(ids){const r=el('div',{className:'bilder'});for(const id of ids){const b=el('button',{type:'button',ariaLabel:'Visa bilden större'});r.append(b);lager.foto(id).then(u=>{if(!u){b.remove();return}b.append(el('img',{src:u,alt:''}));b.onclick=()=>{$('storbild').replaceChildren(el('img',{src:u,alt:'Bild från dagen'}));$('storbild').showModal()}},()=>b.remove())}return r}
 const FEL={'auth/invalid-credential':'Fel e-post eller lösenord.','auth/wrong-password':'Fel e-post eller lösenord.','auth/user-not-found':'Fel e-post eller lösenord.','auth/invalid-email':'E-postadressen ser inte rätt ut.','auth/too-many-requests':'För många försök. Vänta en stund.','auth/network-request-failed':'Ingen kontakt. Är du uppkopplad?'};
@@ -44,7 +47,8 @@ export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>e
     else m.append(p('Dagarna du loggar sparas tills vidare bara på den här enheten. De följer med när inloggningen är på plats.'),knapp('Börja med mina dagar',()=>{$('meny').close();lager.borjaLokalt();oppnaLogg()},'fylld'))}
   else{const n=lager.alla().length;m.append(el('h2',{textContent:'Dina dagar'}),p(lager.lage==='moln'?`Inloggad som ${lager.epost}.`:'Sparas bara på den här enheten.'),p(n===1?'1 dag finns sparad.':`${n} dagar finns sparade.`));if(lager.fel)fel.textContent=lager.fel;
     if(lager.lage==='moln')m.append(knapp('Hämta från Journal',()=>journalVy(m,{el,p,knapp,stang:()=>$('meny').close()})));
+    if(finns())m.append(paminnVy({el,p,knapp,idag:()=>lager.dag(iso(new Date()))}));
     m.append(fel,knapp('Spara en kopia av texterna',()=>{const u=URL.createObjectURL(new Blob([lager.export()],{type:'application/json'})),a=el('a',{href:u,download:`tradgarden-${iso(new Date())}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)}),
-      knapp(lager.lage==='moln'?'Logga ut':'Visa påhittade dagar',async b=>{b.disabled=true;try{await lager.loggaUt()}catch(q){fel.textContent=q.message;b.disabled=false}}),
+      knapp(lager.lage==='moln'?'Logga ut':'Visa påhittade dagar',async b=>{b.disabled=true;try{await sluta();await lager.loggaUt()}catch(q){fel.textContent=q.message;b.disabled=false}}),
       knapp('Radera alla dagar',async b=>{if(!b.dataset.saker){b.dataset.saker=1;b.textContent=`Tryck igen för att radera ${n===1?'dagen':`alla ${n} dagar`}. Det går inte att ångra.`;return}b.disabled=true;try{await lager.raderaAllt();$('meny').close()}catch(q){fel.textContent='Kunde inte radera. Är du uppkopplad?';b.disabled=false}},'fara'))}
   if(!$('meny').open)$('meny').showModal()}

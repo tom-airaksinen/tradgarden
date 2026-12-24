@@ -51,3 +51,8 @@ textarea{display:block;min-height:84px;resize:vertical;line-height:1.45;margin:6
 .filval label{display:block;margin-bottom:4px}.inlagg{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid #ddd4ba;line-height:1.4}
 .inlagg input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:#4a6628}.inlagg span{min-width:0;overflow-wrap:anywhere}.inlagg small{display:block;font-size:13px;color:#6b6655}
 .planta{position:sticky;bottom:-20px;background:#f6f0df;padding:10px 0 14px}
+#paminn{border-top:1px solid #ddd4ba;border-bottom:1px solid #ddd4ba;padding:12px 0 4px}#paminn h3{font-size:17px;font-weight:500;margin-bottom:4px}#paminn>p{margin-bottom:8px}#paminn .not{font-size:15px;color:#4b4838}#paminn .not:empty{display:none}
+.prad{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}.prad label{display:flex;align-items:center;gap:12px;flex:1;min-height:44px}.prad input[type=time]{width:auto;min-width:104px}
+dialog input.vaxel{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:#cfc6ab;border:0;padding:0;position:relative;flex:none;cursor:pointer}
+.vaxel::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fffdf5;transition:left .15s}.vaxel:checked{background:#4a6628}.vaxel:checked::after{left:21px}
+.prad{margin-bottom:8px}#paminn .knapp{margin:4px 0 8px}

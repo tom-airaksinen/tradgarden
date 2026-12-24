@@ -4,7 +4,7 @@ import {slump,brus,fbm,mix,steg} from './bas.js';
 import {sol} from './sol.js';
 import {VANOR,niva,pahittadManad,minnen} from './dagar.js';
 import {lager} from './lager.js';
-import {byggLogg,oppen,bildrad} from './logg.js';
+import {byggLogg,oppen,bildrad,startaNotiser} from './logg.js';
 import {SASONG} from './sasong.js';
 import * as M from './mark.js';
 import {Vaxter,vind} from './vaxter.js';
@@ -138,7 +138,7 @@ const uppdatera=()=>{if(!rot||oppen()||signatur()===sign)return;if(manStr(ar,man
 byggLogg(d=>{if(!d){uppdatera();return}const v=new Set(val.map(q=>q.dag+q.v));[ar,man]=d.split('-').map(Number);bygg();
   // Glid till det som nyss växte upp
   const ny=val.filter(q=>q.dag===d&&!q.gammal&&!v.has(q.dag+q.v)).at(-1);if(ny){mal=Math.min(grans[1],Math.max(grans[0],ny.p.x));$('kort').hidden=true}});
-await lager.starta(uppdatera);bygg();
+await lager.starta(uppdatera);bygg();startaNotiser();
 if('serviceWorker'in navigator&&(location.protocol==='https:'||url.has('sw')))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 const kl=new T.Clock();let tid=0,bilder=0;
 R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;cx+=(mal-cx)*(1-Math.exp(-dt*4));K.position.set(cx,2.75,7.6);K.lookAt(cx,K.aspect<1?1.5:.75,-3.4);

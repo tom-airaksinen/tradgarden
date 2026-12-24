@@ -1,0 +1,19 @@
+name = "tradgarden-push"
+main = "src/index.js"
+compatibility_date = "2026-10-10"
+preview_urls = false
+
+[triggers]
+crons = ["* * * * *"]          # varje minut; workern avgör själv om någon ska påminnas just nu
+
+[[kv_namespaces]]
+binding = "KV"
+id = "FYLLS_I"
+
+[vars]
+TILLATEN_ORIGIN = "https://tom-airaksinen.github.io"
+VAPID_PUBLIC = "BBSb94eUaqarnO6_49zccDjN11WECyvi9ttVqd--bIUZtfeRWvQ_bQhF3iE_EMFGvwYXzawzuqPyyQ9OTD1U4zY"
+VAPID_SUB = "https://tom-airaksinen.github.io/tradgarden/"
+
+# Den privata nyckeln läggs aldrig här: npx wrangler secret put VAPID_JWK < .vapid.jwk
+# Byts nyckelparet måste VAPID_PUBLIC här och NYCKEL i js/paminn.js bytas samtidigt.

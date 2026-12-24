@@ -12,6 +12,14 @@ En levande trädgård som växer av Toms dagar: varje dag med något han bryr si
 
 Kör lokalt: `python3 -m http.server 8137 --bind 127.0.0.1` i den här mappen, öppna http://localhost:8137. `?m=2026-04&t=16:30&h=1` väljer månad, klockslag och hörn (0–3).
 
+## Påminnelser
+
+Valfria pushnotiser morgon och kväll, byggda som i Orka: en Cloudflare Worker i `push/` körs varje minut. Den känner bara till telefonens pushadress, klockslagen och om dagen är klar, aldrig vad som skrivits. Skrivs dagen på en annan enhet kommer notisen ändå.
+
+Driftsättning från `push/`: skapa KV med `npx wrangler kv namespace create tradgarden-push` och fyll i id:t i `wrangler.toml`, kör sedan `npx wrangler deploy` och `npx wrangler secret put VAPID_JWK < .vapid.jwk`. Sätt därefter `PUSH_URL` i `js/paminn.js`. Test: `node test/push.mjs` och `test/paminn.mjs`.
+
+## Lagring och import
+
 Import från Apples Journal finns i `js/journal.js` och kräver Safari (HEIC). Test: `test/journal.mjs`, i en egen emulatorkörning.
 
 Loggning finns i `js/logg.js`, lagring och inloggning i `js/lager.js`. Test: `test/moln.mjs` mot Firebase-emulatorerna för auth och firestore, med `playwright-core` installerat.
