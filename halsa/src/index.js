@@ -65,6 +65,11 @@ export default { async fetch(req, env) {
   const cors = { 'Access-Control-Allow-Origin': env.TILLATEN_ORIGIN, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
   const svar = (o, status = 200) => new Response(typeof o === 'string' ? o : JSON.stringify(o), { status, headers: { 'Content-Type': typeof o === 'string' ? 'text/plain; charset=utf-8' : 'application/json', 'Cache-Control': 'no-store', ...cors } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  // Genvägen som riktig nedladdning: utan de här rubrikerna visar iPhone filen som text
+  if (req.method === 'GET' && new URL(req.url).pathname === '/Tradgarden.shortcut') {
+    const r = await fetch(env.TILLATEN_ORIGIN + '/tradgarden/Tradgarden.shortcut'); if (!r.ok) return svar('Genvägen kunde inte hämtas just nu.', 502);
+    return new Response(r.body, { headers: { 'Content-Type': 'application/x-apple-shortcut', 'Content-Disposition': 'attachment; filename="Tradgarden.shortcut"', 'X-Content-Type-Options': 'nosniff' } });
+  }
   if (req.method !== 'POST') return svar('Bara POST', 405);
   const vag = new URL(req.url).pathname, bevis = (req.headers.get('Authorization') || '').replace(/^Bearer /, '').trim();
   if (vag === '/lamna') { // från genvägen

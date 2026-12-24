@@ -14,4 +14,8 @@ export function halsaVy({el,p,knapp}){const ut=el('section',{id:'halsa'},el('h3'
   const kopiera=knapp('Kopiera nyckeln',async()=>{try{await navigator.clipboard.writeText(kod.value);msg.textContent='Kopierad. Klistra in den när genvägen frågar.'}catch{kod.focus();kod.select();msg.textContent='Markerad. Välj Kopiera.'}});kopiera.hidden=true;
   const ny=knapp('Skapa nyckel',async()=>{if(!ny.dataset.saker){ny.dataset.saker=1;ny.textContent='Tryck igen. En äldre nyckel slutar gälla.';return}ny.disabled=true;msg.textContent='';try{kod.value=(await fraga('/nyckel')).nyckel;kod.hidden=kopiera.hidden=false;ny.hidden=true;msg.textContent='Nyckeln visas bara nu.'}catch{msg.textContent='Det gick inte. Är du uppkopplad?'}ny.disabled=false;delete ny.dataset.saker;ny.textContent='Skapa nyckel'});
   const nu=knapp('Hämta nu',async()=>{msg.textContent='Hämtar…';try{const n=await hamtaHalsa(true);msg.textContent=n?`Klart. ${n===1?'En dag':n+' dagar'} fylldes på.`:'Inget nytt.'}catch{msg.textContent='Det gick inte att hämta. Prova igen om en stund.'}});
-  ut.append(ny,kod,kopiera,el('a',{href:'Tradgarden.shortcut',className:'knapp',textContent:'Hämta genvägen',target:'_blank',rel:'noopener'}),nu,msg);return ut}
+  // Filen hämtas i förväg: delningsmenyn måste öppnas direkt när man trycker
+  let fil=null;fetch('Tradgarden.shortcut').then(r=>r.ok?r.blob():null).then(x=>{if(x)fil=new File([x],'Tradgarden.shortcut',{type:'application/octet-stream'})}).catch(()=>{});
+  const gen=knapp('Hämta genvägen',async()=>{if(fil&&navigator.canShare?.({files:[fil]}))try{await navigator.share({files:[fil]});msg.textContent='Sparade du den i Filer? Öppna den där, så startar Genvägar.';return}catch(e){if(e.name==='AbortError')return}
+    open(URLEN+'/Tradgarden.shortcut','_blank','noopener')});
+  ut.append(ny,kod,kopiera,gen,nu,msg);return ut}
