@@ -30,11 +30,12 @@
 <div id="kort" role="status" hidden></div>
 <dialog id="logg" aria-labelledby="l-rubrik">
   <div class="dagval"><button type="button" id="l-bak" aria-label="Dagen före">‹</button><div><h2 id="l-rubrik"></h2><input type="date" id="l-datum" aria-label="Välj dag"></div><button type="button" id="l-fram" aria-label="Dagen efter">›</button></div>
-  <label for="l-tack">Vad är du tacksam för?</label><textarea id="l-tack" maxlength="4000"></textarea>
+  <label for="l-tack">Vad är du tacksam för?</label><textarea id="l-tack" maxlength="20000"></textarea>
   <div id="l-gjort"></div><div id="l-vanor"></div>
   <div class="fot"><span id="sparat" role="status"></span><button type="button" id="l-klar" class="knapp fylld">Klart</button></div>
 </dialog>
 <dialog id="meny" aria-label="Inloggning och dina dagar"><div id="m-inne"></div></dialog>
+<dialog id="storbild" aria-label="Bild, tryck för att stänga"></dialog>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -45,3 +45,9 @@ textarea{display:block;min-height:84px;resize:vertical;line-height:1.45;margin:6
 #m-inne form label{display:block;margin:8px 0 4px}#m-inne form .knapp{margin-top:14px}
 .fel{color:#8c2f22;font-size:15px}.fel:empty{display:none}.fara{color:#8c2f22;border-color:#c9a096}
 #kort{white-space:pre-wrap;max-height:40vh;overflow:auto}
+#kort .bilder{display:flex;gap:8px;overflow-x:auto;margin-top:10px;white-space:normal}
+#kort .bilder button{flex:none;height:130px;min-width:98px;background:#e2dac3;border-radius:2px;overflow:hidden}#kort .bilder img{height:130px;display:block}
+#storbild{width:auto;max-width:96vw;max-height:94dvh;padding:0;background:none;overflow:visible}#storbild img{display:block;max-width:96vw;max-height:92dvh;border-radius:3px}
+.filval label{display:block;margin-bottom:4px}.inlagg{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid #ddd4ba;line-height:1.4}
+.inlagg input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:#4a6628}.inlagg span{min-width:0;overflow-wrap:anywhere}.inlagg small{display:block;font-size:13px;color:#6b6655}
+.planta{position:sticky;bottom:-20px;background:#f6f0df;padding:10px 0 14px}
