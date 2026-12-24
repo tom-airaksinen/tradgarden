@@ -8,6 +8,7 @@ import {byggLogg,oppen,bildrad,startaNotiser} from './logg.js';
 import {SASONG} from './sasong.js';
 import * as M from './mark.js';
 import {Vaxter,vind} from './vaxter.js';
+import {vader,vadra,visaVader,nederbord,fall} from './vader.js';
 const $=i=>document.getElementById(i),url=new URLSearchParams(location.search),MANAD=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
 const mobil=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const HORN=[['Bryggan',-10.6],['Lunden',-3.6],['Stenarna',9.9],['Mossan',15.8+M.DX]],HORNZ=[-3.6,-4.2,-2.1,-3.4];
@@ -86,7 +87,7 @@ function bygg(){
     const b=M.BRYGGA,sv=slump('vak'),bx=.85+.02*vaten.length,by=.72+.015*vaten.length,H=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[u*bx+(sv()-.5)*.24,v*by+(v>0?(sv()-.5)*.26:0)]),kant=[];
     for(let k=0;k<4;k++){const A=H[k],B=H[(k+1)%4];for(let t=0;t<9;t++){const r=t?(sv()-.5)*.035:0;kant.push([mix(A[0],B[0],t/9)+r,mix(A[1],B[1],t/9)+r])}}
     const yta=(sk,y,mat)=>{const sh=new T.Shape(kant.map(([u,v])=>{const a=5.375+u*sk,c=1.25+by+v*sk;return new T.Vector2(b.x+b.dx*a+b.dz*c,-(b.z+b.dz*a-b.dx*c))})),m=new T.Mesh(new T.ShapeGeometry(sh),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;rot.add(m)};
-    yta(1.09,-.11,new T.MeshStandardMaterial({color:0xe9f2f4,roughness:.7}));yta(1,-.1,new T.MeshStandardMaterial({color:0x0d1d22,roughness:.1}))}
+    yta(1.09,-.11,new T.MeshStandardMaterial({color:0xe9f2f4,roughness:.7}));yta(1,-.1,new T.MeshStandardMaterial({color:0x0d1d22,roughness:.1,userData:{tork:1}}))}
   else for(const p of vaten)for(let k=0;k<3;k++){const m=new T.Mesh(new T.RingGeometry(.94,1,64),new T.MeshBasicMaterial({color:0xe8f2f2,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,-.105,p.z);m.scale.setScalar(.25+k*.26);m.userData.k=k/3+p.x;ringar.push(m);rot.add(m)}
   {const sh=new T.Shape();sh.moveTo(-7,-1);for(let x=-7;x<=42;x+=.2)sh.lineTo(x,(1.3+1.6*fbm(x*.8+40,4))*(sas.bjork==='k'?.7:1)*steg(-7,-4,x));sh.lineTo(42,-1);const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:man>10||man<4?0x2c3024:0x24341e}));m.position.z=-18.5;rot.add(m);rot.userData.kuliss=m}
   {const st=M.stad();rot.add(st);rot.userData.stad=st.userData.tand}
@@ -99,12 +100,17 @@ function bygg(){
   for(const q of d)if(q.tack||q.foton?.length){const r=remsa(q.tack,0,repX(q.n),q.date);rot.add(r);remsor.push(r);pa({date:q.date,habits:{},text:q.tack,foton:q.foton},'tack',r.position.x,r.position.y-.2,REP.z)}
   const upptagna=new Set(d.filter(q=>q.tack||q.foton?.length).map(q=>q.n)),mi=slump('minne'+ar+man);
 for(const q of minnen(ar,man,START,mi,hamta).slice(0,2)){const l=[...Array(31)].map((_,i)=>i+1).filter(n=>!upptagna.has(n)),n=l[Math.floor(mi()*l.length)];if(!n)break;upptagna.add(n);const r=remsa(q.tack,1,repX(n),q.date);rot.add(r);remsor.push(r);pa({date:q.date,habits:{},text:q.tack,foton:q.foton,gammal:q.sedan},'tack',r.position.x,r.position.y-.2,REP.z)}
-  S.add(rot);$('manad').textContent=`${MANAD[man-1]} ${ar}`;const n=new Date();$('forra').disabled=`${ar}-${String(man).padStart(2,'0')}`<=START;$('nasta').disabled=ar===n.getFullYear()&&man===n.getMonth()+1;ljusna()}
+  rot.userData.golv.traverse(o=>{if(o.material)o.material.userData.tork=1}); // verandan ligger under tak
+  vadra(rot);S.add(rot);$('manad').textContent=`${MANAD[man-1]} ${ar}`;const n=new Date();$('forra').disabled=`${ar}-${String(man).padStart(2,'0')}`<=START;$('nasta').disabled=ar===n.getFullYear()&&man===n.getMonth()+1;ljusna()}
 const F=(...a)=>a.map(x=>new T.Color(x)),lerpa=(st,h)=>{let i=0;while(i<st.length-2&&h>st[i+1][0])i++;const t=steg(0,1,(h-st[i][0])/(st[i+1][0]-st[i][0]));return st[i].slice(1).map((v,k)=>v.isColor?v.clone().lerp(st[i+1][k+1],t):mix(v,st[i+1][k+1],t))};
 // solhöjd, zenit, horisont, solens färg, solstyrka, himmelsljus
 const LJUS=[[-14,...F(0x070d1c,0x131d30,0x000000),0,.32],[-6,...F(0x142444,0x4a4a63,0x40241c),0,.5],[-.5,...F(0x3f618f,0xe8a884,0xff8850),0,.95],[5,...F(0x5f8ec0,0xf3d0a2,0xffb06a),2.3,1.15],[16,...F(0x4f8ccb,0xdbe4e2,0xffdcae),3.4,1.35],[45,...F(0x3f82cc,0xcfe2ee,0xfff3de),3.9,1.5]];
-function ljusna(){const n=nu(),d=new Date(n),akt=ar===n.getFullYear()&&man===n.getMonth()+1;if(!akt)d.setFullYear(ar,man-1,15);const s=sol(d),[z,h,g,st,hs]=lerpa(LJUS,Math.max(-14,Math.min(45,s.hojd))),u=himmel.material.uniforms;
-  u.a.value.copy(z);u.b.value.copy(h);u.g.value.copy(g).multiplyScalar(.7);u.s.value.set(s.x,Math.max(s.y,.01),s.z);S.fog.color.copy(h);
+let vindstyrka=null;const lagetext=akt=>{$('t-vader').checked=vader.pa;$('t-lage').textContent=vader.pa&&!akt?'Vädret visas bara i den här månaden, inte i andra.':vader.text;$('t-kalla').hidden=!vader.pa||!akt};
+function ljusna(){const n=nu(),d=new Date(n),akt=ar===n.getFullYear()&&man===n.getMonth()+1;if(!akt)d.setFullYear(ar,man-1,15);const s=sol(d),w=vader.nu(akt),u=himmel.material.uniforms;let[z,h,g,st,hs]=lerpa(LJUS,Math.max(-14,Math.min(45,s.hojd)));
+  if(w.moln){ // Molnen släcker solen och gör himlen jämngrå
+    const m=w.moln*w.moln,l=(h.r+h.g+h.b)/3,gra=new T.Color(l*.8,l*.84,l*.88);z.lerp(gra,m*.9);h.lerp(gra.clone().multiplyScalar(1.12),m*.85);st*=1-.88*m;hs*=1+.12*m;u.g.value.copy(g).multiplyScalar(.7*(1-.95*m));g.lerp(new T.Color(1,1,1),m*.7)}else u.g.value.copy(g).multiplyScalar(.7);
+  S.fog.density=.012+.042*w.dis+.011*w.regn+.016*w.sno;vindstyrka=w.vind;vind.styrka.value=w.vind==null?1:.45+.2*w.vind;visaVader(w,steg(-8,12,s.hojd));if(!$('tid').hidden)lagetext(akt);
+  u.a.value.copy(z);u.b.value.copy(h);u.s.value.set(s.x,Math.max(s.y,.01),s.z);S.fog.color.copy(h);
   hemi.intensity=hs*1.25;hemi.color.copy(z).lerp(new T.Color(1,1,1),.55);hemi.groundColor.set(0x6b6a4a);ljus.color.copy(g);ljus.intensity=st;ljus.castShadow=st>0;
   ljus.position.set(s.x,Math.max(s.y,.05),s.z).multiplyScalar(50).add(ljus.target.position);const natt=steg(1,-5,s.hojd);lampa.intensity=natt*9;rot.userData.glas.material.color.set(natt>.1?0xffc070:0x33302a);
   rot.userData.stad(steg(4,-4,s.hojd));
@@ -150,8 +156,10 @@ addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').h
   k.addEventListener('pointerdown',e=>{hall=false;clearTimeout(t);if(e.button===0)t=setTimeout(visa,550)});for(const n of['pointerup','pointercancel','pointerleave'])k.addEventListener(n,()=>clearTimeout(t));
   k.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(t);if(!hall)visa()});
   document.addEventListener('click',e=>{if(hall&&k.contains(e.target)){e.stopPropagation();e.preventDefault()}hall=false},true);
-  v.oninput=()=>satt(+v.value);$('t-nu').onclick=()=>{latsas=null;$('tid').hidden=true;ljusna()}}
+  v.oninput=()=>satt(+v.value);$('t-vader').onchange=e=>vader.satt(e.target.checked);$('t-nu').onclick=()=>{latsas=null;$('tid').hidden=true;ljusna()}}
 addEventListener('resize',storlek);setInterval(ljusna,6e4);
+// Klockan börjar alltid om på nu när man kommer tillbaka. Vädret är ihågkommet.
+document.addEventListener('visibilitychange',()=>{if(document.hidden){latsas=null;$('tid').hidden=true;return}vader.farsk();if(rot)ljusna()});
 const D=new Date();[ar,man]=(url.get('m')||`${D.getFullYear()}-${D.getMonth()+1}`).split('-').map(Number);
 mal=cx=HORN[url.get('h')??1][1];storlek();cx=mal;
 // Karpar i dammen, april till november. Lugn fart, omkring 0,2 m/s.
@@ -164,19 +172,19 @@ const uppdatera=()=>{if(!rot||oppen()||signatur()===sign)return;if(manStr(ar,man
 byggLogg(d=>{if(!d){uppdatera();return}const v=new Set(val.map(q=>q.dag+q.v));[ar,man]=d.split('-').map(Number);bygg();
   // Glid till det som nyss växte upp
   const ny=val.filter(q=>q.dag===d&&!q.gammal&&!v.has(q.dag+q.v)).at(-1);if(ny)till(ny.p.x,ny.p.z)});
-await lager.starta(uppdatera);bygg();startaNotiser();
+S.add(nederbord);await lager.starta(uppdatera);bygg();vader.starta(ljusna);startaNotiser();
 if('serviceWorker'in navigator&&(location.protocol==='https:'||url.has('sw')))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-const kl=new T.Clock(),A=new T.Vector3(),Q=new T.Quaternion();if(url.get('vy')==='fri'){vaxla(true);u=1}let tid=0,bilder=0;
+const kl=new T.Clock(),A=new T.Vector3(),Q=new T.Quaternion();if(url.get('vy')==='fri'){vaxla(true);u=1}let tid=0,blas=0,bilder=0;
 R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;const mj=1-Math.exp(-dt*4);cx+=(mal-cx)*mj;K.position.set(cx,2.75,7.6);K.lookAt(cx,K.aspect<1?1.5:.75,-3.4);
   u=still?+fri:klam(0,1,u+(fri?dt:-dt)/1.5);
   if(u){const q=1-Math.exp(-dt*9);for(const k in f)f[k]+=(m[k]-f[k])*q;let h=f.h;const y=()=>Math.cos(h)*f.d,z=()=>f.z+Math.sin(h)*f.d*Math.cos(f.v);
     while(z()>3.5&&y()<7&&h>.1)h-=.01; // aldrig ner i taket
     const w=u*u*(3-2*u);A.copy(K.position);Q.copy(K.quaternion);K.position.set(f.x+Math.sin(h)*f.d*Math.sin(f.v),y(),z());K.lookAt(f.x,0,f.z);K.position.lerpVectors(A,K.position,w);K.quaternion.copy(Q.slerp(K.quaternion,w))}
   {const upp=K.position.y>5.5,d=rot.userData;d.runt.visible=upp;d.kuliss.visible=!upp;d.golv.scale.x=upp?.47:1;d.golv.position.x=upp?9.5-3*.47:0}
-  vind.t.value=tid;himmel.position.copy(K.position);const v=rot.userData.vatten;if(v)v.material.uniforms.time.value=tid*.22;
+  if(!still)blas+=dt*(vindstyrka==null?1:.6+.13*vindstyrka);vind.t.value=blas;fall(tid,u>.5?f.x:cx,u>.5?f.z:-5,u>.5?Math.max(26,f.d*1.9):26,u>.5?Math.max(14,f.d*1.3):15,innerHeight*R.getPixelRatio());himmel.position.copy(K.position);const v=rot.userData.vatten;if(v)v.material.uniforms.time.value=tid*.22;
   for(const r of remsor)r.rotation.x=Math.sin(tid*1.1+r.userData.fas)*.07;
   for(const m of ringar){const t=(tid*.05+m.userData.k%1+1)%1;m.scale.setScalar(.12+t*.8);m.material.opacity=.3*(1-t)*Math.min(1,t*6)}
   simma();
   let i=0;HORN.forEach((q,k)=>{if(Math.abs(q[1]-(fri?f.x:cx))<Math.abs(HORN[i][1]-(fri?f.x:cx)))i=k});if(i!==gron){gron=i;[...$('horn').children].forEach((b,k)=>b.setAttribute('aria-current',k===i))}
   R.render(S,K);window.__bilder=++bilder});
-window.__vy=q=>{Object.assign(f,q);return Object.assign(m,q)};window.__info=()=>({sol:ljus.intensity,...R.info.render,val:val.map(q=>{const p=q.p.clone().project(K);return[q.v,q.gammal,(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})});
+window.__vy=q=>{Object.assign(f,q);return Object.assign(m,q)};window.__info=()=>({sol:ljus.intensity,dis:S.fog.density,vind:vind.styrka.value,...R.info.render,val:val.map(q=>{const p=q.p.clone().project(K);return[q.v,q.gammal,(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})});

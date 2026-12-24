@@ -26,7 +26,7 @@
 <p id="pahittat">Påhittade dagar</p>
 <nav id="horn" aria-label="Trädgårdens hörn"></nav>
 <button id="mer" aria-label="Inloggning och dina dagar">⋯</button>
-<div id="tid" hidden><label for="t-val" id="t-klocka"></label><input type="range" id="t-val" min="0" max="1430" step="10"><button type="button" id="t-nu">Nu</button></div>
+<div id="tid" hidden><div><label for="t-val" id="t-klocka"></label><input type="range" id="t-val" min="0" max="1430" step="10"><button type="button" id="t-nu">Nu</button></div><label for="t-vader">Vädret just nu<input type="checkbox" role="switch" id="t-vader" class="vaxel"></label><p><span id="t-lage" role="status"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener" id="t-kalla" hidden>Open-Meteo</a></p></div>
 <button id="vy">Uppifrån</button>
 <button id="logga">Skriv i dagen</button>
 <div id="kort" role="status" hidden></div>
