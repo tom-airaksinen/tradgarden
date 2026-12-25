@@ -204,7 +204,7 @@ const uppdatera=()=>{if(rot)lagesrad();if($('meny').open&&$('m-inne').dataset.la
 // Ljusprickar som pekar ut det man valde i översikten
 const prick=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const k=cv.getContext('2d'),g=k.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'#fffbe8ff');g.addColorStop(.35,'#ffe9a0b0');g.addColorStop(1,'#ffd87000');k.fillStyle=g;k.fillRect(0,0,64,64);const o=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({map:new T.CanvasTexture(cv),size:.75,transparent:true,opacity:0,depthTest:false,depthWrite:false}));o.frustumCulled=false;o.visible=false;o.renderOrder=5;S.add(o);return o})();
 let lyst=0;function visaI(v){const l=val.filter(q=>q.v===v&&!q.gammal);if(!l.length)return;const m=k=>l.reduce((a,q)=>a+q.p[k],0)/l.length;till(m('x'),m('z'));prick.geometry.setAttribute('position',new T.Float32BufferAttribute(l.flatMap(q=>[q.p.x,q.p.y,q.p.z]),3));lyst=6}
-byggOversikt(()=>({ar,man,demo:demo(),sas:SASONG[man-1],dagar:hamta(ar,man),val:val.filter(q=>!q.gammal).map(q=>({d:+q.dag.slice(8),v:q.v,m:q.m,x:q.p.x,z:q.p.z}))}),byt,visaI);$('oversikt').onclose=()=>uppdatera();
+byggOversikt(()=>({ar,man,demo:demo(),sas:SASONG[man-1],dagar:hamta(ar,man),val:val.filter(q=>!q.gammal).map(q=>({d:+q.dag.slice(8),v:q.v,m:q.m,x:q.p.x,z:q.p.z}))}),byt,visaI,{hamta,start,ga(a,m){if(a===ar&&m===man)return;[ar,man]=[a,m];bygg()}});$('oversikt').onclose=()=>uppdatera();
 byggLogg(d=>{if(!d){uppdatera();halsa();return}const v=new Set(val.map(q=>q.dag+q.v));[ar,man]=d.split('-').map(Number);bygg();
   // Glid till det som nyss växte upp
   const ny=val.filter(q=>q.dag===d&&!q.gammal&&!v.has(q.dag+q.v)).at(-1);if(ny)till(ny.p.x,ny.p.z)});

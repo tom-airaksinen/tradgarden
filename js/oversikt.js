@@ -4,6 +4,7 @@ import * as M from './mark.js';
 import {bildrad} from './bilder.js';
 import {VANOR} from './dagar.js';
 import {oppnaLogg} from './logg.js';
+import {aret} from './aret.js';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),MANAD=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'],K='tradgarden.oversikt';
 const hex=n=>'#'+n.toString(16).padStart(6,'0'),r1=n=>n.toFixed(1),ant=(n,o)=>`${n} ${n===1?o[0]:o[1]}`;
 // Symbolerna, ritade i en ruta på 40 × 40
@@ -74,11 +75,16 @@ function ritaOm(){const i=$('o-inne'),s=i.querySelector('.filt')?.scrollLeft||0;
  if(lage===1&&dag){const q=D.dagar.find(x=>+x.date.slice(8)===dag);if(q?.foton?.length)$('detalj').append(bildrad(q.foton))}
  [...$('o-val').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===lage))}
 // hamtaD ger månaden som visas, byt bläddrar och visaI glider till växterna i trädgården
-export function byggOversikt(hamtaD,byt,visaI){const o=$('oversikt');visaPlats=visaI;
- const las=()=>{D=hamtaD();$('o-manad').textContent=`${MANAD[D.man-1]} ${D.ar}`;$('o-demo').hidden=!D.demo;$('o-forra').disabled=$('forra').disabled;$('o-nasta').disabled=$('nasta').disabled;if(oppen&&!gjort(oppen).length)oppen=null;if(filt&&!gjort(filt).length)filt=null;if(kart&&!gjort(kart).length)kart=null;ritaOm()};
- $('manad').onclick=()=>{oppen=filt=dag=kart=null;o.showModal();las();o.scrollTop=0};$('o-stang').onclick=()=>o.close();o.onclick=e=>{if(e.target===o)o.close()};
+export function byggOversikt(hamtaD,byt,visaI,{hamta,start,ga}){const o=$('oversikt');visaPlats=visaI;let aretUppe=false;
+ const las=()=>{D=hamtaD();aretUppe=false;visaVal();$('o-manad').textContent=stor(`${MANAD[D.man-1]} ${D.ar}`);$('o-demo').hidden=!D.demo;$('o-forra').disabled=$('forra').disabled;$('o-nasta').disabled=$('nasta').disabled;if(oppen&&!gjort(oppen).length)oppen=null;if(filt&&!gjort(filt).length)filt=null;if(kart&&!gjort(kart).length)kart=null;ritaOm()};
+ // Månadens namn i rutan fäller ut året
+ function visaVal(){$('o-manad').setAttribute('aria-expanded',aretUppe);$('o-val').hidden=aretUppe;o.classList.toggle('aret',aretUppe);$('o-forra').style.visibility=$('o-nasta').style.visibility=aretUppe?'hidden':'';$('o-stang').setAttribute('aria-label',aretUppe?'Tillbaka till månaden':'Stäng')}
+ const tillbaka=()=>{las();o.scrollTop=0;$('o-manad').focus({preventScroll:true})};
+ $('o-manad').onclick=()=>{if(aretUppe){tillbaka();return}aretUppe=true;visaVal();$('o-inne').innerHTML=aret(D,hamta,start());o.scrollTop=0;const v=$('o-inne').querySelector('[aria-current]')?.closest('.ar');if(v?.previousElementSibling)v.scrollIntoView({block:'start'})};
+ o.addEventListener('cancel',e=>{if(aretUppe){e.preventDefault();tillbaka()}});
+ $('manad').onclick=()=>{oppen=filt=dag=kart=null;o.showModal();las();o.scrollTop=0};$('o-stang').onclick=()=>aretUppe?tillbaka():o.close();o.onclick=e=>{if(e.target===o)o.close()};
  for(const[id,n]of[['o-forra',-1],['o-nasta',1]])$(id).onclick=()=>{dag=null;byt(n);las()};
  [...$('o-val').children].forEach((b,i)=>b.onclick=()=>{lage=i;try{localStorage.setItem(K,i)}catch{}ritaOm();o.scrollTop=0});
- $('o-inne').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{v,visa,f,d,k,hopp,skriv}=b.dataset;if(skriv){o.close();oppnaLogg();return}
+ $('o-inne').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{v,visa,f,d,k,hopp,skriv}=b.dataset;if(b.dataset.man){oppen=filt=dag=kart=null;ga(+b.dataset.ar,+b.dataset.man);tillbaka();return}if(skriv){o.close();oppnaLogg();return}
   if(v){oppen=oppen===v?null:v;ritaOm()}else if(visa){o.close();visaPlats(visa)}else if(hopp){lage=1;filt=null;dag=+hopp;ritaOm();$('detalj').scrollIntoView({block:'nearest'})}
   else if(f){filt=filt===f?null:f;dag=null;ritaOm()}else if(d){dag=dag===+d?null:+d;ritaOm();if(dag)$('detalj').scrollIntoView({block:'nearest'})}else if(k){kart=kart===k?null:k;lys()}}}
