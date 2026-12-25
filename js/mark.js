@@ -124,7 +124,9 @@ export function grus(ringar){ // ringar[g] = antal krattade ringar runt grupp g
 // En enda vattenyta med tre delar: viken, dammen och vattnet bakom skogen. Då räcker en spegling.
 function yta(){const a=new T.PlaneGeometry(130,140);a.translate(0,-15,0);const b=new T.PlaneGeometry(10.5,11);b.translate(69+18.2+DX,-50+3.2,0);const e=new T.PlaneGeometry(66,78);e.translate(69+29,16,0);const g=new T.BufferGeometry(),n={position:3,normal:3,uv:2};
   for(const k in n)g.setAttribute(k,new T.Float32BufferAttribute([...a.attributes[k].array,...b.attributes[k].array,...e.attributes[k].array],n[k]));g.setIndex([...a.index.array,...[...b.index.array].map(i=>i+4),...[...e.index.array].map(i=>i+8)]);return g}
-export function vatten(sas,mobil){
+// Den öppna vattenytan görs en gång och återanvänds: speglingen håller en stor bild i grafikminnet
+let oppet=null;
+export function vatten(sas,mobil){if(!sas.is&&oppet)return oppet;
   if(sas.is){const cv=document.createElement('canvas');cv.width=cv.height=512;const c=cv.getContext('2d'),im=c.createImageData(512,512);
     for(let j=0;j<512;j++)for(let i=0;i<512;i++){const n=fbm(i*.02,j*.02),k=(j*512+i)*4;im.data[k]=150+70*n;im.data[k+1]=165+65*n;im.data[k+2]=175+60*n;im.data[k+3]=255}
     c.putImageData(im,0,0);const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.repeat.set(9,9);
@@ -139,7 +141,7 @@ export function vatten(sas,mobil){
   // Speglingen har en fast ljusgrå grundton i three.js; på natten måste den dämpas.
   o.material.uniforms.natt={value:1};const fs=o.material.fragmentShader;
   if(!fs.includes('vec3 outgoingLight = albedo;'))throw Error('Water.js har ändrats');
-  o.material.fragmentShader='uniform float natt;\n'+fs.replace('vec3 outgoingLight = albedo;','vec3 outgoingLight = albedo*natt;');o.rotation.x=-Math.PI/2;o.position.set(-69,-.12,-50);return o}
+  o.material.fragmentShader='uniform float natt;\n'+fs.replace('vec3 outgoingLight = albedo;','vec3 outgoingLight = albedo*natt;');o.rotation.x=-Math.PI/2;o.position.set(-69,-.12,-50);o.userData.behall=1;return oppet=o}
 export function brygga(){
   const G=new T.Group(),s=slump('brygga'),b=BRYGGA,tr=new T.Color(0x857868),P0=b.l-3.2; // sista tre metrarna är en bredare plattform
   const add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);G.add(o);return o},st=new T.MeshStandardMaterial({color:0x5d5245,roughness:1}),jarn=new T.MeshStandardMaterial({color:0x2b2f31,metalness:.4,roughness:.5}),rf=new T.MeshStandardMaterial({color:0xb4babd,metalness:.55,roughness:.4});
