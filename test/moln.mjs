@@ -8,7 +8,7 @@ const ny=async(q='?emulator',mob=1)=>{const c=await b.newContext(mob?{viewport:{
 const antal=(p,v)=>p.evaluate(v=>__info().val.filter(q=>q[0]===v&&!q[1]).length,v);
 // Lokalt läge
 let p=await ny('?utanmoln');ok('demo visar påhittade',await p.isVisible('#pahittat'));await p.click('#logga');await p.screenshot({path:ut+'/l0.png'});await p.click('text=Börja med mina dagar');
-ok('påhittat borta och tom trädgård',!await p.isVisible('#pahittat'));await p.fill('#l-tack','Granen & <b>ljusen</b>');await p.click('#l-situps');await p.fill('#l-lasning','35');await p.fill('#l-somn','7,5');await p.fill('#l-traning','9999');await p.click('#l-tack');
+ok('påhittat borta och tom trädgård',!await p.isVisible('#pahittat'));await p.fill('#l-tack','Granen & <b>ljusen</b>');await p.click('#l-situps');await p.click('#l-lasning');await p.fill('#l-somn','7,5');await p.fill('#l-traning','9999');await p.click('#l-tack');
 ok('orimligt tal stoppas',(await p.innerText('#sparat')).includes('mellan 0 och'));await p.fill('#l-traning','62');await p.click('#l-tack');await p.waitForTimeout(100);await p.screenshot({path:ut+'/l1.png'});await p.click('#l-klar');await p.waitForTimeout(1500);await p.screenshot({path:ut+'/l2.png'});
 ok('allt växte',await antal(p,'tack')===1&&await antal(p,'situps')===1&&await antal(p,'lasning')===1&&await antal(p,'traning')===1);await p.reload();await redo(p);ok('kvar efter omladdning',await antal(p,'tack')===1);
 const D=await p.evaluate(()=>localStorage['tradgarden.dagar']);

@@ -7,7 +7,7 @@ import {halsaVy} from './halsa.js';
 import {finns,paminnVy,meddela,sluta,vidNotis} from './paminn.js';
 const $=i=>document.getElementById(i),iso=d=>d.toLocaleDateString('sv-SE');
 const el=(t,a={},...b)=>{const e=document.createElement(t);for(const k in a)k in e&&k!=='list'?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...b);return e};
-const MAX={traning:600,lasning:600,somn:24};
+const MAX={traning:600,somn:24};
 let dag,sparar=null,innan='',klarCb=()=>{};
 export const oppen=()=>$('logg').open||$('meny').open||$('storbild').open||$('oversikt').open;
 const status=t=>$('sparat').textContent=t;

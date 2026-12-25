@@ -42,4 +42,9 @@ export function byggVisare(){const D=$('storbild'),Y=$('b-yta'),fingrar=new Map(
     if(d.typ==='ned'){if(!avbrutet&&(dy>90||dy>30&&dy*fart>.45))stang();else{D.style.opacity='';lagg(0,true)}return}
     if(d.typ||avbrutet)return;const nu=performance.now();if(tapp&&nu-tapp.t<300&&Math.hypot(e.clientX-tapp.x,e.clientY-tapp.y)<24){tapp=null;if(z.k>1)z={k:1,x:0,y:0};else skala(2.5,{x:e.clientX,y:e.clientY},{...z});zooma(true)}else tapp={t:nu,x:e.clientX,y:e.clientY}};
   Y.onpointerup=Y.onpointercancel=slapp;
-  Y.addEventListener('wheel',e=>{e.preventDefault();if(!e.ctrlKey&&z.k===1)return;if(e.ctrlKey){skala(z.k*Math.exp(-e.deltaY*.01),{x:e.clientX,y:e.clientY},{...z});if(z.k===1)z.x=z.y=0}else{z.x-=e.deltaX;z.y-=e.deltaY}zooma()},{passive:false})}
+  // Styrplatta: svep i sidled bläddrar en bild per svep, nyp zoomar
+  let sist=0,sum=0,fore=0,g=1;const zoomma=(k,e)=>{skala(z.k*k,{x:e.clientX,y:e.clientY},{...z});if(z.k===1)z.x=z.y=0;zooma()};
+  Y.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey){zoomma(Math.exp(-e.deltaY*.01),e);return}if(z.k>1){z.x-=e.deltaX;z.y-=e.deltaY;zooma();return}
+    const ax=Math.abs(e.deltaX);if(e.timeStamp-sist>180||ax>fore*2+10)sum=0;sist=e.timeStamp;fore=ax; // ett nytt svep räknas även om det förra ännu rullar ut
+    if(sum===null||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;sum+=e.deltaX;if(Math.abs(sum)>50){const n=Math.sign(sum);sum=null;if(ids[nr+n])ga(nr+n)}},{passive:false});
+  for(const t of['gesturestart','gesturechange','gestureend'])Y.addEventListener(t,e=>{e.preventDefault();if(fingrar.size)return;if(t==='gesturechange')zoomma(e.scale/g,e);g=e.scale})}

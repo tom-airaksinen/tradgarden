@@ -78,7 +78,7 @@ function bygg(){
     if(n=nm(q,'traning')){if(n===2){const p=pTrad[i],y=M.hojd(p.x,p.z),h=1.7+slump(q.date)()*.8,a=['korsbar','lonn','tall'][q.n%3];a==='tall'?X.tall(p.x,y,p.z,h,'t'+q.date):X.trad(p.x,y,p.z,h,a,sas[a],a==='korsbar'?620:480,'t'+q.date);pa(q,'traning',p.x,y+h*.6,p.z)}
       else{const p=pBusk[i],y=M.hojd(p.x,p.z);X.buske(p.x,y-.03,p.z,.3+slump(q.date)()*.13,sas,man,'b'+q.date);pa(q,'traning',p.x,y+.2,p.z)}}
     if(nm(q,'situps')){const p=pBambu[i];X.bambu(p.x,M.hojd(p.x,p.z),p.z,'s'+q.date);pa(q,'situps',p.x,1.6,p.z)}
-    if(n=nm(q,'lasning')){const p=pStrand[i],y=Math.max(-.13,M.hojd(p.x,p.z));X.strand(p.x,y,p.z,sas.strand,n===2,'l'+q.date,vinter);pa(q,'lasning',p.x,y+.4,p.z)}
+    if(nm(q,'lasning')){const p=pStrand[i],y=Math.max(-.13,M.hojd(p.x,p.z));X.strand(p.x,y,p.z,sas.strand,false,'l'+q.date,vinter);pa(q,'lasning',p.x,y+.4,p.z)}
     if(nm(q,'flippa')){const p=pSmatt[i],y=M.hojd(p.x,p.z);X.smatt(p.x,y,p.z,sas.smatt,false,'f'+q.date);pa(q,'flippa',p.x,y+.1,p.z)}
     if(n=nm(q,'somn')){const p=pMoss[i];natter.push({...p,r:n===2?2:1.3});pa(q,'somn',p.x,M.hojd(p.x,p.z)+.1,p.z)}
     if(nm(q,'andas')){const g=q.n%5;ring[g]++;const a=M.MOSSA[g];pa(q,'andas',a.x-.5+(q.n%4)*.35,.05,a.z+a.b+.088*ring[g])}
@@ -135,7 +135,7 @@ const halla=()=>{m.x=klam(-14,27.5,m.x);m.z=klam(-11,2.5,m.z);m.d=klam(6,K.aspec
 function vaxla(pa){if(pa===fri)return;fri=pa;hm=0;zooma(1/zm,0,0);$('kort').hidden=true;
   if(fri){Object.assign(m,{x:mal,z:K.aspect<1?-4.6:-2.6,d:K.aspect<1?25:17,v:0,h:K.aspect<1?.78:.9});halla();Object.assign(f,m);
     let sett=1;try{sett=localStorage.getItem('tradgarden.fri');localStorage.setItem('tradgarden.fri','1')}catch{}
-    if(!sett){$('kort').textContent=mobil?'Dra för att flytta dig och nyp för att zooma. Vrid eller dra med två fingrar för att se från ett annat håll.':'Dra för att flytta dig och scrolla för att zooma. Håll in skift och dra för att se från ett annat håll.';$('kort').hidden=false;valt=null}}
+    if(!sett){$('kort').textContent=mobil?'Dra för att flytta dig och nyp för att zooma. Vrid eller dra med två fingrar för att se från ett annat håll.':'Svep med två fingrar eller dra för att flytta dig, nyp eller använd hjulet för att zooma. Håll in skift och dra för att se från ett annat håll.';$('kort').hidden=false;valt=null}}
   else{mal=cx=klam(...grans,f.x)}
   $('vy').textContent=fri?'Till verandan':'Uppifrån'}
 $('vy').onclick=()=>vaxla(!fri);
@@ -154,7 +154,13 @@ c.onpointermove=e=>{const p=fingrar.get(e.pointerId);if(!p||!drag)return;const d
   if(e.shiftKey||e.buttons===2){m.v-=dx*.006;m.h-=dy*.005;halla()}else dra(dx,dy)};
 const slapp=e=>{if(!fingrar.delete(e.pointerId))return;if(!fingrar.size){if(drag&&!drag.rort&&e.type==='pointerup'&&e.button!==2)tryck(e.clientX,e.clientY);drag=null}};
 c.onpointerup=c.onpointercancel=slapp;c.oncontextmenu=e=>e.preventDefault();
-c.addEventListener('wheel',e=>{e.preventDefault();const k=Math.exp(klam(-60,60,e.deltaY*(e.deltaMode?20:1))*(e.ctrlKey?.01:.003));if(fri){m.d*=k;halla()}else zooma(1/k,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)},{passive:false});
+// Styrplatta: svep flyttar, nyp zoomar. Mushjul zoomar. Vad det är avgörs när gesten börjar och gäller tills den är slut.
+{let sist=0,gest='';const zoomma=(k,x,y)=>{if(fri){m.d/=k;halla()}else zooma(k,x/innerWidth*2-1,1-y/innerHeight*2)};
+  c.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey){zoomma(Math.exp(-klam(-60,60,e.deltaY)*.01),e.clientX,e.clientY);return}
+    if(e.timeStamp-sist>180){const hjul=e.deltaMode||!e.deltaX&&Math.abs(e.wheelDeltaY)>=120&&e.wheelDeltaY%120===0;gest=hjul?'zoom':fri?'fritt':Math.abs(e.deltaX)>=Math.abs(e.deltaY)?'sida':'zoom'}sist=e.timeStamp;
+    if(gest==='zoom')zoomma(Math.exp(-klam(-60,60,e.deltaY*(e.deltaMode?20:1))*.003),e.clientX,e.clientY);else if(gest==='fritt')dra(-e.deltaX,-e.deltaY);else{mal+=e.deltaX/innerHeight*11/zm;zooma(1,0,0)}},{passive:false});
+  // Safari på dator har egna händelser för nyp. På telefonen sköter fingrarna det redan.
+  let g=null;for(const t of['gesturestart','gesturechange','gestureend'])c.addEventListener(t,e=>{e.preventDefault();if(fingrar.size)return;if(t==='gesturechange'&&g){zoomma(e.scale/g.s,e.clientX,e.clientY);if(fri){m.v+=(e.rotation-g.r)*Math.PI/180;halla()}}g=t==='gestureend'?null:{s:e.scale,r:e.rotation}})}
 // Kortet hör till sin växt och försvinner när växten lämnar bilden.
 let valt=null;const vp=new T.Vector3(),foljKort=()=>{if(!valt||$('kort').hidden)return;vp.copy(valt.p).project(K);if(vp.z>1||Math.abs(vp.x)>1.04||Math.abs(vp.y)>1.04){$('kort').hidden=true;valt=null}};
 function tryck(x,y){let b=null,bd=34;const p=new T.Vector3();for(const q of val){p.copy(q.p).project(K);if(p.z>1)continue;const d=Math.hypot((p.x+1)/2*innerWidth-x,(1-p.y)/2*innerHeight-y);if(d<bd){bd=d;b=q}}
@@ -189,7 +195,7 @@ byggLogg(d=>{if(!d){uppdatera();halsa();return}const v=new Set(val.map(q=>q.dag+
   const ny=val.filter(q=>q.dag===d&&!q.gammal&&!v.has(q.dag+q.v)).at(-1);if(ny)till(ny.p.x,ny.p.z)});
 S.add(nederbord);await lager.starta(uppdatera);bygg();vader.starta(ljusna);halsa();startaNotiser();
 // På en dator görs tumnaglarna till alla äldre bilder i bakgrunden. Telefonen tar bara månaden som visas.
-if(matchMedia('(pointer:fine)').matches)setTimeout(()=>lager.hamtaTummar(lager.alla().flatMap(q=>q.foton)),2e4);
+if(matchMedia('(pointer:fine)').matches)setInterval(()=>lager.hamtaTummar(lager.alla().flatMap(q=>q.foton)),2e4);
 if('serviceWorker'in navigator&&(location.protocol==='https:'||url.has('sw')))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 const kl=new T.Clock(),A=new T.Vector3(),Q=new T.Quaternion();if(url.get('vy')==='fri'){vaxla(true);u=1}let tid=0,blas=0,bilder=0;
 R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;const mj=1-Math.exp(-dt*4);cx+=(mal-cx)*mj;K.position.set(cx,2.75,7.6);K.lookAt(cx,K.aspect<1?1.5:.75,-3.4);

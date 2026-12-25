@@ -2,9 +2,9 @@
 import {slump} from './bas.js';
 // En dag är {date, habits:{vana: mängd}, tack}. Saknas något betyder det bara att inget växte.
 export const VANOR={
-  traning:{namn:'Träning',niva:[30,60],enhet:'minuter'},
+  traning:{namn:'Träning',niva:[20,45],enhet:'minuter'},
   situps:{namn:'Situps',niva:[1]},
-  lasning:{namn:'Läsning',niva:[20,45],enhet:'minuter'},
+  lasning:{namn:'Läsning',niva:[1]},
   flippa:{namn:'Flippa',niva:[1]},
   somn:{namn:'Sömn',niva:[7,8],enhet:'timmar'},
   andas:{namn:'Andas',niva:[1]},
@@ -27,7 +27,7 @@ export function pahittadManad(ar,m,idag=new Date(),start='0'){
     const s=slump(`${ar}-${m}-${d}`),h={},vinter=m<4||m>10;
     if(s()<.62)h.traning=Math.round(22+s()*s()*85);
     if(s()<.55)h.situps=1;
-    if(s()<.5)h.lasning=Math.round(12+s()*50);
+    if(s()<.5){s();h.lasning=1}
     if(s()<.65)h.flippa=1;
     if(s()<.9)h.somn=Math.round((6+s()*2.6)*10)/10;
     if(s()<.45)h.andas=1;
