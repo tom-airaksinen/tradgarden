@@ -10,7 +10,7 @@ import {platsen,vaktaNytt} from './nytt.js';
 import {bildrad} from './bilder.js';
 import {byggLjus} from './ljus.js';
 import {hamtaHalsa} from './halsa.js';
-import {byggOversikt} from './oversikt.js';
+import {byggOversikt,vaxten} from './oversikt.js';
 import {SASONG} from './sasong.js';
 import * as M from './mark.js';
 import {Vaxter,vind} from './vaxter.js';
@@ -177,7 +177,7 @@ $('kort').onclick=e=>{if(!e.target.closest('.bilder')){$('kort').hidden=true;val
 function tryck(x,y){let b=null,bd=34;const p=new T.Vector3();for(const q of val){p.copy(q.p).project(K);if(p.z>1)continue;const d=Math.hypot((p.x+1)/2*innerWidth-x,(1-p.y)/2*innerHeight-y);if(d<bd){bd=d;b=q}}
   const k=$('kort');k.hidden=!b;valt=b;if(!b)return;k.className='vid';const d=new Date(b.dag+'T12:00'),V=VANOR[b.v],sm=document.createElement('small');
   sm.textContent=(b.gammal?`Ett minne, ${b.gammal} · `:'')+d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',...(b.gammal?{year:'numeric'}:{})});
-  k.scrollTop=0;k.replaceChildren(sm,b.v==='tack'?b.text||'':V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn+(b.v==='flippa'&&b.m>=2?', helt pass':''));if(b.foton?.length)k.append(bildrad(b.foton));foljKort()}
+  k.scrollTop=0;if(b.v==='tack')k.replaceChildren(sm,b.text||'');else{const x=vaxten(b.v,b.m,+b.dag.slice(8),SASONG[man-1]),t=document.createElement('div'),h=document.createElement('div'),vad=document.createElement('span');h.className='vaxt';h.innerHTML=x.bild;vad.className='vad';vad.textContent=x.namn;t.append(sm,V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn+(b.v==='flippa'&&b.m>=2?', helt pass':''),vad);h.append(t);k.replaceChildren(h)}if(b.foton?.length)k.append(bildrad(b.foton));foljKort()}
 function byt(d){man+=d;if(man<1){man=12;ar--}if(man>12){man=1;ar++}bygg()}
 $('forra').onclick=()=>byt(-1);$('nasta').onclick=()=>byt(1);
 addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(!['BUTTON','INPUT'].includes(e.target.tagName)){const h=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,l=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;const k=e.key==='+'?1.2:e.key==='-'?1/1.2:1;if(!fri){mal+=h*2/zm;hm+=l*.2*vidd/zm;zooma(k,0,0)}else if(h||l)dra(-h*110,l*110);else if(k!==1){m.d/=k;halla()}}});
