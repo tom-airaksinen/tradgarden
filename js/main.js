@@ -80,8 +80,8 @@ function bygg(){byggen++;
   for(const q of d){const i=q.n-1;let n;
     if(n=nm(q,'traning')){if(n===2){const p=pTrad[i],y=M.hojd(p.x,p.z),h=1.7+slump(q.date)()*.8,a=['korsbar','lonn','tall'][q.n%3];a==='tall'?X.tall(p.x,y,p.z,h,'t'+q.date):X.trad(p.x,y,p.z,h,a,sas[a],a==='korsbar'?620:480,'t'+q.date);pa(q,'traning',p.x,y+h*.6,p.z)}
       else{const p=pBusk[i],y=M.hojd(p.x,p.z);X.buske(p.x,y-.03,p.z,.3+slump(q.date)()*.13,sas,man,'b'+q.date);pa(q,'traning',p.x,y+.2,p.z)}}
-    if(nm(q,'situps')){const p=pBambu[i];X.bambu(p.x,M.hojd(p.x,p.z),p.z,'s'+q.date);pa(q,'situps',p.x,1.6,p.z)}
-    if(nm(q,'lasning')){const p=pStrand[i],y=Math.max(-.13,M.hojd(p.x,p.z));X.strand(p.x,y,p.z,sas.strand,false,'l'+q.date,vinter);pa(q,'lasning',p.x,y+.4,p.z)}
+    if(nm(q,'lasning')){const p=pBambu[i];X.bambu(p.x,M.hojd(p.x,p.z),p.z,'s'+q.date);pa(q,'lasning',p.x,1.6,p.z)}
+    if(nm(q,'situps')){const p=pStrand[i],y=Math.max(-.13,M.hojd(p.x,p.z));X.strand(p.x,y,p.z,sas.strand,false,'l'+q.date,vinter);pa(q,'situps',p.x,y+.4,p.z)}
     if(n=nm(q,'flippa')){const p=pSmatt[i],y=M.hojd(p.x,p.z);X.smatt(p.x,y,p.z,sas.smatt,false,'f'+q.date);// Ett helt pass blir en tuva
       if(n===2)for(let k=0;k<3;k++){const a=k*2.1+q.n,x=p.x+Math.cos(a)*.15,z=p.z+Math.sin(a)*.15;X.smatt(x,M.hojd(x,z),z,sas.smatt,false,'f'+k+q.date)}pa(q,'flippa',p.x,y+.1,p.z)}
     if(n=nm(q,'somn')){const p=pMoss[i];natter.push({...p,r:n===2?2:1.3});pa(q,'somn',p.x,M.hojd(p.x,p.z)+.1,p.z)}
