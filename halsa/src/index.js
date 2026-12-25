@@ -45,9 +45,11 @@ export function rakna(b) {
     for (const d of dagar) if (ut[d].traning) ut[d].traning = Math.min(600, Math.round(ut[d].traning));
   }
   if ('andasStart' in b) {
-    const A = rader(b.andasStart), k = rader(b.andasKalla); kolla('Andas', A, k);
+    const A = rader(b.andasStart), k = rader(b.andasKalla);
+    // iPhone lämnar ibland ut posterna utan källa. Då går Andas inte att skilja från Journal, och inget räknas.
+    if (k.length) { kolla('Andas', A, k);
     // Apples Journal loggar också medveten närvaro, men att skriva dagbok är inte Andas
-    tider('Andas', A).forEach((s, i) => { const d = dag(s); if (ut[d] && !/journal|dagbok/i.test(k[i])) ut[d].andas = 1; });
+    tider('Andas', A).forEach((s, i) => { const d = dag(s); if (ut[d] && !/journal|dagbok/i.test(k[i])) ut[d].andas = 1; }); }
   }
   return ut;
 }
@@ -91,7 +93,7 @@ export default { async fetch(req, env) {
     const idag = Object.keys(nya)[0];
     for (const d in nya) if (Object.keys(nya[d]).length) { const f = await env.KV.get('dag:' + d, 'json') || {}, n = { ...f, ...nya[d] }; if (JSON.stringify(n) !== JSON.stringify(f)) await env.KV.put('dag:' + d, JSON.stringify(n), { expirationTtl: TTL }); }
     if (hist) { const k = v => Object.values(nya).filter(d => d[v]).length; const l = []; // bara det som den här omgången gällde
-      if ('somnStart' in b) l.push(`sömn ${k('somn')} nätter`); if ('motionStart' in b) l.push(`motion ${k('traning')} dagar`); if ('andasStart' in b) l.push(`Andas ${k('andas')} dagar`); return svar('Historik till trädgården: ' + l.join(', ')); }
+      if ('somnStart' in b) l.push(`sömn ${k('somn')} nätter`); if ('motionStart' in b) l.push(`motion ${k('traning')} dagar`); if ('andasStart' in b) l.push(b.andasStart && !b.andasKalla ? 'Andas hoppades över, iPhone sa inte vilken app det var' : `Andas ${k('andas')} dagar`); return svar('Historik till trädgården: ' + l.join(', ')); }
     const n = nya[idag], l = []; if (n.somn) l.push(`sömn ${String(n.somn).replace('.', ',')} tim`); if (n.traning) l.push(`motion ${n.traning} min`); if (n.andas) l.push('Andas');
     return svar(l.length ? 'Till trädgården i dag: ' + l.join(', ') : 'Inget nytt i Hälsa i dag.');
   }
