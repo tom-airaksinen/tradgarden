@@ -35,5 +35,7 @@ const vy=p=>p.evaluate(()=>window.__vy({}));
   await p.tap('#vy');await p.waitForTimeout(2000);const a=await vy(p);ok('uppifrån utan rest av zoomen',await p.evaluate(()=>Math.abs(window.__info().zoom-1)<.02));
   await T('touchStart',[150,400]);await T('touchStart',[150,400],[250,400]);for(let i=1;i<=6;i++)await T('touchMove',[150-i*8,400-i*6],[250+i*8,400+i*6]);await T('touchEnd');const d=await vy(p);ok('nyp zoomar in',d.d<a.d*.75,JSON.stringify([a,d]));ok('två fingrar vrider',Math.abs(d.v-a.v)>.15);
   await T('touchStart',[200,400]);for(let i=1;i<=5;i++)await T('touchMove',[200,400+i*20]);await T('touchEnd');const e=await vy(p);ok('ett finger flyttar',Math.abs(e.z-d.z)+Math.abs(e.x-d.x)>.5);
-  const r=await p.evaluate(()=>[...document.querySelectorAll('#vy,#logga')].map(e=>e.getBoundingClientRect()));ok('knapparna får plats bredvid varandra',r[0].right<r[1].left)}
+  const r=await p.evaluate(()=>[...document.querySelectorAll('#vy,#logga')].map(e=>e.getBoundingClientRect()));ok('knapparna får plats bredvid varandra',r[0].right<r[1].left);
+  // Nyp på månaden och pilen får aldrig förstora sidan
+  const n=await p.evaluate(()=>['manad','nasta'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]}));await T('touchStart',n[0],n[1]);for(let i=1;i<=10;i++){await T('touchMove',n[0],[n[1][0]+i*8,n[1][1]]);await p.waitForTimeout(16)}await T('touchEnd');await p.waitForTimeout(400);ok('nyp på knapparna zoomar inte sidan',await p.evaluate(()=>visualViewport.scale)===1)}
 await b.close();console.log(fel?fel+' FEL':'ALLT GRÖNT');process.exit(fel?1:0);

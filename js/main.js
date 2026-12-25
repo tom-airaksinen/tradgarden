@@ -171,6 +171,8 @@ c.onpointerup=c.onpointercancel=slapp;c.oncontextmenu=e=>e.preventDefault();
     if(gest==='zoom')zoomma(Math.exp(-klam(-60,60,e.deltaY*(e.deltaMode?20:1))*.003),e.clientX,e.clientY);else if(gest==='fritt')dra(-e.deltaX,-e.deltaY);else{mal+=e.deltaX/innerHeight*11/zm;zooma(1,0,0)}},{passive:false});
   // Safari på dator har egna händelser för nyp. På telefonen sköter fingrarna det redan.
   let g=null;for(const t of['gesturestart','gesturechange','gestureend'])c.addEventListener(t,e=>{e.preventDefault();if(fingrar.size)return;if(t==='gesturechange'&&g){zoomma(e.scale/g.s,e.clientX,e.clientY);if(fri){m.v+=(e.rotation-g.r)*Math.PI/180;halla()}}g=t==='gestureend'?null:{s:e.scale,r:e.rotation}})}
+// Bara trädgården zoomar, aldrig sidan runt den. Ett nyp på en knapp förstorade annars allt, och det gick inte att nypa tillbaka.
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 // Kortet hör till sin växt och försvinner när växten lämnar bilden.
 let valt=null;const vp=new T.Vector3(),foljKort=()=>{if(!valt||$('kort').hidden)return;K.updateMatrixWorld();vp.copy(valt.p).project(K);if(vp.z>1||Math.abs(vp.x)>1.04||Math.abs(vp.y)>1.04){$('kort').hidden=true;valt=null;return}
   // Helst ovanför växten, annars under, och alltid mellan månaden och knapparna

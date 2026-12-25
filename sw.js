@@ -1,6 +1,6 @@
 /*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
 // Nätet först, cachen när nätet saknas. Då behövs inget versionsnummer att glömma. En öppen app laddar om sig själv, se js/nytt.js.
-const C='tradgarden-23',EGNA=['./','index.html','style.css','manifest.json','icon.svg','icon-180.png','icon-512.png',...['main','bas','sol','dagar','sasong','mark','vaxter','lager','logg','journal','paminn','vader','halsa','oversikt','aret','bilder','ljus','kant','nytt','firebase-config'].map(f=>`js/${f}.js`),'vendor/three.module.min.js','vendor/Water.js'];
+const C='tradgarden-24',EGNA=['./','index.html','style.css','manifest.json','icon.svg','icon-180.png','icon-512.png',...['main','bas','sol','dagar','sasong','mark','vaxter','lager','logg','journal','paminn','vader','halsa','oversikt','aret','bilder','ljus','kant','nytt','firebase-config'].map(f=>`js/${f}.js`),'vendor/three.module.min.js','vendor/Water.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(EGNA)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^tradgarden-\d+$/.test(n)&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
