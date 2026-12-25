@@ -48,7 +48,7 @@ export function byggLogg(klar){klarCb=klar;
   for(const h of['input','change','blur'])$('l-datum').addEventListener(h,vald);
   $('l-foto').onchange=e=>{const l=[...e.target.files];e.target.value='';if(l.length)laggBilder(l)};
   $('l-klar').onclick=()=>{document.activeElement?.blur();$('logg').close()};
-  $('logg').onclose=()=>{tomText();const nu=JSON.stringify(lager.alla());klarCb(nu!==innan?dag:null)};
+  $('logg').onclose=()=>{tomText();const nu=JSON.stringify(lager.alla());klarCb(nu!==innan?dag:null,JSON.parse(innan||'[]'))};
   $('meny').onclose=()=>klarCb(null);
   $('logga').onclick=()=>oppnaLogg();$('mer').onclick=oppnaMeny;
   byggVisare();

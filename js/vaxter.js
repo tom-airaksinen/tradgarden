@@ -40,7 +40,7 @@ export class Vaxter{
   constructor(){this.ved=new Ror();this.lov={};this.blad=[]}
   // Kort med normal utåt från kronan: ger volym i ljuset.
   l(typ,p,n,st,farg,plan=0){(this.lov[typ]??=[]).push([p.clone(),n.clone(),st,new T.Color(farg),plan])}
-  bygg(){const G=new T.Group();G.add(this.ved.mesh());const s=slump('lov'),q=new T.Quaternion(),q2=new T.Quaternion(),M=new T.Matrix4(),Z=V(0,0,1);
+  bygg(){const G=new T.Group();if(this.ved.p.length)G.add(this.ved.mesh());const s=slump('lov'),q=new T.Quaternion(),q2=new T.Quaternion(),M=new T.Matrix4(),Z=V(0,0,1);
     for(const k in this.lov){const L=this.lov[k],m=new T.MeshLambertMaterial({map:tex[k]??=textur(k),alphaTest:.42,side:T.DoubleSide});svaj(m,'.006');
       const o=new T.InstancedMesh(new T.PlaneGeometry(1,1),m,L.length);
       L.forEach(([p,n,st,f,plan],i)=>{const v=n.clone();if(!plan)v.add(V(s()-.5,s()-.5,s()-.2).multiplyScalar(1.1));q.setFromUnitVectors(Z,v.normalize());q2.setFromAxisAngle(Z,k==='barr'&&!plan?(s()-.5)*1:s()*6.3);q.multiply(q2);M.compose(p,q,V(st,st,st));o.setMatrixAt(i,M);o.setColorAt(i,f)});
