@@ -18,6 +18,8 @@ def text(*d):
     return{'Value':{'string':s,**({'attachmentsByRange':b}if b else{})},'WFSerializationType':'WFTextTokenString'}
 ISO={'Aggrandizements':[{'Type':'WFDateFormatVariableAggrandizement','WFDateFormatStyle':'ISO 8601','WFISO8601IncludeTime':True}]}
 ordbok=lambda l:{'Value':{'WFDictionaryFieldValueItems':[{'WFItemType':0,'WFKey':text(k),'WFValue':v}for k,v in l]},'WFSerializationType':'WFDictionaryFieldValue'}
+# Typen ska vara Genvägars interna namn, inte det som visas i listan. Fel namn ger inget fel, bara noll träffar.
+# Namnen är hämtade ur macOS egen kod 2026-12-25: Exercise Time (visas som Exercise Minutes), Mindful Session (Mindful Minutes).
 def hitta(typ):
     return steg('filter.health.quantity',WFContentItemFilter={'Value':{'WFActionParameterFilterPrefix':1,'WFContentPredicateBoundedDate':False,'WFActionParameterFilterTemplates':[
         {'Bounded':True,'Operator':4,'Property':'Type','Removable':False,'Values':{'Enumeration':{'Value':typ,'WFSerializationType':'WFStringSubstitutableState'}}},
@@ -33,10 +35,10 @@ nyckel=steg('gettext',WFTextActionText='');fraga=len(A)-1
 S=lambda s:[('somnStart',detalj(s,'Start Date',1)),('somnSlut',detalj(s,'End Date',1)),('somnVarde',detalj(s,'Value'))]
 s=hitta('Sleep')
 if FRAN:skicka(S(s));s=None # långa listor skickas var för sig
-m=hitta('Exercise Minutes')
+m=hitta('Exercise Time')
 skicka((S(s) if s else [])+[('motionStart',detalj(m,'Start Date',1)),('motionVarde',detalj(m,'Value'))])
 # Andas för sig och sist: skulle Apple ha döpt om typen har resten ändå kommit fram.
-a=hitta('Mindful Minutes');skicka([('andasStart',detalj(a,'Start Date',1)),('andasKalla',detalj(a,'Source'))])
+a=hitta('Mindful Session');skicka([('andasStart',detalj(a,'Start Date',1)),('andasKalla',detalj(a,'Source'))])
 plistlib.dump({'WFWorkflowActions':A,'WFWorkflowClientVersion':'4046.0.2','WFWorkflowHasOutputFallback':False,'WFWorkflowHasShortcutInputVariables':False,'WFWorkflowIcon':{'WFWorkflowIconGlyphNumber':59511,'WFWorkflowIconStartColor':4292093695},
  'WFWorkflowImportQuestions':[{'ActionIndex':fraga,'Category':'Parameter','DefaultValue':'','ParameterKey':'WFTextActionText','Text':'Klistra in nyckeln från Trädgården'}],
  'WFWorkflowInputContentItemClasses':[],'WFWorkflowMinimumClientVersion':900,'WFWorkflowMinimumClientVersionString':'900','WFWorkflowName':'Trädgården historik' if FRAN else 'Trädgården','WFWorkflowOutputContentItemClasses':[],'WFWorkflowTypes':[]},open(sys.argv[1],'wb'),fmt=plistlib.FMT_BINARY)
