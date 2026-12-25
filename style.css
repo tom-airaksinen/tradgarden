@@ -22,7 +22,7 @@ header,#pahittat,#horn,#kort{z-index:2}
 #tid{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);z-index:2;width:min(92vw,380px);background:#20261fc7;border-radius:3px;padding:10px 16px 2px}
 .t-dag{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}#t-bage{display:block;width:100%;height:104px;touch-action:none;cursor:grab;overflow:visible}#t-bage:focus-visible{outline:2px solid #fbf8ef;border-radius:3px}
 .t-rad{display:flex;align-items:center}#t-klocka{font-weight:400;font-size:22px;font-variant-numeric:tabular-nums;min-width:3em}#t-ord{flex:1;font-size:15px}#t-stang{font-size:22px;margin-right:-14px}
-#tid>label{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer}#tid p{font-size:14px;line-height:1.4;padding-bottom:10px;opacity:.9}#tid p:not(:has(#t-lage:not(:empty))){display:none}#tid a{color:inherit;opacity:.75;white-space:nowrap}
+#t-vadret label{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer}#tid p{font-size:14px;line-height:1.4;padding-bottom:10px;opacity:.9}#tid p:not(:has(#t-lage:not(:empty))){display:none}#tid a{color:inherit;opacity:.75;white-space:nowrap}
 #mer{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:2;font-size:22px}
 @media(max-width:420px){h1{min-width:8.2em}}
 dialog{margin:auto;width:min(94vw,430px);max-height:min(88dvh,720px);overflow:auto;border:0;border-radius:4px;background:#f6f0df;color:#2b2a24;padding:18px 20px 20px;box-shadow:0 12px 50px #0008}

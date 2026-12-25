@@ -111,7 +111,7 @@ for(const q of minnen(ar,man,START,mi,hamta).slice(0,2)){const l=[...Array(31)].
 const F=(...a)=>a.map(x=>new T.Color(x)),lerpa=(st,h)=>{let i=0;while(i<st.length-2&&h>st[i+1][0])i++;const t=steg(0,1,(h-st[i][0])/(st[i+1][0]-st[i][0]));return st[i].slice(1).map((v,k)=>v.isColor?v.clone().lerp(st[i+1][k+1],t):mix(v,st[i+1][k+1],t))};
 // solhöjd, zenit, horisont, solens färg, solstyrka, himmelsljus
 const LJUS=[[-14,...F(0x070d1c,0x131d30,0x000000),0,.32],[-6,...F(0x142444,0x4a4a63,0x40241c),0,.5],[-.5,...F(0x3f618f,0xe8a884,0xff8850),0,.95],[5,...F(0x5f8ec0,0xf3d0a2,0xffb06a),2.3,1.15],[16,...F(0x4f8ccb,0xdbe4e2,0xffdcae),3.4,1.35],[45,...F(0x3f82cc,0xcfe2ee,0xfff3de),3.9,1.5]];
-let vindstyrka=null;const lagetext=akt=>{$('t-vader').checked=vader.pa;$('t-lage').textContent=vader.pa&&!akt?'Vädret visas bara i den här månaden, inte i andra.':vader.text;$('t-kalla').hidden=!vader.pa||!akt};
+let vindstyrka=null;const lagetext=akt=>{$('t-vader').checked=vader.pa;$('t-lage').textContent=vader.text;$('t-kalla').hidden=!vader.pa;$('t-vadret').hidden=!akt};
 function ljusna(){const n=nu(),d=new Date(n),akt=ar===n.getFullYear()&&man===n.getMonth()+1;if(!akt)d.setFullYear(ar,man-1,15);const s=sol(d),w=vader.nu(akt),u=himmel.material.uniforms;let[z,h,g,st,hs]=lerpa(LJUS,Math.max(-14,Math.min(45,s.hojd)));
   if(w.moln){ // Molnen släcker solen och gör himlen jämngrå
     const m=w.moln*w.moln,l=(h.r+h.g+h.b)/3,gra=new T.Color(l*.8,l*.84,l*.88);z.lerp(gra,m*.9);h.lerp(gra.clone().multiplyScalar(1.12),m*.85);st*=1-.88*m;hs*=1+.12*m;u.g.value.copy(g).multiplyScalar(.7*(1-.95*m));g.lerp(new T.Color(1,1,1),m*.7)}else u.g.value.copy(g).multiplyScalar(.7);
