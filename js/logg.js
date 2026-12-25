@@ -2,6 +2,7 @@
 import {lager} from './lager.js';
 import {VANOR} from './dagar.js';
 import {journalVy,krymp} from './journal.js';
+import {bildrad,byggVisare} from './bilder.js';
 import {halsaVy} from './halsa.js';
 import {finns,paminnVy,meddela,sluta,vidNotis} from './paminn.js';
 const $=i=>document.getElementById(i),iso=d=>d.toLocaleDateString('sv-SE');
@@ -36,12 +37,10 @@ export function byggLogg(klar){klarCb=klar;
   $('logg').onclose=()=>{tomText();const nu=JSON.stringify(lager.alla());klarCb(nu!==innan?dag:null)};
   $('meny').onclose=()=>klarCb(null);
   $('logga').onclick=()=>oppnaLogg();$('mer').onclick=oppnaMeny;
-  $('storbild').onclick=()=>$('storbild').close();
+  byggVisare();
   for(const d of[$('logg'),$('meny')])d.onclick=e=>{if(e.target===d)d.close()}}
 // Startas när dagarna är inlästa, annars öppnas inloggningen i stället för dagens kort.
 export const startaNotiser=()=>vidNotis(()=>{for(const d of[$('meny'),$('storbild'),$('oversikt')])if(d.open)d.close();if(!$('logg').open)oppnaLogg()});
-// Bilderna till en dag, hämtade först när kortet visas.
-export function bildrad(ids,taBort){const r=el('div',{className:'bilder'});for(const id of ids){const b=el('button',{type:'button',ariaLabel:'Visa bilden större'});r.append(b);lager.foto(id).then(u=>{if(!u){b.remove();return}b.append(el('img',{src:u,alt:''}));b.onclick=()=>{$('storbild').replaceChildren(el('img',{src:u,alt:'Bild från dagen'}));if(taBort){const t=el('button',{type:'button',className:'knapp tabort',textContent:'Ta bort bilden'});t.onclick=e=>{e.stopPropagation();if(!t.dataset.saker){t.dataset.saker=1;t.textContent='Tryck igen för att ta bort';return}$('storbild').close();taBort(id)};$('storbild').append(t)}$('storbild').showModal()}},()=>b.remove())}return r}
 const FEL={'auth/invalid-credential':'Fel e-post eller lösenord.','auth/wrong-password':'Fel e-post eller lösenord.','auth/user-not-found':'Fel e-post eller lösenord.','auth/invalid-email':'E-postadressen ser inte rätt ut.','auth/too-many-requests':'För många försök. Vänta en stund.','auth/network-request-failed':'Ingen kontakt. Är du uppkopplad?'};
 export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>el('p',{textContent:t}),knapp=(t,f,k='')=>{const b=el('button',{type:'button',className:'knapp '+k,textContent:t});b.onclick=()=>f(b);return b},fel=el('p',{className:'fel',role:'alert'});
   if(lager.lage==='demo'){

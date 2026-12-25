@@ -1,7 +1,7 @@
 /*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
 // Översikten bakom månadens namn: vad som växte, när det hände och var det står. Räknar bara det som finns, aldrig det som saknas.
 import * as M from './mark.js';
-import {bildrad} from './logg.js';
+import {bildrad} from './bilder.js';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),MANAD=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'],K='tradgarden.oversikt';
 const hex=n=>'#'+n.toString(16).padStart(6,'0'),r1=n=>n.toFixed(1),ant=(n,o)=>`${n} ${n===1?o[0]:o[1]}`;
 // Symbolerna, ritade i en ruta på 40 × 40

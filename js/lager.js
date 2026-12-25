@@ -6,6 +6,18 @@ const SDK='https://www.gstatic.com/firebasejs/10.12.2/',NL='tradgarden.lage',ND=
 const lokalt=['localhost','127.0.0.1'].includes(location.hostname),EMU=lokalt&&new URLSearchParams(location.search).has('emulator');
 const konf=EMU?{apiKey:'demo',projectId:'demo-tradgarden',authDomain:'localhost'}:lokalt&&new URLSearchParams(location.search).has('utanmoln')?null:KONFIG;
 const las=k=>{try{return localStorage.getItem(k)}catch{return null}},skriv=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}};
+// Små bilder till raderna, bara i minnet här. Kön hämtar dem i förväg, tre åt gången.
+const tummar=new Map(),ko=[];let igang=0;
+const url=b=>URL.createObjectURL(b),jpeg=q=>new Blob([q.bild.toUint8Array()],{type:'image/jpeg'});
+async function forminska(blob){const b=await createImageBitmap(blob),s=Math.min(1,440/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(b,0,0,c.width,c.height);b.close();const ut=await new Promise(r=>c.toBlob(r,'image/jpeg',.7));if(!ut)throw Error('tumnagel');return ut}
+const dok=async r=>{try{const s=await fb.f.getDocFromCache(r);if(s.exists())return s.data()}catch{}return(await fb.f.getDoc(r)).data()};
+const sparaBild=async(ref,dag,blob)=>fb.f.setDoc(ref,{dag,typ:'image/jpeg',bild:fb.f.Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer()))});
+const dagMed=id=>[...dagar].find(([,q])=>q.foton?.includes?.(id))?.[0];
+async function hamtaTumme(id){const t=await dok(fb.tumme(id));if(t)return url(jpeg(t));
+  // Bilder från före tumnaglarna får sin första gången de visas
+  const q=await dok(fb.foto(id));if(!q)return null;const stor=jpeg(q);let liten;try{liten=await forminska(stor)}catch{return url(stor)}
+  const d=dagMed(id);if(d)sparaBild(fb.tumme(id),d,liten).catch(()=>{});return url(liten)}
+function beta(){while(igang<3&&ko.length){igang++;lager.tumme(ko.shift()).catch(()=>{}).finally(()=>{igang--;beta()})}}
 let dagar=new Map(),lyssna=()=>{},fb=null,avsluta=null;
 export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,
   // Släpper bara igenom det som ser ut som en dag, vad som än ligger i lagringen.
@@ -20,11 +32,14 @@ export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,
     if(this.lage==='lokal'){if(!skriv(ND,JSON.stringify(Object.fromEntries(dagar))))throw Error('Telefonen släppte inte in fler dagar.');return}
     if(this.lage==='moln')return fb.skriv(d,andring)},
   // Ett dokument per bild, så att dagarna går snabbt att hämta och bilderna bara läses när de visas.
-  sparaFoto(id,dag,blob){if(this.lage!=='moln')throw Error('Logga in först.');return blob.arrayBuffer().then(b=>fb.f.setDoc(fb.foto(id),{dag,typ:'image/jpeg',bild:fb.f.Bytes.fromUint8Array(new Uint8Array(b))}))},
+  async sparaFoto(id,dag,blob){if(this.lage!=='moln')throw Error('Logga in först.');const t=await forminska(blob).catch(()=>null);await Promise.all([sparaBild(fb.foto(id),dag,blob),t&&sparaBild(fb.tumme(id),dag,t)])},
   // Bilden och dagen skrivs i samma steg. Utan nät köas de och syns ändå direkt.
-  async laggFoto(d,blob){if(this.lage!=='moln')throw Error('Logga in först.');const id='f-'+crypto.randomUUID(),bild=new Uint8Array(await blob.arrayBuffer());return{id,klar:Promise.all([fb.f.setDoc(fb.foto(id),{dag:d,typ:'image/jpeg',bild:fb.f.Bytes.fromUint8Array(bild)}),this.satt(d,{foton:[id]})])}},
-  taBortFoto(d,id){const q=dagar.get(d);if(q)dagar.set(d,{...q,foton:(q.foton||[]).filter(x=>x!==id)});return fb.taBortFoto(d,id)},
-  async foto(id){if(this.lage!=='moln')return null;let s;try{s=await fb.f.getDocFromCache(fb.foto(id))}catch{s=await fb.f.getDoc(fb.foto(id))}const q=s.data();return q?URL.createObjectURL(new Blob([q.bild.toUint8Array()],{type:'image/jpeg'})):null},
+  async laggFoto(d,blob){if(this.lage!=='moln')throw Error('Logga in först.');const id='f-'+crypto.randomUUID(),t=await forminska(blob).catch(()=>null);tummar.set(id,Promise.resolve(url(t||blob)));return{id,klar:Promise.all([sparaBild(fb.foto(id),d,blob),t&&sparaBild(fb.tumme(id),d,t),this.satt(d,{foton:[id]})])}},
+  taBortFoto(d,id){const q=dagar.get(d);if(q)dagar.set(d,{...q,foton:(q.foton||[]).filter(x=>x!==id)});tummar.delete(id);return fb.taBortFoto(d,id)},
+  async foto(id){if(this.lage!=='moln')return null;const q=await dok(fb.foto(id));return q?url(jpeg(q)):null},
+  // Den lilla bilden. Adressen delas av alla som visar den och ska inte frigöras.
+  tumme(id){if(this.lage!=='moln')return Promise.resolve(null);let p=tummar.get(id);if(!p){p=hamtaTumme(id);tummar.set(id,p);const glom=()=>{if(tummar.get(id)===p)tummar.delete(id)};p.then(u=>u||glom(),glom)}return p},
+  hamtaTummar(ids){if(this.lage!=='moln')return;for(const id of ids)if(!tummar.has(id)&&!ko.includes(id))ko.push(id);beta()},
   // Dagar som skrevs på enheten före inloggningen och väntar på att följa med.
   vantar(){try{return Object.keys(JSON.parse(las(ND)||'{}')).length}catch{return 0}},
   // Vad Apple Hälsa senast fyllde i, för att skilja det från det man skrivit själv
@@ -40,7 +55,7 @@ export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,
       avsluta?.();avsluta=null;skriv(NL,null);await fb.a.signOut(fb.auth);await fb.f.terminate(fb.db);await fb.f.clearIndexedDbPersistence(fb.db);location.reload();return}
     skriv(NL,null);location.reload()},
   export(){return JSON.stringify({app:'Trädgården',exporterad:new Date().toISOString(),dagar:this.alla()},null,2)},
-  async raderaAllt(){if(this.lage==='moln')await fb.radera();else skriv(ND,null);dagar=new Map();lyssna()},
+  async raderaAllt(){if(this.lage==='moln'){ko.length=0;tummar.clear();await fb.radera()}else skriv(ND,null);dagar=new Map();lyssna()},
 };
 function lasLokalt(){try{dagar=new Map(Object.entries(JSON.parse(las(ND)||'{}')))}catch{dagar=new Map()}}
 async function anslut(){if(fb)return;
@@ -48,10 +63,10 @@ async function anslut(){if(fb)return;
   const p=app.initializeApp(konf),auth=a.getAuth(p),db=f.initializeFirestore(p,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})});
   if(EMU){a.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});f.connectFirestoreEmulator(db,'127.0.0.1',8080)}
   const mapp=()=>f.collection(db,'tradgarden',auth.currentUser.uid,'dagar');
-  fb={a,f,auth,db,data:Promise.resolve(),foto:id=>f.doc(db,'tradgarden',auth.currentUser.uid,'foton',id),
+  fb={a,f,auth,db,data:Promise.resolve(),foto:id=>f.doc(db,'tradgarden',auth.currentUser.uid,'foton',id),tumme:id=>f.doc(db,'tradgarden',auth.currentUser.uid,'tumnaglar',id),
     skriv(d,q){const h={},ut={andrad:f.serverTimestamp()};for(const k in q){const v=q[k]==null?f.deleteField():q[k];k==='tack'?ut.tack=v:k==='halsa'?ut.halsa=v:k==='foton'?ut.foton=f.arrayUnion(...q[k]):h[k]=v}if(Object.keys(h).length)ut.habits=h;return f.setDoc(f.doc(mapp(),d),ut,{merge:true})},
-    taBortFoto:(d,id)=>Promise.all([f.setDoc(f.doc(mapp(),d),{foton:f.arrayRemove(id),andrad:f.serverTimestamp()},{merge:true}),f.deleteDoc(fb.foto(id))]),
-    async radera(){for(const m of[f.collection(db,'tradgarden',auth.currentUser.uid,'foton'),mapp()]){let s;do{s=await f.getDocsFromServer(f.query(m,f.limit(m.id==='foton'?25:400)));if(s.empty)break;const b=f.writeBatch(db);s.docs.forEach(x=>b.delete(x.ref));await b.commit()}while(!s.empty)}}};
+    taBortFoto:(d,id)=>Promise.all([f.setDoc(f.doc(mapp(),d),{foton:f.arrayRemove(id),andrad:f.serverTimestamp()},{merge:true}),f.deleteDoc(fb.foto(id)),f.deleteDoc(fb.tumme(id))]),
+    async radera(){for(const m of[f.collection(db,'tradgarden',auth.currentUser.uid,'foton'),f.collection(db,'tradgarden',auth.currentUser.uid,'tumnaglar'),mapp()]){let s;do{s=await f.getDocsFromServer(f.query(m,f.limit(m.id==='foton'?25:400)));if(s.empty)break;const b=f.writeBatch(db);s.docs.forEach(x=>b.delete(x.ref));await b.commit()}while(!s.empty)}}};
   fb.klar=new Promise(klar=>a.onAuthStateChanged(auth,u=>{avsluta?.();avsluta=null;
     if(!u){if(lager.lage==='moln'){lager.lage='demo';lager.epost=null;dagar=new Map();lyssna()}klar();return}
     fb.data=new Promise((ok,nej)=>{let flyttat=false;avsluta=f.onSnapshot(mapp(),{includeMetadataChanges:true},s=>{

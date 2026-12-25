@@ -4,7 +4,8 @@ import {slump,brus,fbm,mix,steg} from './bas.js';
 import {sol} from './sol.js';
 import {VANOR,niva,pahittadManad,minnen} from './dagar.js';
 import {lager} from './lager.js';
-import {byggLogg,oppen,bildrad,startaNotiser} from './logg.js';
+import {byggLogg,oppen,startaNotiser} from './logg.js';
+import {bildrad} from './bilder.js';
 import {hamtaHalsa} from './halsa.js';
 import {byggOversikt} from './oversikt.js';
 import {SASONG} from './sasong.js';
@@ -105,7 +106,7 @@ function bygg(){
   const upptagna=new Set(d.filter(q=>q.tack||q.foton?.length).map(q=>q.n)),mi=slump('minne'+ar+man);
 for(const q of minnen(ar,man,START,mi,hamta).slice(0,2)){const l=[...Array(31)].map((_,i)=>i+1).filter(n=>!upptagna.has(n)),n=l[Math.floor(mi()*l.length)];if(!n)break;upptagna.add(n);const r=remsa(q.tack,1,repX(n),q.date);rot.add(r);remsor.push(r);pa({date:q.date,habits:{},text:q.tack,foton:q.foton,gammal:q.sedan},'tack',r.position.x,r.position.y-.2,REP.z)}
   rot.userData.golv.traverse(o=>{if(o.material)o.material.userData.tork=1}); // verandan ligger under tak
-  vadra(rot);S.add(rot);$('manad').textContent=`${MANAD[man-1]} ${ar}`;const n=new Date();$('forra').disabled=`${ar}-${String(man).padStart(2,'0')}`<=START;$('nasta').disabled=ar===n.getFullYear()&&man===n.getMonth()+1;ljusna()}
+  lager.hamtaTummar(val.flatMap(q=>q.foton||[]));vadra(rot);S.add(rot);$('manad').textContent=`${MANAD[man-1]} ${ar}`;const n=new Date();$('forra').disabled=`${ar}-${String(man).padStart(2,'0')}`<=START;$('nasta').disabled=ar===n.getFullYear()&&man===n.getMonth()+1;ljusna()}
 const F=(...a)=>a.map(x=>new T.Color(x)),lerpa=(st,h)=>{let i=0;while(i<st.length-2&&h>st[i+1][0])i++;const t=steg(0,1,(h-st[i][0])/(st[i+1][0]-st[i][0]));return st[i].slice(1).map((v,k)=>v.isColor?v.clone().lerp(st[i+1][k+1],t):mix(v,st[i+1][k+1],t))};
 // solhöjd, zenit, horisont, solens färg, solstyrka, himmelsljus
 const LJUS=[[-14,...F(0x070d1c,0x131d30,0x000000),0,.32],[-6,...F(0x142444,0x4a4a63,0x40241c),0,.5],[-.5,...F(0x3f618f,0xe8a884,0xff8850),0,.95],[5,...F(0x5f8ec0,0xf3d0a2,0xffb06a),2.3,1.15],[16,...F(0x4f8ccb,0xdbe4e2,0xffdcae),3.4,1.35],[45,...F(0x3f82cc,0xcfe2ee,0xfff3de),3.9,1.5]];
@@ -189,6 +190,8 @@ byggLogg(d=>{if(!d){uppdatera();halsa();return}const v=new Set(val.map(q=>q.dag+
   // Glid till det som nyss växte upp
   const ny=val.filter(q=>q.dag===d&&!q.gammal&&!v.has(q.dag+q.v)).at(-1);if(ny)till(ny.p.x,ny.p.z)});
 S.add(nederbord);await lager.starta(uppdatera);bygg();vader.starta(ljusna);halsa();startaNotiser();
+// På en dator görs tumnaglarna till alla äldre bilder i bakgrunden. Telefonen tar bara månaden som visas.
+if(matchMedia('(pointer:fine)').matches)setTimeout(()=>lager.hamtaTummar(lager.alla().flatMap(q=>q.foton)),2e4);
 if('serviceWorker'in navigator&&(location.protocol==='https:'||url.has('sw')))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 const kl=new T.Clock(),A=new T.Vector3(),Q=new T.Quaternion();if(url.get('vy')==='fri'){vaxla(true);u=1}let tid=0,blas=0,bilder=0;
 R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;const mj=1-Math.exp(-dt*4);cx+=(mal-cx)*mj;K.position.set(cx,2.75,7.6);K.lookAt(cx,K.aspect<1?1.5:.75,-3.4);

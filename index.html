@@ -43,7 +43,11 @@
   <p id="o-demo" hidden>Påhittade dagar</p><div id="o-inne"></div>
 </dialog>
 <dialog id="meny" aria-label="Inloggning och dina dagar"><div id="m-inne"></div></dialog>
-<dialog id="storbild" aria-label="Bild, tryck för att stänga"></dialog>
+<dialog id="storbild" aria-label="Bilder från dagen">
+  <div class="b-topp"><span id="b-nr" aria-live="polite"></span><button type="button" id="b-stang" aria-label="Stäng">×</button></div>
+  <div id="b-yta"><div id="b-spar"></div></div>
+  <div class="b-fot"><div id="b-pilar"><button type="button" id="b-forra" aria-label="Föregående bild">‹</button><button type="button" id="b-nasta" aria-label="Nästa bild">›</button></div><button type="button" id="b-bort" hidden>Ta bort</button></div>
+</dialog>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
