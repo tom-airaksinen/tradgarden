@@ -72,8 +72,8 @@ function bygg(){byggen++;
   for(let i=0;i<66;i++){const x=-7.5+i*.62+s()*.5,z=-12.6-s()*5,h=(5+s()*3.2)*(.75+.35*fbm(x*.25,3));i%5<3?X.furu(x,0,z,h,'f'+i):X.bjork(x,0,z,h*.92,sas.bjork,'b'+i)}
   // Sly och buskar under träden
   for(let i=0;i<73;i++){const x=-7+i*.56+s()*.4,z=-11.4-s()*2.2,r=.7+s()*.8,gron=i%3===0;for(let k=0;k<(sas.bjork==='k'&&!gron?26:85);k++){const a=s()*6.3,u=s(),v=new T.Vector3(Math.cos(a)*r*Math.sqrt(1-u*u),u*r*1.25,Math.sin(a)*r*Math.sqrt(1-u*u));
-    gron?f.setHSL(.29,.28,.1+s()*.1):sas.bjork==='h'?f.setHSL(.06+s()*.08,.55,.25+s()*.17):sas.bjork==='k'?f.setHSL(.08,.25,.18+s()*.08):f.setHSL(.24+s()*.05,.4,.17+s()*.14);X.l('lov',new T.Vector3(x+v.x,v.y,z+v.z),v.clone().normalize().add(new T.Vector3(0,.4,.3)),.3,f)}}
-  if(sas.lov)for(let i=0;i<820;i++){const x=mix(-7,26,s()),z=mix(-10,1.5,s());if(x>M.GRUS.x0&&x<M.GRUS.x1&&z>M.GRUS.z0&&s()<.96)continue;f.setHSL(.015+s()*.09,.65,man===10?.38:.27);X.l('lonn',new T.Vector3(x,Math.max(-.095,M.hojd(x,z)+.03),z),new T.Vector3((s()-.5)*.4,1,(s()-.5)*.4),.15,f,1)}
+    gron?f.setHSL(.29,.28,.1+s()*.1):sas.bjork==='h'||sas.bjork==='s'&&s()<.16?f.setHSL(.06+s()*.08,.55,.25+s()*.17):sas.bjork==='k'?f.setHSL(.08,.25,.18+s()*.08):f.setHSL(.24+s()*.05,.4,.17+s()*.14);X.l('lov',new T.Vector3(x+v.x,v.y,z+v.z),v.clone().normalize().add(new T.Vector3(0,.4,.3)),.3,f)}}
+  if(sas.lov)for(let i=0;i<820*sas.lov;i++){const x=mix(-7,26,s()),z=mix(-10,1.5,s());if(x>M.GRUS.x0&&x<M.GRUS.x1&&z>M.GRUS.z0&&s()<.96)continue;f.setHSL(.015+s()*.09,.65,man===10?.38:.27);X.l('lonn',new T.Vector3(x,Math.max(-.095,M.hojd(x,z)+.03),z),new T.Vector3((s()-.5)*.4,1,(s()-.5)*.4),.15,f,1)}
   { // Gräs, tätt nära stigen och glesare bort
     const g=new T.Color(sas.gras);for(let i=0;i<(mobil?21000:44000);i++){const x=mix(-8,17.6,s()),z=mix(2.6,-9.8,Math.pow(s(),1.25));if((x>M.GRUS.x0-.12&&z<M.GRUS.z1+.86&&z>M.GRUS.z0-.75)||M.STIG.some(q=>Math.hypot(x-q[0],z-q[1])<.4)||x<M.strandX(z)+.35||iKanten(x,z)||fbm(x*1.2+9,z*1.2)<.27)continue;f.copy(g).offsetHSL((s()-.5)*.03,.04,(s()-.4)*.13);X.langblad(x,M.hojd(x,z)-.01,z,.03+s()*.065,.005,.04*s(),s()*6.3,f)}}
   // Dagarna

@@ -4,7 +4,7 @@ import {slump} from './bas.js';
 import {niva} from './dagar.js';
 import {SASONG} from './sasong.js';
 const MANAD=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'],hex=n=>'#'+n.toString(16).padStart(6,'0'),r=n=>n.toFixed(1);
-const KRONA={b:'#efc6d4',l:'#55823a',h:'#cf6a2b',u:'#a3b25a'},HIMMEL={is:'#d3dce0',k:'#d6d8d4',b:'#dbe8ee',u:'#dbe8ee',l:'#cbe0eb',h:'#dfe0dc'};
+const KRONA={b:'#efc6d4',l:'#55823a',h:'#cf6a2b',s:'#8d8c38',u:'#a3b25a'},HIMMEL={is:'#d3dce0',k:'#d6d8d4',b:'#dbe8ee',u:'#dbe8ee',l:'#cbe0eb',s:'#cfdfe6',h:'#dfe0dc'};
 const g=(x,y,k,s)=>`<g transform="translate(${r(x)} ${r(y)}) scale(${k})">${s}</g>`,c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
 // Vad en vana blir i det lilla. Läget i sidled följer den riktiga trädgården.
 const VAXT={

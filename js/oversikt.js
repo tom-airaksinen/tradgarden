@@ -10,7 +10,7 @@ const hex=n=>'#'+n.toString(16).padStart(6,'0'),r1=n=>n.toFixed(1),ant=(n,o)=>`$
 // Symbolerna, ritade i en ruta på 40 × 40
 const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,blom=(x,y,r,f,m,n=6)=>Array.from({length:n},(_,i)=>{const a=i/n*6.283,X=r1(x+Math.cos(a)*r),Y=r1(y+Math.sin(a)*r);return`<ellipse cx="${X}" cy="${Y}" rx="${r*.85}" ry="${r*.6}" transform="rotate(${r1(i*360/n)} ${X} ${Y})" fill="${f}"/>`}).join('')+c(x,y,r*.5,m);
 const blad='<path d="M20 39c1-7 0-12 0-18M20 32c-5-4-9-4-13-2 4 3 8 4 13 2zM20 30c5-4 9-4 13-2-4 3-8 4-13 2z" stroke="#4f7a37" stroke-width="1.5" fill="#5f8a3c"/>',lagblad='<path d="M20 39C14 34 8 34 3 37c3-6 9-8 17-5 7-4 13-2 17 4-6-2-11-1-17 3zM15 33l-3-14M22 32l1-19M27 33l5-12" fill="#4f7a37" stroke="#4f7a37" stroke-width="1.6"/>';
-const KRONA={b:['#eec3d2','#f4d8e2','#e2a9bf'],l:['#5f8a3c','#77a04c','#557f36'],h:['#c8512a','#dd8434','#b23c26'],u:['#a9b85c','#bcc873','#93a34d'],t:['#46683a','#5a7d47','#3b5a31']};
+const KRONA={b:['#eec3d2','#f4d8e2','#e2a9bf'],l:['#5f8a3c','#77a04c','#557f36'],s:['#6d8a3c','#c98a3a','#5f8236'],h:['#c8512a','#dd8434','#b23c26'],u:['#a9b85c','#bcc873','#93a34d'],t:['#46683a','#5a7d47','#3b5a31']};
 const SYM={
  trad(q,sas){const art=['korsbar','lonn','tall'][q.d%3],l=art==='tall'?'t':sas[art],k=KRONA[l],st='<path d="M18 39c1-7 0-11-1-15l-6-5 2-1 5 4 1-6h2l1 7 6-5 1 2-6 5c-1 5-1 9 1 14z" fill="#6d5140"/>';
   return k?st+c(12,16,8,k[0])+c(27,17,8,k[2])+c(20,9,8.5,k[1])+c(15,12,5,k[1])+c(26,11,4,k[1]):st+'<path d="M12 20L6 11M14 19l-1-10M20 16l-3-11M21 16l4-10M27 19l8-8M27 18l1-10M9 16l-6 1M31 15l6 1" stroke="#6d5140" stroke-width="1.7" stroke-linecap="round"/>'},
