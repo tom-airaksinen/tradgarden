@@ -33,7 +33,7 @@ const himmel=new T.Mesh(new T.SphereGeometry(200,32,20),new T.ShaderMaterial({si
 function platser(fro,fn,min){const s=slump(fro),ut=[];while(ut.length<31){let bast=null,bd=-1;for(let i=0;i<40;i++){const p=fn(s);if(!p)continue;let d=9;for(const q of ut)d=Math.min(d,Math.hypot(p.x-q.x,p.z-q.z));if(d>bd){bd=d;bast=p}if(d>min*2)break}ut.push(bast)}return ut}
 const ledig=p=>M.STIG.every(q=>Math.hypot(p.x-q[0],p.z-q[1])>.62)&&[[-5.9,-4.6,.8],[-1.2,-6.4,.8],[-2.9,-2.6,.6]].every(q=>Math.hypot(p.x-q[0],p.z-q[1])>q[2])?p:null;
 const pTrad=platser('trad',s=>ledig({x:mix(-7,1.4,s()),z:mix(-10.3,-5.4,s())}),1),pBusk=platser('busk',s=>ledig({x:mix(-6.7,.9,s()),z:mix(-5.8,-.6,s())}),.8);
-const pBambu=platser('bambu',s=>({x:M.DX+mix(13.1,14.3,s()),z:mix(-9.4,-4.6,s())}),.2),pMoss=platser('moss',s=>{const p={x:M.DX+mix(13.6,22,s()),z:mix(-9.5,1.8,s())};return M.damm(p.x,p.z)>.35?p:null},.9);
+const pBambu=platser('bambu',s=>({x:mix(M.GRUS.x1+.75,M.GRUS.x1+2.5,s()),z:mix(-.8,1.35,s())}),.24),pMoss=platser('moss',s=>{const p={x:M.DX+mix(13.6,22,s()),z:mix(-9.5,1.8,s())};return M.damm(p.x,p.z)>.35?p:null},.9);
 const pStrand=platser('strand',s=>{const z=mix(-9,1.2,s());return Math.abs(z-M.BRYGGA.z)<1.1?null:{x:M.strandX(z)-.35+s()*.6,z}},.25);
 const pSmatt=platser('smatt',s=>{const i=Math.floor(s()*M.STIG.length),q=M.STIG[i],a=s()*6.3,r=.42+s()*.2,p={x:q[0]+Math.cos(a)*r,z:q[1]+Math.sin(a)*r};return M.STIG.every(k=>Math.hypot(p.x-k[0],p.z-k[1])>.38)?p:null},.2);
 const pDopp=platser('dopp',s=>{const x=mix(-16,-9.9,s()),z=mix(-1.6,1.4,s());return{x,z:z-(x+9.9)*.12}},.7);
