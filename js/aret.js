@@ -22,9 +22,9 @@ function mini(ar,m,dagar){const q=SASONG[m-1],s=slump(`mini${ar}-${m}`),l=[],nr=
   const rita=v=>{const a=l.filter(q=>q[0]===v),k=v==='andas'||v==='tack'?2:3,u=a.filter((_,i)=>i%k===0);return u.map(([,n],i)=>VAXT[v](s,q,Math.max(n,...a.slice(i*k,i*k+k).map(q=>q[1])),i,(i*.618+.2)%1)).join('')};
   return`<svg viewBox="0 0 96 56" aria-hidden="true"><clipPath id="${b}"><path d="M0 0H96V56H0Z"/></clipPath><g clip-path="url(#${b})" stroke-linecap="round"><path d="M0 0H96V56H0Z" fill="${HIMMEL[q.is?'is':q.bjork]}"/><path d="M0 27Q24 22 50 25T96 23V56H0Z" fill="${hex(q.gras)}" opacity=".78"/><path d="M0 30H9Q14 38 11 46T13 56H0Z" fill="${sno}"/><path d="M80 25H96V56H78Q83 40 80 25Z" fill="#7d8f45"/>
 <path d="M49 37H72L75 52H46Z" fill="#e9e4d8"/><path d="M48 34.5H73V37H48Z" fill="#6b5442"/><path d="M50 48q1-8 4-7t5 7z" fill="#77736a"/><path d="M66 41.5q2-3 4.5 0z" fill="#8a857a"/>${l.some(q=>q[0]==='tack')?'<path d="M21 29Q35 31 50 29" stroke="#b59a63" stroke-width=".7" fill="none"/>':''}${['dopp','traning','tack','lasning','somn','andas','situps','flippa'].map(rita).join('')}</g></svg>`}
-// Senaste året först. År där inget alls är antecknat hoppas över.
+// Nyast först, både år och månader. År där inget alls är antecknat hoppas över.
 export function aret({ar,man},hamta,start){const n=new Date(),nu=n.getFullYear()*12+n.getMonth(),[sa,sm]=start.split('-').map(Number),forst=Math.min(sa*12+sm-1,ar*12+man-1),ut=[];
-  for(let a=n.getFullYear();a*12+11>=forst;a--){let nagot=a===ar||a===n.getFullYear(),h='';for(let m=1;m<=12;m++){const i=a*12+m-1;if(i<forst||i>nu)continue;const d=hamta(a,m),tom=!d.length,vald=a===ar&&m===man;if(!tom)nagot=true;
-      h+=`<button type="button" class="m${tom?' tom':''}" style="grid-column:${(m-1)%4+1}" data-ar="${a}" data-man="${m}"${vald?' aria-current="true"':''} aria-label="${MANAD[m-1]} ${a}${tom?', inget antecknat':''}">${mini(a,m,d)}<span>${MANAD[m-1].slice(0,3)}</span></button>`}
+  for(let a=n.getFullYear();a*12+11>=forst;a--){let nagot=a===ar||a===n.getFullYear(),h='';for(let m=12;m>=1;m--){const i=a*12+m-1;if(i<forst||i>nu)continue;const d=hamta(a,m),tom=!d.length,vald=a===ar&&m===man;if(!tom)nagot=true;
+      h+=`<button type="button" class="m${tom?' tom':''}" data-ar="${a}" data-man="${m}"${vald?' aria-current="true"':''} aria-label="${MANAD[m-1]} ${a}${tom?', inget antecknat':''}">${mini(a,m,d)}<span>${MANAD[m-1].slice(0,3)}</span></button>`}
     if(nagot)ut.push(`<section class="ar"><h3>${a}</h3><div>${h}</div></section>`)}
   return ut.join('')}
