@@ -65,6 +65,12 @@ export async function vem(biljett, projekt = PROJEKT) {
   } catch { return null; }
 }
 
+// Till februari 2027 kan dagar ligga kvar en och en, från den första versionen
+async function flippan(env) {
+  const a = await env.KV.get('flippan', 'json'); if (a) return a;
+  const ut = {}; await Promise.all((await env.KV.list({ prefix: 'flippa:' })).keys.map(async k => { ut[k.name.slice(7)] = +await env.KV.get(k.name); })); return ut;
+}
+
 export default { async fetch(req, env) {
   const cors = { 'Access-Control-Allow-Origin': new URL(req.url).pathname === '/flippa' ? env.FLIPPA_ORIGIN : env.TILLATEN_ORIGIN, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
   const svar = (o, status = 200) => new Response(typeof o === 'string' ? o : JSON.stringify(o), { status, headers: { 'Content-Type': typeof o === 'string' ? 'text/plain; charset=utf-8' : 'application/json', 'Cache-Control': 'no-store', ...cors } });
@@ -91,19 +97,20 @@ export default { async fetch(req, env) {
   if (vag === '/flippa') {
     const ratt = await env.KV.get('nyckel-flippa');
     if (!ratt || !bevis || await hash(bevis) !== ratt) return svar({ fel: 'nyckel' }, 403);
-    const t = await req.text(); if (t.length > 5000) return svar({ fel: 'för mycket data' }, 413);
+    const t = await req.text(); if (t.length > 1e5) return svar({ fel: 'för mycket data' }, 413);
     let l; try { l = Object.entries(JSON.parse(t).dagar); } catch { return svar({ fel: 'ogiltig JSON' }, 400); }
-    const forst = dag(Date.now() / 6e4 - 60 * 1440), sist = dag(Date.now() / 6e4 + 1440);
-    if (l.length > 62 || l.some(([d, n]) => !/^\d{4}-\d\d-\d\d$/.test(d) || (n !== 1 && n !== 2))) return svar({ fel: 'ogiltiga dagar' }, 400);
-    l = l.filter(([d]) => d >= forst && d <= sist);
-    // Ett klart pass blir aldrig oklart igen, även om flera enheter lämnar
-    await Promise.all(l.map(async ([d, n]) => { if (n > +(await env.KV.get('flippa:' + d) || 0)) await env.KV.put('flippa:' + d, String(n), { expirationTtl: TTL }); }));
+    const sist = dag(Date.now() / 6e4 + 1440);
+    if (l.length > 4000 || l.some(([d, n]) => !/^\d{4}-\d\d-\d\d$/.test(d) || (n !== 1 && n !== 2))) return svar({ fel: 'ogiltiga dagar' }, 400);
+    l = l.filter(([d]) => d >= '2020-01-01' && d <= sist);
+    // Alla dagar ligger i en enda post. Ett klart pass blir aldrig oklart igen, även om flera enheter lämnar.
+    const alla = await flippan(env); let nytt = 0; for (const [d, n] of l) if (n > (alla[d] || 0)) { alla[d] = n; nytt = 1; }
+    if (nytt) await env.KV.put('flippan', JSON.stringify(alla), { expirationTtl: TTL });
     return svar({ ok: l.length });
   }
   // Resten är bara för den som är inloggad i trädgården
   if (req.headers.get('Origin') !== env.TILLATEN_ORIGIN || !env.UID || await vem(bevis) !== env.UID) return svar({ fel: 'inte behörig' }, 403);
   if (vag === '/nyckel' || vag === '/flippa-nyckel') { const n = [...crypto.getRandomValues(new Uint8Array(20))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); await env.KV.put(vag === '/nyckel' ? 'nyckel' : 'nyckel-flippa', await hash(n)); return svar({ nyckel: n }); }
   if (vag === '/hamta') { const l = (await env.KV.list({ prefix: 'dag:' })).keys, ut = {}; await Promise.all(l.map(async k => { ut[k.name.slice(4)] = await env.KV.get(k.name, 'json'); }));
-    const f = (await env.KV.list({ prefix: 'flippa:' })).keys; await Promise.all(f.map(async k => { (ut[k.name.slice(7)] ??= {}).flippa = +await env.KV.get(k.name); })); return svar({ dagar: ut }); }
+    const f = await flippan(env); for (const d in f) (ut[d] ??= {}).flippa = f[d]; return svar({ dagar: ut }); }
   return svar({ fel: 'okänd väg' }, 404);
 } };
