@@ -124,7 +124,7 @@ function ljusna(){const n=nu(),d=new Date(n),akt=ar===n.getFullYear()&&man===n.g
   R.toneMappingExposure=1.02;R.shadowMap.needsUpdate=true}
 // Kameran sitter på verandan och glider i sidled
 let cx=0,mal=0,grans=[0,0];
-function storlek(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);K.aspect=w/h;const smal=K.aspect<1;vidd=Math.tan((smal?56:43)*Math.PI/360);ram=smal?[-14.6,16.5+M.DX]:[-9,13+M.DX];zooma(1,0,0)}
+function storlek(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);K.aspect=w/h;const smal=K.aspect<1;vidd=Math.tan((smal?56:43)*Math.PI/360);ram=smal?[-14.6,20.5+M.DX]:[-9,13+M.DX];zooma(1,0,0)}
 // Zoom från verandan: som en kikare. Man når precis det som syntes innan man zoomade in.
 let vidd=.5,ram=[0,0],zm=1,zn=1,hm=0,hn=0;
 function zooma(k,x,y){const a=vidd/zm;zm=Math.min(5,Math.max(.8,zm*k));const b=vidd/zm,o=Math.max(0,vidd-b);grans=[ram[0]-o*11*K.aspect,ram[1]+o*11*K.aspect];
@@ -140,7 +140,7 @@ function vaxla(pa){if(pa===fri)return;fri=pa;hm=0;zooma(1/zm,0,0);$('kort').hidd
   $('vy').textContent=fri?'Till verandan':'Uppifrån'}
 $('vy').onclick=()=>vaxla(!fri);
 function till(x,z=-2.6){if(fri){m.x=x;m.z=z;halla()}else{hm=0;zooma(1/zm,0,0);mal=klam(...grans,x)}$('kort').hidden=true}
-HORN.forEach(([n,x],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>till(x,HORNZ[i]);$('horn').append(b)});
+HORN.forEach(([n,x],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>till(i===3&&K.aspect<1?M.BRO.x-.4:x,HORNZ[i]);$('horn').append(b)});
 const c=$('scen'),fingrar=new Map();let drag=null;
 // Flyttar marken med fingret, åt det håll kameran tittar
 function dra(dx,dy){const k=2*f.d*Math.tan(K.fov*Math.PI/360)/innerHeight,X=-dx*k,Z=-dy*k/Math.max(.45,Math.cos(f.h));m.x+=X*Math.cos(f.v)+Z*Math.sin(f.v);m.z+=-X*Math.sin(f.v)+Z*Math.cos(f.v);halla()}
@@ -152,7 +152,7 @@ c.onpointermove=e=>{const p=fingrar.get(e.pointerId);if(!p||!drag)return;const d
   if(fingrar.size===2){const a=par();p.x=e.clientX;p.y=e.clientY;const b=par();let v=b.v-a.v;v-=Math.PI*2*Math.round(v/Math.PI/2);m.d*=a.l/Math.max(20,b.l);m.v+=v;m.h-=(b.y-a.y)*.005;halla();return}
   if(!drag.rort&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=6)return;drag.rort=1;p.x=e.clientX;p.y=e.clientY;
   if(e.shiftKey||e.buttons===2){m.v-=dx*.006;m.h-=dy*.005;halla()}else dra(dx,dy)};
-const slapp=e=>{if(!fingrar.delete(e.pointerId))return;if(!fingrar.size){if(drag&&!drag.rort&&e.type==='pointerup'&&e.button!==2)tryck(e.clientX,e.clientY);drag=null}};
+const slapp=e=>{if(!fingrar.delete(e.pointerId))return;if(!fingrar.size){if(drag&&!drag.rort&&e.type==='pointerup'&&e.button!==2&&!ljuset.stang())tryck(e.clientX,e.clientY);drag=null}};
 c.onpointerup=c.onpointercancel=slapp;c.oncontextmenu=e=>e.preventDefault();
 // Styrplatta: svep flyttar, nyp zoomar. Mushjul zoomar. Vad det är avgörs när gesten börjar och gäller tills den är slut.
 {let sist=0,gest='';const zoomma=(k,x,y)=>{if(fri){m.d/=k;halla()}else zooma(k,x/innerWidth*2-1,1-y/innerHeight*2)};

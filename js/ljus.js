@@ -24,4 +24,6 @@ export function byggLjus({nu,dagen,satt,latsas,still}){const P=$('tid'),V=$('t-b
   V.onkeydown=e=>{const d={ArrowLeft:-10,ArrowDown:-10,ArrowRight:10,ArrowUp:10,PageUp:60,PageDown:-60}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();stopp();satt(klam(minut()+d))};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden&&!document.querySelector('dialog[open]'))oppna(false)});
   $('t-vader').onchange=e=>vader.satt(e.target.checked);addEventListener('resize',visa);
-  return{visa,nollstall(){stopp();pa=false;P.hidden=true;satt(null)}}}
+  return{visa,
+    // Ett tryck utanför stänger. Svarar om det fanns något att stänga.
+    stang(){if(P.hidden)return false;oppna(false);return true},nollstall(){stopp();pa=false;P.hidden=true;satt(null)}}}
