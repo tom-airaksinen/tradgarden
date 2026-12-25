@@ -56,7 +56,13 @@ const remsor=[],ringar=[];
 // Vågkam och skugga bredvid varandra: då syns ringen på både ljust och mörkt vatten.
 const ringgeo=()=>{const g=new T.RingGeometry(.86,1,72,4),p=g.attributes.position,c=[],a=new T.Color(0x24373c),b=new T.Color(0xf4fafa),f=new T.Color();for(let i=0;i<p.count;i++){f.copy(a).lerp(b,steg(.9,.96,Math.hypot(p.getX(i),p.getY(i))));c.push(f.r,f.g,f.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g};
 let byggen=0;
-function bygg(){byggen++;
+// Månadens namn byts direkt. Trädgården sveps in i dimma och byggs när man slutat bläddra, så att man kan hoppa förbi månader.
+let bytT=0,vantarBygge=false,latt=0,efterat=null;
+function rubrik(){$('manad').textContent=`${MANAD[man-1]} ${ar}`;const n=new Date();$('forra').disabled=manStr(ar,man)<=start();$('nasta').disabled=ar===n.getFullYear()&&man===n.getMonth()+1}
+function bytTill(a,m,sen){[ar,man]=[a,m];vantarBygge=true;efterat=sen||efterat;rubrik();$('kort').hidden=true;clearTimeout(bytT);if($('oversikt').open)return; // i översikten räcker det att bygga när man stänger
+  const h=document.documentElement;h.style.setProperty('--dimma','#'+S.fog.color.clone().multiplyScalar(.7).getHexString());h.classList.add('bygger');bytT=setTimeout(bygg,280)}
+const fardig=()=>{if(vantarBygge)bygg()};
+function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
   if(rot){S.remove(rot);rensa(rot)}rot=new T.Group();val=[];remsor.length=ringar.length=0;sign=signatur();lagesrad();$('kort').hidden=true;
   const sas=SASONG[man-1],dagar=hamta(ar,man),START=start(),X=new Vaxter(),vinter=man<4||man>9;X.hojd=M.hojd;
   const d=dagar.map(q=>({...q,n:+q.date.slice(8)})),nm=(q,v)=>niva(v,q.habits[v]);
@@ -117,7 +123,7 @@ function bygg(){byggen++;
   const upptagna=new Set(d.filter(q=>q.tack||q.foton?.length).map(q=>q.n)),mi=slump('minne'+ar+man);
 for(const q of minnen(ar,man,START,mi,hamta).slice(0,2)){const l=[...Array(31)].map((_,i)=>i+1).filter(n=>!upptagna.has(n)),n=l[Math.floor(mi()*l.length)];if(!n)break;upptagna.add(n);const r=remsa(q.tack,1,repX(n),q.date);rot.add(r);remsor.push(r);pa({date:q.date,habits:{},text:q.tack,foton:q.foton,gammal:q.sedan},'tack',r.position.x,r.position.y-.2,REP.z)}
   rot.userData.golv.traverse(o=>{if(o.material)o.material.userData.tork=1}); // verandan ligger under tak
-  lager.hamtaTummar(val.flatMap(q=>q.foton||[]));vadra(rot);S.add(rot);$('manad').textContent=`${MANAD[man-1]} ${ar}`;const n=new Date();$('forra').disabled=`${ar}-${String(man).padStart(2,'0')}`<=START;$('nasta').disabled=ar===n.getFullYear()&&man===n.getMonth()+1;ljusna()}
+  lager.hamtaTummar(val.flatMap(q=>q.foton||[]));vadra(rot);S.add(rot);rubrik();ljusna();const e=efterat;efterat=null;e?.()}
 const F=(...a)=>a.map(x=>new T.Color(x)),lerpa=(st,h)=>{let i=0;while(i<st.length-2&&h>st[i+1][0])i++;const t=steg(0,1,(h-st[i][0])/(st[i+1][0]-st[i][0]));return st[i].slice(1).map((v,k)=>v.isColor?v.clone().lerp(st[i+1][k+1],t):mix(v,st[i+1][k+1],t))};
 // solhöjd, zenit, horisont, solens färg, solstyrka, himmelsljus
 const LJUS=[[-14,...F(0x070d1c,0x131d30,0x000000),0,.32],[-6,...F(0x142444,0x4a4a63,0x40241c),0,.5],[-.5,...F(0x3f618f,0xe8a884,0xff8850),0,.95],[5,...F(0x5f8ec0,0xf3d0a2,0xffb06a),2.3,1.15],[16,...F(0x4f8ccb,0xdbe4e2,0xffdcae),3.4,1.35],[45,...F(0x3f82cc,0xcfe2ee,0xfff3de),3.9,1.5]];
@@ -171,6 +177,7 @@ c.onpointerup=c.onpointercancel=slapp;c.oncontextmenu=e=>e.preventDefault();
     if(gest==='zoom')zoomma(Math.exp(-klam(-60,60,e.deltaY*(e.deltaMode?20:1))*.003),e.clientX,e.clientY);else if(gest==='fritt')dra(-e.deltaX,-e.deltaY);else{mal+=e.deltaX/innerHeight*11/zm;zooma(1,0,0)}},{passive:false});
   // Safari på dator har egna händelser för nyp. På telefonen sköter fingrarna det redan.
   let g=null;for(const t of['gesturestart','gesturechange','gestureend'])c.addEventListener(t,e=>{e.preventDefault();if(fingrar.size)return;if(t==='gesturechange'&&g){zoomma(e.scale/g.s,e.clientX,e.clientY);if(fri){m.v+=(e.rotation-g.r)*Math.PI/180;halla()}}g=t==='gestureend'?null:{s:e.scale,r:e.rotation}})}
+addEventListener('touchstart',()=>{},{passive:true}); // utan den visar iPhone inte att en knapp trycks ner
 // Bara trädgården zoomar, aldrig sidan runt den. Ett nyp på en knapp förstorade annars allt, och det gick inte att nypa tillbaka.
 for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 // Kortet hör till sin växt och försvinner när växten lämnar bilden.
@@ -185,7 +192,7 @@ function tryck(x,y){let b=null,bd=34;const p=new T.Vector3();for(const q of val)
   const k=$('kort');k.hidden=!b;valt=b;if(!b)return;k.className='vid';const d=new Date(b.dag+'T12:00'),V=VANOR[b.v],sm=document.createElement('small');
   sm.textContent=(b.gammal?`Ett minne, ${b.gammal} · `:'')+d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',...(b.gammal?{year:'numeric'}:{})});
   k.scrollTop=0;if(b.v==='tack')k.replaceChildren(sm,b.text||'');else{const x=vaxten(b.v,b.m,+b.dag.slice(8),SASONG[man-1]),t=document.createElement('div'),h=document.createElement('div'),vad=document.createElement('span');h.className='vaxt';h.innerHTML=x.bild;vad.className='vad';vad.textContent=x.namn;t.append(sm,V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn+(b.v==='flippa'&&b.m>=2?', helt pass':''),vad);h.append(t);k.replaceChildren(h)}if(b.foton?.length)k.append(bildrad(b.foton));foljKort()}
-function byt(d){man+=d;if(man<1){man=12;ar--}if(man>12){man=1;ar++}bygg()}
+function byt(d){const k=ar*12+man-1+d;bytTill(Math.floor(k/12),k%12+1)}
 $('forra').onclick=()=>byt(-1);$('nasta').onclick=()=>byt(1);
 addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(!['BUTTON','INPUT'].includes(e.target.tagName)){const h=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,l=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;const k=e.key==='+'?1.2:e.key==='-'?1/1.2:1;if(!fri){mal+=h*2/zm;hm+=l*.2*vidd/zm;zooma(k,0,0)}else if(h||l)dra(-h*110,l*110);else if(k!==1){m.d/=k;halla()}}});
 const ljuset=byggLjus({nu,latsas:()=>latsas,still,dagen(){const n=new Date();return ar===n.getFullYear()&&man===n.getMonth()+1?n:new Date(ar,man-1,15)},satt(n){latsas=n;ljusna()}});
@@ -212,11 +219,14 @@ let vantan=0;const snart=()=>{clearTimeout(vantan);if(rot&&!sign.startsWith(JSON
 const uppdatera=()=>{if(rot)lagesrad();if($('meny').open&&$('m-inne').dataset.lage==='hamtar'&&lager.lage!=='hamtar'){$('meny').close();return}if(!rot||oppen()||signatur()===sign)return;if(manStr(ar,man)<start())[ar,man]=start().split('-').map(Number);bygg()};
 // Ljusprickar som pekar ut det man valde i översikten
 const prick=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const k=cv.getContext('2d'),g=k.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'#fffbe8ff');g.addColorStop(.35,'#ffe9a0b0');g.addColorStop(1,'#ffd87000');k.fillStyle=g;k.fillRect(0,0,64,64);const o=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({map:new T.CanvasTexture(cv),size:.75,transparent:true,opacity:0,depthTest:false,depthWrite:false}));o.frustumCulled=false;o.visible=false;o.renderOrder=5;S.add(o);return o})();
-let lyst=0;function visaI(v){const l=val.filter(q=>q.v===v&&!q.gammal);if(!l.length)return;const m=k=>l.reduce((a,q)=>a+q.p[k],0)/l.length;till(m('x'),m('z'));prick.geometry.setAttribute('position',new T.Float32BufferAttribute(l.flatMap(q=>[q.p.x,q.p.y,q.p.z]),3));lyst=6}
-byggOversikt(()=>({ar,man,demo:demo(),sas:SASONG[man-1],dagar:hamta(ar,man),val:val.filter(q=>!q.gammal).map(q=>({d:+q.dag.slice(8),v:q.v,m:q.m,x:q.p.x,z:q.p.z}))}),byt,visaI,{hamta,start,ga(a,m){if(a===ar&&m===man)return;[ar,man]=[a,m];bygg()}});$('oversikt').onclose=()=>uppdatera();
-byggLogg(d=>{if(!d){uppdatera();halsa();return}const v=new Set(val.map(q=>q.dag+q.v));[ar,man]=d.split('-').map(Number);bygg();
+let lyst=0;function visaI(v){fardig();const l=val.filter(q=>q.v===v&&!q.gammal);if(!l.length)return;const m=k=>l.reduce((a,q)=>a+q.p[k],0)/l.length;till(m('x'),m('z'));prick.geometry.setAttribute('position',new T.Float32BufferAttribute(l.flatMap(q=>[q.p.x,q.p.y,q.p.z]),3));lyst=6}
+const medPlats=()=>val.filter(q=>!q.gammal).map(q=>({d:+q.dag.slice(8),v:q.v,m:q.m,x:q.p.x,z:q.p.z}));
+// Vad som växte i en månad som inte är byggd än. Bara kartan behöver veta var.
+const utanPlats=()=>hamta(ar,man).flatMap(q=>[...Object.keys(VANOR).filter(v=>niva(v,q.habits[v])).map(v=>({d:+q.date.slice(8),v,m:q.habits[v]})),...(q.tack||q.foton?.length?[{d:+q.date.slice(8),v:'tack'}]:[])]);
+byggOversikt(()=>({ar,man,demo:demo(),sas:SASONG[man-1],dagar:hamta(ar,man),val:vantarBygge?utanPlats():medPlats(),plats(){fardig();return medPlats()}}),byt,visaI,{hamta,start,ga(a,m){if(a!==ar||m!==man)bytTill(a,m)}});$('oversikt').onclose=()=>vantarBygge?bytTill(ar,man):uppdatera();
+byggLogg(d=>{if(!d){uppdatera();halsa();return}const v=new Set(val.map(q=>q.dag+q.v));bytTill(+d.slice(0,4),+d.slice(5,7),()=>{
   // Glid till det som nyss växte upp
-  const ny=val.filter(q=>q.dag===d&&!q.gammal&&!v.has(q.dag+q.v)).at(-1);if(ny)till(ny.p.x,ny.p.z)});
+  const ny=val.filter(q=>q.dag===d&&!q.gammal&&!v.has(q.dag+q.v)).at(-1);if(ny)till(ny.p.x,ny.p.z)})});
 S.add(nederbord);await lager.starta(snart);bygg();vader.starta(ljusna);halsa();startaNotiser();
 // På en dator görs tumnaglarna till alla äldre bilder i bakgrunden. Telefonen tar bara månaden som visas.
 if(matchMedia('(pointer:fine)').matches)setInterval(()=>lager.hamtaTummar(lager.alla().flatMap(q=>q.foton)),2e4);
@@ -229,11 +239,12 @@ R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;c
   if(u){const q=1-Math.exp(-dt*9);for(const k in f)f[k]+=(m[k]-f[k])*q;let h=f.h;const y=()=>Math.cos(h)*f.d,z=()=>f.z+Math.sin(h)*f.d*Math.cos(f.v);
     while(z()>3.5&&y()<7&&h>.1)h-=.01; // aldrig ner i taket
     const w=u*u*(3-2*u);A.copy(K.position);Q.copy(K.quaternion);K.position.set(f.x+Math.sin(h)*f.d*Math.sin(f.v),y(),z());K.lookAt(f.x,0,f.z);K.position.lerpVectors(A,K.position,w);K.quaternion.copy(Q.slerp(K.quaternion,w))}
-  {const upp=K.position.y>5.5,d=rot.userData;d.runt.visible=upp;d.kuliss.visible=!upp;d.golv.scale.x=upp?.47:1;d.golv.position.x=upp?9.5-3*.47:0}
+  // Skogen runt om och taket hör till vyn uppifrån, hur nära marken man än zoomar. På vägen dit och tillbaka avgör höjden.
+  {const upp=u===1||K.position.y>5.5,d=rot.userData;d.runt.visible=upp;d.kuliss.visible=!upp;d.golv.scale.x=upp?.47:1;d.golv.position.x=upp?9.5-3*.47:0}
   if(!still)blas+=dt*(vindstyrka==null?1:.6+.13*vindstyrka);vind.t.value=blas;fall(tid,u>.5?f.x:cx,u>.5?f.z:-5,u>.5?Math.max(26,f.d*1.9):26,u>.5?Math.max(14,f.d*1.3):15,innerHeight*R.getPixelRatio());himmel.position.copy(K.position);const v=rot.userData.vatten;if(v){v.material.uniforms.time.value=tid*.22;v.userData.zoom(fri?1:zn)}
   for(const r of remsor)r.rotation.x=Math.sin(tid*1.1+r.userData.fas)*.07;
   for(const m of ringar){const t=(tid*.05+m.userData.k%1+1)%1;m.scale.setScalar(.12+t*.8);m.material.opacity=.62*(1-t)*Math.min(1,t*6)}
   simma();if(lyst>0){lyst-=dt;prick.visible=lyst>0;prick.material.opacity=Math.min(1,lyst/1.5)*(still?.9:.7+.3*Math.sin(tid*4))}
   let i=0;HORN.forEach((q,k)=>{if(Math.abs(q[1]-(fri?f.x:cx))<Math.abs(HORN[i][1]-(fri?f.x:cx)))i=k});if(i!==gron){gron=i;[...$('horn').children].forEach((b,k)=>b.setAttribute('aria-current',k===i))}
-  foljKort();R.render(S,K);window.__bilder=++bilder});
-window.__vy=q=>{Object.assign(f,q);return Object.assign(m,q)};window.__info=()=>({byggen,minne:R.info.memory,zoom:zn,hojd:hn,x:cx,sol:ljus.intensity,dis:S.fog.density,vind:vind.styrka.value,...R.info.render,val:val.map(q=>{const p=q.p.clone().project(K);return[q.v,q.gammal,(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})});
+  foljKort();R.render(S,K);if(latt&&!--latt&&!vantarBygge)document.documentElement.classList.remove('bygger');window.__bilder=++bilder});
+window.__vy=q=>{Object.assign(f,q);return Object.assign(m,q)};window.__info=()=>({byggen,runt:rot.userData.runt.visible,minne:R.info.memory,zoom:zn,hojd:hn,x:cx,sol:ljus.intensity,dis:S.fog.density,vind:vind.styrka.value,...R.info.render,val:val.map(q=>{const p=q.p.clone().project(K);return[q.v,q.gammal,(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})});

@@ -117,3 +117,18 @@ html:not(.tangent) :is(button,summary,svg,dialog,.vaxel,.dagval div):is(:focus-v
 .ar h3{position:sticky;top:50px;z-index:1;background:#f6f0df;font-size:18px;font-weight:500;padding:9px 0 7px}.ar>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .ar .m{padding:0;min-width:0;overflow:hidden;border:1px solid #d9cfb0;border-radius:3px;background:#fbf7ea;text-shadow:none}.ar .m svg{width:100%;height:auto}.ar .m span{display:block;padding:3px 0 5px;font-size:15px}.ar .tom svg{opacity:.38}.ar [aria-current]{border-color:#2f4420;box-shadow:0 0 0 1.5px #2f4420}.ar [aria-current] span{background:#2f4420;color:#fdfaf0}
 #kort .vaxt{display:flex;align-items:center;gap:13px;white-space:normal}#kort .vaxt svg{flex:none;margin-left:-3px}#kort .vad{display:block;font-size:15px;color:#4b4838}
+/* Dimman när månaden byts, med en penseldragen ring. Bara opacity och transform: de rör sig även medan trädgården byggs. */
+#dimma{position:fixed;inset:0;z-index:1;pointer-events:none;display:grid;place-items:center;background:var(--dimma,#20261f);opacity:0;transition:opacity .55s ease-out;will-change:opacity}.bygger #dimma{opacity:.8;transition:opacity .22s ease-out}
+#dimma svg{visibility:hidden;will-change:transform;filter:drop-shadow(0 1px 6px #0006)}.bygger #dimma svg{visibility:visible;animation:snurr 1.5s linear infinite}@keyframes snurr{to{transform:rotate(1turn)}}
+/* Bilder på väg upp */
+.bilder .laddar{position:relative}.bilder span.laddar{flex:none;width:72px;height:96px;background:#e2dac3;border-radius:2px}
+.bilder .laddar::before{content:'';position:absolute;inset:0;background:#20261f59;z-index:1}.bilder .laddar::after,#logga.laddar::before{content:'';width:22px;height:22px;border:2.5px solid #fbf8ef;border-right-color:#0000;border-radius:50%;animation:snurr .9s linear infinite}.bilder .laddar::after{position:absolute;z-index:2;left:calc(50% - 11px);top:calc(50% - 11px)}
+#logga.laddar::before{display:inline-block;width:14px;height:14px;border-width:2px;border-color:#4a6628 #0000 #4a6628 #4a6628;margin-right:9px;vertical-align:-2px}
+#l-bildlage{font-size:14px;color:#6b6655;margin:-2px 0 10px}#l-bildlage:empty{display:none}
+/* Rutorna glider fram. translate och scale är egna egenskaper och krockar inte med transform. */
+@keyframes upp{from{opacity:0;translate:0 22px}}@keyframes ner{from{opacity:0;translate:0 -10px}}@keyframes vaxfram{from{opacity:0;scale:.94}}
+dialog[open]{animation:upp .32s cubic-bezier(.2,.8,.25,1)}dialog[open]::backdrop{animation:fram .3s}#storbild[open]{animation:fram .2s}#oversikt[open]{animation-duration:.38s}
+#tid:not([hidden]){animation:ner .26s cubic-bezier(.2,.8,.25,1)}#kort:not([hidden]){animation:vaxfram .2s cubic-bezier(.2,.8,.25,1)}
+@media(min-width:700px) and (min-height:501px){#meny[open]{animation-name:ner}}
+button,.knapp{transition:scale .16s}button:active:not(:disabled),label.knapp:active{scale:.95}.val{transition:scale .16s,background-color .18s,border-color .18s}
+@media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,#tid:not([hidden]),#kort:not([hidden]){animation:none}button:active:not(:disabled),label.knapp:active{scale:none}#dimma,.bygger #dimma,button,.knapp,.val{transition:none}.bygger #dimma svg{animation-duration:4s}}

@@ -1,5 +1,5 @@
 """Bygger genvägen som läser Apple Hälsa och lämnar proverna till trädgården.
-Historiken: python3 bygg.py ut.shortcut 60 2026-11-01 (dagar bakåt, första dagen som räknas)
+Historiken: python3 bygg.py ut.shortcut 160 2026-08-01 (dagar bakåt, första dagen som räknas)
 Kör: python3 bygg.py ut.shortcut && shortcuts sign --mode anyone --input ut.shortcut --output ../../Tradgarden.shortcut
 Filen innehåller ingen nyckel: den frågas efter när genvägen läggs till."""
 import plistlib,sys,uuid

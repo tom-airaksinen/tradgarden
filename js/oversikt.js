@@ -73,7 +73,7 @@ const kartan=()=>`<div id="ram" tabindex="0" aria-label="Karta, dra i sidled">${
 function lys(mjuk=true){const ark=$('o-inne'),k=ark.querySelector('.karta');k.classList.toggle('pa',!!kart);k.querySelectorAll('.s').forEach(e=>e.classList.toggle('ja',e.dataset.s===kart));ark.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kart));
  $('svar').innerHTML=kart?`${V[kart].n}, ${ant(gjort(kart).length,V[kart].ga)}${mening(kart)?`, blev ${mening(kart)}`:''}.<small>${resten(kart)?resten(kart)+'.':''}</small>`:finns().length?'Hela månaden. Tryck på en vana för att se vad den blev.':'Det du skriver i dagen växer upp här.';
  const r=$('ram');if(kart||!mjuk)r.scrollTo({left:X(MITT[kart]??-4)-r.clientWidth/2,behavior:mjuk&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'})}
-function ritaOm(){const i=$('o-inne'),s=i.querySelector('.filt')?.scrollLeft||0;i.innerHTML=[vaxterna,dagarna,kartan][lage]();const f=i.querySelector('.filt');if(f)f.scrollLeft=s;if(lage===2)lys(false);
+function ritaOm(){const i=$('o-inne'),s=i.querySelector('.filt')?.scrollLeft||0;if(lage===2)D.val=D.plats();i.innerHTML=[vaxterna,dagarna,kartan][lage]();const f=i.querySelector('.filt');if(f)f.scrollLeft=s;if(lage===2)lys(false);
  if(lage===1&&dag){const q=D.dagar.find(x=>+x.date.slice(8)===dag);if(q?.foton?.length)$('detalj').append(bildrad(q.foton))}
  [...$('o-val').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===lage))}
 // hamtaD ger månaden som visas, byt bläddrar och visaI glider till växterna i trädgården

@@ -20,10 +20,18 @@ function tomText(){if(!sparar)return;clearTimeout(sparar.t);const{d,v}=sparar;sp
 function visa(d){tomText();const idag=iso(new Date());dag=d>idag?idag:d;const q=lager.dag(dag);if($('l-datum').value!==dag)$('l-datum').value=dag;$('l-datum').max=idag;$('l-fram').disabled=dag>=idag;
   const g=iso(new Date(Date.now()-864e5));$('l-rubrik').textContent=dag===idag?'I dag':dag===g?'I går':new Date(dag+'T12:00').toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
   $('l-tack').value=q.tack||'';for(const v in VANOR){const e=$('l-'+v);if(VANOR[v].enhet)e.value=q.habits[v]!=null?String(q.habits[v]).replace('.',','):'';else e.setAttribute('aria-pressed',!!q.habits[v])}$('l-fotoknapp').hidden=lager.lage!=='moln';visaBilder();status('');vax()}
-function visaBilder(){const d=dag,l=lager.dag(d).foton;$('l-bilder').replaceChildren(...l.length?[bildrad(l,id=>{lager.taBortFoto(d,id).catch(()=>status('Kunde inte ta bort bilden. Prova igen.'));if(dag===d)visaBilder();status('Bilden är borttagen')})]:[])}
+// Bilder på väg in, per dag: ko väntar på att krympas, upp laddas upp. Alla syns direkt, med en ring tills de är framme.
+const pagar=new Map(),paus=ms=>new Promise(r=>setTimeout(r,ms));
+function visaBilder(){const d=dag,l=lager.dag(d).foton,P=pagar.get(d),i=$('l-bilder'),s=i.firstChild?.scrollLeft||0;i.replaceChildren(...l.length||P?.ko?[bildrad(l,id=>{lager.taBortFoto(d,id).catch(()=>status('Kunde inte ta bort bilden. Prova igen.'));if(dag===d)visaBilder();status('Bilden är borttagen')},P)]:[]);if(i.firstChild)i.firstChild.scrollLeft=s;bildlage()}
+function bildlage(){const P=pagar.get(dag),t=!P?'':!navigator.onLine&&!P.ko?'Sparat här, laddas upp när du får nät':P.n>1?`Laddar upp bilder, ${P.klara} av ${P.n} klara`:'Laddar upp bilden…';if($('l-bildlage').textContent!==t)$('l-bildlage').textContent=t;$('logga').classList.toggle('laddar',pagar.size>0&&navigator.onLine)}
 async function laggBilder(filer){laddar++;try{await laggAlla(filer)}finally{laddar--}}
-async function laggAlla(filer){const d=dag;let fel=0,n=0;for(const f of filer){status(filer.length>1?`Lägger till bild ${++n} av ${filer.length}…`:'Lägger till bilden…');try{const{klar}=await lager.laggFoto(d,await krymp(f));klar.catch(()=>status('En bild kunde inte laddas upp. Prova igen.'));if(dag===d)visaBilder();if(navigator.onLine)await Promise.race([klar,new Promise(r=>setTimeout(r,15000))])}catch{fel++}}
-  status(fel?`${fel===1?'En bild':fel+' bilder'} gick inte att lägga till.`:navigator.onLine?'Sparat':'Sparat här, laddas upp när du får nät')}
+async function laggAlla(filer){const d=dag,P=pagar.get(d)||{ko:0,upp:new Set(),n:0,klara:0,fel:0},igang=new Set();pagar.set(d,P);P.ko+=filer.length;P.n+=filer.length;status('');
+  const rita=()=>dag===d?visaBilder():bildlage(),klart=()=>{if(!P.ko&&!P.upp.size&&pagar.get(d)===P){pagar.delete(d);if(dag===d)status(P.fel?`${P.fel===1?'En bild':P.fel+' bilder'} gick inte att lägga till. Prova igen.`:'Sparat')}bildlage()};
+  rita();if($('l-bilder').firstChild)$('l-bilder').firstChild.scrollLeft=1e5;
+  for(const f of filer){if(igang.size>2&&navigator.onLine)await Promise.race([...igang,paus(15000)]); // högst tre åt gången
+    try{const{id,klar}=await lager.laggFoto(d,await krymp(f));P.ko--;P.upp.add(id);const j=klar.then(()=>{P.klara++},()=>{P.fel++}).then(()=>{igang.delete(j);P.upp.delete(id);if(dag===d)$('l-bilder').querySelector(`[data-id="${id}"]`)?.classList.remove('laddar');klart()});igang.add(j)}catch{P.ko--;P.fel++}
+    rita();klart()}
+  if(navigator.onLine)await Promise.race([Promise.all(igang),paus(15000)])}
 const flytta=n=>{const d=new Date(dag+'T12:00');d.setDate(d.getDate()+n);visa(iso(d))};
 // Fältet är alltid lika högt som texten. Rutan ligger still medan man skriver och följer med nedåt när texten når kanten.
 function vax(skriver){const t=$('l-tack'),L=$('logg');if(!L.open)return;const y=L.scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px';L.scrollTop=y;

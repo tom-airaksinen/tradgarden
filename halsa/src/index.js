@@ -23,10 +23,10 @@ const rader = s => typeof s === 'string' ? s.split('\n').map(r => r.trim()).filt
 const VAKEN = /awake|in ?bed|vaken|i sängen|^0$|^2$/i;
 
 // Räknar om proverna till summor för i dag och i går. Äldre dagar kan vara ofullständiga och hoppas över.
-// Med fran (från historikgenvägen) räknas alla dagar från det datumet, högst 58 dagar bakåt.
+// Med fran (från historikgenvägen) räknas alla dagar från det datumet, högst 400 dagar bakåt.
 export function rakna(b) {
   const nu = tid(b.nu || ''); if (nu == null) throw Error('Datumet gick inte att läsa: ' + String(b.nu).slice(0, 40));
-  const bak = b.fran === undefined ? 1 : /^\d{4}-\d\d-\d\d$/.test(b.fran) ? Math.min(58, Math.floor((nu - Date.parse(b.fran) / 6e4) / 1440)) : -1;
+  const bak = b.fran === undefined ? 1 : /^\d{4}-\d\d-\d\d$/.test(b.fran) ? Math.min(400, Math.floor((nu - Date.parse(b.fran) / 6e4) / 1440)) : -1;
   if (bak < 0) throw Error('Startdatumet gick inte att läsa: ' + String(b.fran).slice(0, 40));
   const dagar = Array.from({ length: bak + 1 }, (_, i) => dag(nu - i * 1440)), ut = Object.fromEntries(dagar.map(d => [d, {}]));
   const kolla = (n, ...l) => { if (l.some(x => x.length !== l[0].length)) throw Error(`${n}: listorna är olika långa (${l.map(x => x.length).join(', ')})`); };
@@ -91,7 +91,10 @@ export default { async fetch(req, env) {
     const t = await req.text(); if (t.length > 3e6) return svar('För mycket data', 413);
     let nya, hist, b; try { b = JSON.parse(t); hist = b.fran !== undefined; nya = rakna(b); } catch (e) { return svar('Trädgården kunde inte läsa det. ' + (e instanceof SyntaxError ? 'Ogiltig JSON.' : e.message), 400); }
     const idag = Object.keys(nya)[0];
-    for (const d in nya) if (Object.keys(nya[d]).length) { const f = await env.KV.get('dag:' + d, 'json') || {}, n = { ...f, ...nya[d] }; if (JSON.stringify(n) !== JSON.stringify(f)) await env.KV.put('dag:' + d, JSON.stringify(n), { expirationTtl: TTL }); }
+    if (hist) { // allt i en post, som Flippa: en skrivning i stället för en per dag
+      const h = await env.KV.get('historik', 'json') || {}; for (const d in nya) if (Object.keys(nya[d]).length) h[d] = { ...h[d], ...nya[d] };
+      await env.KV.put('historik', JSON.stringify(h), { expirationTtl: TTL });
+    } else for (const d in nya) if (Object.keys(nya[d]).length) { const f = await env.KV.get('dag:' + d, 'json') || {}, n = { ...f, ...nya[d] }; if (JSON.stringify(n) !== JSON.stringify(f)) await env.KV.put('dag:' + d, JSON.stringify(n), { expirationTtl: TTL }); }
     if (hist) { const k = v => Object.values(nya).filter(d => d[v]).length; const l = []; // bara det som den här omgången gällde
       if ('somnStart' in b) l.push(`sömn ${k('somn')} nätter`); if ('motionStart' in b) l.push(`motion ${k('traning')} dagar`); if ('andasStart' in b) l.push(b.andasStart && !b.andasKalla ? 'Andas hoppades över, iPhone sa inte vilken app det var' : `Andas ${k('andas')} dagar`); return svar('Historik till trädgården: ' + l.join(', ')); }
     const n = nya[idag], l = []; if (n.somn) l.push(`sömn ${String(n.somn).replace('.', ',')} tim`); if (n.traning) l.push(`motion ${n.traning} min`); if (n.andas) l.push('Andas');
@@ -113,7 +116,7 @@ export default { async fetch(req, env) {
   // Resten är bara för den som är inloggad i trädgården
   if (req.headers.get('Origin') !== env.TILLATEN_ORIGIN || !env.UID || await vem(bevis) !== env.UID) return svar({ fel: 'inte behörig' }, 403);
   if (vag === '/nyckel' || vag === '/flippa-nyckel') { const n = [...crypto.getRandomValues(new Uint8Array(20))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); await env.KV.put(vag === '/nyckel' ? 'nyckel' : 'nyckel-flippa', await hash(n)); return svar({ nyckel: n }); }
-  if (vag === '/hamta') { const l = (await env.KV.list({ prefix: 'dag:' })).keys, ut = {}; await Promise.all(l.map(async k => { ut[k.name.slice(4)] = await env.KV.get(k.name, 'json'); }));
+  if (vag === '/hamta') { const l = (await env.KV.list({ prefix: 'dag:' })).keys, ut = await env.KV.get('historik', 'json') || {}; await Promise.all(l.map(async k => { const d = k.name.slice(4); ut[d] = { ...ut[d], ...await env.KV.get(k.name, 'json') }; }));
     const f = await flippan(env); for (const d in f) (ut[d] ??= {}).flippa = f[d]; return svar({ dagar: ut }); }
   return svar({ fel: 'okänd väg' }, 404);
 } };
