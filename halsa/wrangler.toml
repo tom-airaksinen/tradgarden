@@ -9,5 +9,6 @@ id = "7eedd93785ad4383b6d529ec7e9ddf2a"
 
 [vars]
 TILLATEN_ORIGIN = "https://tom-airaksinen.github.io"
+FLIPPA_ORIGIN = "https://flippa.tomairaksinen.se"
 
 # Kontots UID läggs inte här: npx wrangler secret put UID

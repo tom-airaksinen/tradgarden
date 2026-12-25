@@ -1,11 +1,12 @@
 /*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
 import {slump} from './bas.js';
+// Flippa är 1 när man flippat och 2 när ett helt pass blev klart.
 // En dag är {date, habits:{vana: mängd}, tack}. Saknas något betyder det bara att inget växte.
 export const VANOR={
   traning:{namn:'Träning',niva:[20,45],enhet:'minuter'},
   situps:{namn:'Situps',niva:[1]},
   lasning:{namn:'Läsning',niva:[1]},
-  flippa:{namn:'Flippa',niva:[1]},
+  flippa:{namn:'Flippa',niva:[1,2]},
   somn:{namn:'Sömn',niva:[7,8],enhet:'timmar'},
   andas:{namn:'Andas',niva:[1]},
   dopp:{namn:'Morgondopp',niva:[1]},
@@ -28,7 +29,7 @@ export function pahittadManad(ar,m,idag=new Date(),start='0'){
     if(s()<.62)h.traning=Math.round(22+s()*s()*85);
     if(s()<.55)h.situps=1;
     if(s()<.5){s();h.lasning=1}
-    if(s()<.65)h.flippa=1;
+    {const f=s();if(f<.65)h.flippa=f<.3?2:1}
     if(s()<.9)h.somn=Math.round((6+s()*2.6)*10)/10;
     if(s()<.45)h.andas=1;
     if(s()<(vinter?.2:.4))h.dopp=1;

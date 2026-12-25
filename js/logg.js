@@ -9,6 +9,7 @@ const $=i=>document.getElementById(i),iso=d=>d.toLocaleDateString('sv-SE');
 const el=(t,a={},...b)=>{const e=document.createElement(t);for(const k in a)k in e&&k!=='list'?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...b);return e};
 const MAX={traning:600,somn:24};
 let dag,sparar=null,innan='',klarCb=()=>{};
+let laddar=0;export const upptagen=()=>laddar>0||!!sparar;
 export const oppen=()=>$('logg').open||$('meny').open||$('storbild').open||$('oversikt').open;
 const status=t=>$('sparat').textContent=t;
 function spara(q){status('Sparar…');const nr=spara.nr=(spara.nr||0)+1;
@@ -19,7 +20,8 @@ function visa(d){tomText();const idag=iso(new Date());dag=d>idag?idag:d;const q=
   const g=iso(new Date(Date.now()-864e5));$('l-rubrik').textContent=dag===idag?'I dag':dag===g?'I går':new Date(dag+'T12:00').toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
   $('l-tack').value=q.tack||'';for(const v in VANOR){const e=$('l-'+v);if(VANOR[v].enhet)e.value=q.habits[v]!=null?String(q.habits[v]).replace('.',','):'';else e.setAttribute('aria-pressed',!!q.habits[v])}$('l-fotoknapp').hidden=lager.lage!=='moln';visaBilder();status('')}
 function visaBilder(){const d=dag,l=lager.dag(d).foton;$('l-bilder').replaceChildren(...l.length?[bildrad(l,id=>{lager.taBortFoto(d,id).catch(()=>status('Kunde inte ta bort bilden. Prova igen.'));if(dag===d)visaBilder();status('Bilden är borttagen')})]:[])}
-async function laggBilder(filer){const d=dag;let fel=0,n=0;for(const f of filer){status(filer.length>1?`Lägger till bild ${++n} av ${filer.length}…`:'Lägger till bilden…');try{const{klar}=await lager.laggFoto(d,await krymp(f));klar.catch(()=>status('En bild kunde inte laddas upp. Prova igen.'));if(dag===d)visaBilder();if(navigator.onLine)await Promise.race([klar,new Promise(r=>setTimeout(r,15000))])}catch{fel++}}
+async function laggBilder(filer){laddar++;try{await laggAlla(filer)}finally{laddar--}}
+async function laggAlla(filer){const d=dag;let fel=0,n=0;for(const f of filer){status(filer.length>1?`Lägger till bild ${++n} av ${filer.length}…`:'Lägger till bilden…');try{const{klar}=await lager.laggFoto(d,await krymp(f));klar.catch(()=>status('En bild kunde inte laddas upp. Prova igen.'));if(dag===d)visaBilder();if(navigator.onLine)await Promise.race([klar,new Promise(r=>setTimeout(r,15000))])}catch{fel++}}
   status(fel?`${fel===1?'En bild':fel+' bilder'} gick inte att lägga till.`:navigator.onLine?'Sparat':'Sparat här, laddas upp när du får nät')}
 const flytta=n=>{const d=new Date(dag+'T12:00');d.setDate(d.getDate()+n);visa(iso(d))};
 export function oppnaLogg(d){if(lager.lage==='demo'||lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());visa(d||iso(new Date()));$('logg').showModal()}

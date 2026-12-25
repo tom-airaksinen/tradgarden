@@ -4,7 +4,8 @@ import {slump,brus,fbm,mix,steg} from './bas.js';
 import {sol} from './sol.js';
 import {VANOR,niva,pahittadManad,minnen} from './dagar.js';
 import {lager} from './lager.js';
-import {byggLogg,oppen,startaNotiser} from './logg.js';
+import {byggLogg,oppen,upptagen,startaNotiser} from './logg.js';
+import {platsen,vaktaNytt} from './nytt.js';
 import {bildrad} from './bilder.js';
 import {byggLjus} from './ljus.js';
 import {hamtaHalsa} from './halsa.js';
@@ -79,7 +80,8 @@ function bygg(){
       else{const p=pBusk[i],y=M.hojd(p.x,p.z);X.buske(p.x,y-.03,p.z,.3+slump(q.date)()*.13,sas,man,'b'+q.date);pa(q,'traning',p.x,y+.2,p.z)}}
     if(nm(q,'situps')){const p=pBambu[i];X.bambu(p.x,M.hojd(p.x,p.z),p.z,'s'+q.date);pa(q,'situps',p.x,1.6,p.z)}
     if(nm(q,'lasning')){const p=pStrand[i],y=Math.max(-.13,M.hojd(p.x,p.z));X.strand(p.x,y,p.z,sas.strand,false,'l'+q.date,vinter);pa(q,'lasning',p.x,y+.4,p.z)}
-    if(nm(q,'flippa')){const p=pSmatt[i],y=M.hojd(p.x,p.z);X.smatt(p.x,y,p.z,sas.smatt,false,'f'+q.date);pa(q,'flippa',p.x,y+.1,p.z)}
+    if(n=nm(q,'flippa')){const p=pSmatt[i],y=M.hojd(p.x,p.z);X.smatt(p.x,y,p.z,sas.smatt,false,'f'+q.date);// Ett helt pass blir en tuva
+      if(n===2)for(let k=0;k<3;k++){const a=k*2.1+q.n,x=p.x+Math.cos(a)*.15,z=p.z+Math.sin(a)*.15;X.smatt(x,M.hojd(x,z),z,sas.smatt,false,'f'+k+q.date)}pa(q,'flippa',p.x,y+.1,p.z)}
     if(n=nm(q,'somn')){const p=pMoss[i];natter.push({...p,r:n===2?2:1.3});pa(q,'somn',p.x,M.hojd(p.x,p.z)+.1,p.z)}
     if(nm(q,'andas')){const g=q.n%5;ring[g]++;const a=M.MOSSA[g];pa(q,'andas',a.x-.5+(q.n%4)*.35,.05,a.z+a.b+.088*ring[g])}
     if(nm(q,'dopp')){const p=pDopp[i];vaten.push(p);if(sas.nack)X.nackros(p.x,-.1,p.z,'d'+q.date);pa(q,'dopp',p.x,-.1,p.z)}
@@ -166,7 +168,7 @@ let valt=null;const vp=new T.Vector3(),foljKort=()=>{if(!valt||$('kort').hidden)
 function tryck(x,y){let b=null,bd=34;const p=new T.Vector3();for(const q of val){p.copy(q.p).project(K);if(p.z>1)continue;const d=Math.hypot((p.x+1)/2*innerWidth-x,(1-p.y)/2*innerHeight-y);if(d<bd){bd=d;b=q}}
   const k=$('kort');k.hidden=!b;valt=b;if(!b)return;const d=new Date(b.dag+'T12:00'),V=VANOR[b.v],sm=document.createElement('small');
   sm.textContent=(b.gammal?`Ett minne, ${b.gammal} · `:'')+d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',...(b.gammal?{year:'numeric'}:{})});
-  k.scrollTop=0;k.replaceChildren(sm,b.v==='tack'?b.text||'':V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn);if(b.foton?.length)k.append(bildrad(b.foton))}
+  k.scrollTop=0;k.replaceChildren(sm,b.v==='tack'?b.text||'':V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn+(b.v==='flippa'&&b.m>=2?', helt pass':''));if(b.foton?.length)k.append(bildrad(b.foton))}
 function byt(d){man+=d;if(man<1){man=12;ar--}if(man>12){man=1;ar++}bygg()}
 $('forra').onclick=()=>byt(-1);$('nasta').onclick=()=>byt(1);
 addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(!['BUTTON','INPUT'].includes(e.target.tagName)){const h=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,l=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;const k=e.key==='+'?1.2:e.key==='-'?1/1.2:1;if(!fri){mal+=h*2/zm;hm+=l*.2*vidd/zm;zooma(k,0,0)}else if(h||l)dra(-h*110,l*110);else if(k!==1){m.d/=k;halla()}}});
@@ -178,7 +180,7 @@ addEventListener('resize',storlek);setInterval(ljusna,6e4);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rot)ljuset.nollstall();return}vader.farsk();halsa();if(rot)ljusna()});
 const halsa=()=>hamtaHalsa().then(n=>n&&uppdatera(),()=>{});
 const D=new Date();[ar,man]=(url.get('m')||`${D.getFullYear()}-${D.getMonth()+1}`).split('-').map(Number);
-mal=cx=HORN[url.get('h')??1][1];storlek();cx=mal;
+mal=cx=HORN[url.get('h')??1][1];storlek();cx=mal;const forut=platsen();if(forut){[ar,man]=[forut.ar,forut.man];mal=cx=klam(...grans,forut.mal)}
 // Karpar i dammen, april till november. Lugn fart, omkring 0,2 m/s.
 const karpar=[];{const s=slump('karpar'),F2=[0xd8572a,0xe8e0d0,0xd8572a,0xc9a040,0xe07a45];for(let i=0;i<5;i++){const n=14,g=new T.PlaneGeometry(.46,.12,n,2),p=g.attributes.position,bas=[];
   for(let k=0;k<p.count;k++){const t=p.getX(k)/.46+.5,b=t<.2?mix(.75,.16,t/.2):Math.sin(Math.min(1,(t-.12)/.88)*Math.PI)**.7*.95+.05;bas.push([p.getX(k),p.getY(k)*b])}
@@ -200,7 +202,8 @@ S.add(nederbord);await lager.starta(uppdatera);bygg();vader.starta(ljusna);halsa
 // På en dator görs tumnaglarna till alla äldre bilder i bakgrunden. Telefonen tar bara månaden som visas.
 if(matchMedia('(pointer:fine)').matches)setInterval(()=>lager.hamtaTummar(lager.alla().flatMap(q=>q.foton)),2e4);
 if('serviceWorker'in navigator&&(location.protocol==='https:'||url.has('sw')))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-const kl=new T.Clock(),A=new T.Vector3(),Q=new T.Quaternion();if(url.get('vy')==='fri'){vaxla(true);u=1}let tid=0,blas=0,bilder=0;
+const kl=new T.Clock(),A=new T.Vector3(),Q=new T.Quaternion();if(url.get('vy')==='fri'||forut?.fri){vaxla(true);u=1;if(forut?.fri){Object.assign(m,forut.m);halla();Object.assign(f,m)}}
+vaktaNytt({ledig:nyss=>!oppen()&&!upptagen()&&$('tid').hidden&&(nyss||$('kort').hidden)&&latsas==null&&!drag,plats:()=>({ar,man,mal,fri,m})});let tid=0,blas=0,bilder=0;
 R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;const mj=1-Math.exp(-dt*4);cx+=(mal-cx)*mj;K.position.set(cx,2.75,7.6);K.lookAt(cx,K.aspect<1?1.5:.75,-3.4);
   {const zq=1-Math.exp(-dt*10);zn+=(zm-zn)*zq;hn+=(hm-hn)*zq;K.rotateX(hn);const v=Math.atan(vidd/(1+(zn-1)*(1-u)))*360/Math.PI;if(Math.abs(v-K.fov)>.001){K.fov=v;K.updateProjectionMatrix()}}
   u=still?+fri:klam(0,1,u+(fri?dt:-dt)/1.5);
