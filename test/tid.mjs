@@ -1,16 +1,17 @@
-// Hemligt långtryck på ⋯: annan tid på dygnet. Kör mot http://localhost:8137: node test/tid.mjs <mapp för skärmbild>
+// Solbågen: annan tid på dygnet. Kör mot http://localhost:8137: node test/tid.mjs <mapp för skärmbild>
 import {chromium} from 'playwright-core';
 let fel=0;const ok=(n,v,x='')=>{console.log(v?'OK  ':'FEL ',n,v?'':x);if(!v)fel++};
 const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--use-angle=metal','--enable-gpu']});
 const c=await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:2,isMobile:true,hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>{console.log('sidfel',e.message);fel++});
 await p.clock.setFixedTime(new Date('2026-12-24T22:00:00+01:00'));await p.goto('http://localhost:8137/?utanmoln');await p.waitForFunction('window.__bilder>20',null,{timeout:60000});
-const sol=()=>p.evaluate(()=>window.__info().sol),s=await c.newCDPSession(p),r=await p.locator('#mer').boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
-const tryck=async ms=>{await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await new Promise(k=>setTimeout(k,ms));await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await new Promise(k=>setTimeout(k,300))};
-ok('mörkt på kvällen',await sol()===0);await tryck(900);ok('långtryck visar dagsljus',await p.isVisible('#tid')&&await sol()>1&&await p.innerText('#t-klocka')==='12:00',await sol());ok('menyn öppnas inte',!await p.isVisible('#meny'));
-await p.waitForTimeout(400);await p.screenshot({path:process.argv[2]+'/tid.png'});
-await p.fill('#t-val','1320');ok('reglaget ändrar ljuset',await sol()===0&&await p.innerText('#t-klocka')==='22:00');await p.fill('#t-val','720');
-await p.tap('#scen',{position:{x:40,y:300}});ok('tryck i trädgården döljer reglaget, tiden är kvar',!await p.isVisible('#tid')&&await sol()>1);
-await p.click('#nasta',{force:true,timeout:1000}).catch(()=>{});await p.click('#forra');await p.waitForTimeout(500);ok('tiden följer med till en annan månad',await sol()>1);
-await tryck(900);await p.click('#t-nu');ok('Nu återställer',await sol()===0&&!await p.isVisible('#tid'));
-await tryck(60);ok('vanligt tryck öppnar menyn som förut',await p.isVisible('#meny'));
+const sol=()=>p.evaluate(()=>window.__info().sol),kl=()=>p.innerText('#t-klocka'),bild=n=>p.screenshot({path:process.argv[2]+'/'+n+'.png'});
+const dra=async(a,z)=>{const r=await p.locator('#t-bage').boundingBox();await p.mouse.move(r.x+r.width*a/1439,r.y+60);await p.mouse.down();await p.mouse.move(r.x+r.width*z/1439,r.y+60,{steps:4});await p.mouse.up()};
+ok('mörkt på kvällen',await sol()===0);await p.tap('#sol');ok('bågen öppnas vid nu',await p.isVisible('#tid')&&await kl()==='22:00'&&await p.isDisabled('#t-nu'));ok('dagens längd',/^Upp 08:4\d$/.test(await p.innerText('#t-upp'))&&/^6 tim \d+ min ljust$/.test(await p.innerText('#t-langd'))&&/^Ner 14:5\d$/.test(await p.innerText('#t-ner')),await p.innerText('.t-dag'));
+await dra(1320,720);ok('dra solen till mitt på dagen',await sol()>1&&await kl()==='12:00'&&await p.innerText('#t-ord')==='Dag',await kl());await bild('tid');
+await p.mouse.move(200,500);await p.mouse.down();await p.mouse.move(100,500,{steps:4});await p.mouse.up();ok('ligger kvar när man tittar runt',await p.isVisible('#tid'));
+await p.focus('#t-bage');await p.keyboard.press('PageUp');ok('piltangenter och sida',await kl()==='13:00');await p.tap('#t-stang');ok('stängd: tiden är kvar och syns på knappen',!await p.isVisible('#tid')&&await sol()>1&&await p.innerText('#sol-t')==='13:00');
+for(let i=0;i<6;i++){await p.tap('#forra');await p.waitForTimeout(250)}await p.tap('#sol');ok('junis dag är lång',(await p.innerText('#t-langd')).startsWith('18 tim')&&await kl()==='13:00',await p.innerText('#t-langd'));await bild('tid-juni');for(let i=0;i<6;i++){await p.tap('#nasta');await p.waitForTimeout(250)}
+await p.clock.resume();await p.evaluate(()=>document.getElementById('t-nu').click());await p.waitForTimeout(1500);ok('Nu glider tillbaka',await p.isDisabled('#t-nu')&&await sol()===0,await kl());await p.tap('#sol');ok('solen stänger också',!await p.isVisible('#tid')&&await p.innerText('#sol-t')==='');
+await p.tap('#mer');ok('menyn öppnas',await p.isVisible('#meny'));await p.keyboard.press('Escape');await p.tap('#manad');const ring=await p.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle);ok('ingen ram när en ruta öppnas med fingret',ring==='none',ring);await p.keyboard.press('Tab');ok('ram med tangentbord',await p.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle)==='solid');await p.keyboard.press('Escape');
+await p.setViewportSize({width:852,height:393});await p.waitForTimeout(600);await p.tap('#sol');await p.waitForTimeout(200);await bild('tid-bred');ok('ryms i liggande läge',await p.evaluate(()=>document.getElementById('tid').getBoundingClientRect().bottom<document.getElementById('vy').getBoundingClientRect().top));
 await b.close();console.log(fel?fel+' FEL':'ALLT GRÖNT');process.exit(fel?1:0);

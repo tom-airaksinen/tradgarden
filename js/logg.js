@@ -51,11 +51,13 @@ export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>e
       f.onsubmit=async x=>{x.preventDefault();b.disabled=true;b.textContent='Loggar in…';fel.textContent='';try{await lager.loggaIn(e.value.trim(),l.value);$('meny').close()}catch(q){fel.textContent=FEL[q.code]||q.message||'Det gick inte att logga in.'}b.disabled=false;b.textContent='Logga in'};
       m.append(f,fel,knapp('Glömt lösenordet?',async()=>{if(!e.value.trim()){fel.textContent='Skriv din e-post först.';return}try{await lager.glomt(e.value.trim());fel.textContent='Om kontot finns har du fått ett mejl.'}catch(q){fel.textContent=FEL[q.code]||'Det gick inte att skicka mejlet.'}}))}
     else m.append(p('Dagarna du loggar sparas tills vidare bara på den här enheten. De följer med när inloggningen är på plats.'),knapp('Börja med mina dagar',()=>{$('meny').close();lager.borjaLokalt();oppnaLogg()},'fylld'))}
-  else{const n=lager.alla().length;m.append(el('h2',{textContent:'Dina dagar'}),p(lager.lage==='moln'?`Inloggad som ${lager.epost}.`:'Sparas bara på den här enheten.'),p(n===1?'1 dag finns sparad.':`${n} dagar finns sparade.`));if(lager.fel)fel.textContent=lager.fel;
-    if(lager.lage==='moln')m.append(knapp('Hämta från Journal',()=>journalVy(m,{el,p,knapp,stang:()=>$('meny').close()})));
-    if(finns())m.append(paminnVy({el,p,knapp,idag:()=>lager.dag(iso(new Date()))}));
-    if(lager.lage==='moln')m.append(halsaVy({el,p,knapp}));
-    m.append(fel,knapp('Spara en kopia av texterna',()=>{const u=URL.createObjectURL(new Blob([lager.export()],{type:'application/json'})),a=el('a',{href:u,download:`tradgarden-${iso(new Date())}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)}),
-      knapp(lager.lage==='moln'?'Logga ut':'Visa påhittade dagar',async b=>{b.disabled=true;try{await sluta();await lager.loggaUt()}catch(q){fel.textContent=q.message;b.disabled=false}}),
-      knapp('Radera alla dagar',async b=>{if(!b.dataset.saker){b.dataset.saker=1;b.textContent=`Tryck igen för att radera ${n===1?'dagen':`alla ${n} dagar`}. Det går inte att ångra.`;return}b.disabled=true;try{await lager.raderaAllt();$('meny').close()}catch(q){fel.textContent='Kunde inte radera. Är du uppkopplad?';b.disabled=false}},'fara'))}
+  // Det man kan vilja ändra ligger framme, resten under Fler val
+  else{const n=lager.alla().length,moln=lager.lage==='moln',fler=el('div'),f=el('details',{id:'fler'},el('summary',{textContent:'Fler val'}),fler);f.ontoggle=()=>f.open&&f.scrollIntoView({block:'start',behavior:'smooth'});m.append(el('h2',{textContent:'Inställningar'}));if(lager.fel)m.append(el('p',{className:'fel',textContent:lager.fel}));
+    if(moln)fler.append(knapp('Hämta från Journal',()=>journalVy(m,{el,p,knapp,stang:()=>$('meny').close()})));
+    if(finns())m.append(paminnVy({el,p,knapp,fler,idag:()=>lager.dag(iso(new Date()))}));
+    if(moln)m.append(halsaVy({el,p,knapp,fler}));
+    fler.append(knapp('Spara en kopia av texterna',()=>{const u=URL.createObjectURL(new Blob([lager.export()],{type:'application/json'})),a=el('a',{href:u,download:`tradgarden-${iso(new Date())}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)}),
+      p(`${moln?`Inloggad som ${lager.epost}.`:'Sparas bara på den här enheten.'} ${n===1?'1 dag finns sparad.':`${n} dagar finns sparade.`}`),
+      knapp(moln?'Logga ut':'Visa påhittade dagar',async b=>{b.disabled=true;try{await sluta();await lager.loggaUt()}catch(q){fel.textContent=q.message;b.disabled=false}}),
+      knapp('Radera alla dagar',async b=>{if(!b.dataset.saker){b.dataset.saker=1;b.textContent=`Tryck igen för att radera ${n===1?'dagen':`alla ${n} dagar`}. Det går inte att ångra.`;return}b.disabled=true;try{await lager.raderaAllt();$('meny').close()}catch(q){fel.textContent='Kunde inte radera. Är du uppkopplad?';b.disabled=false}},'fara'),fel);m.append(f)}
   if(!$('meny').open)$('meny').showModal()}

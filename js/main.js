@@ -6,6 +6,7 @@ import {VANOR,niva,pahittadManad,minnen} from './dagar.js';
 import {lager} from './lager.js';
 import {byggLogg,oppen,startaNotiser} from './logg.js';
 import {bildrad} from './bilder.js';
+import {byggLjus} from './ljus.js';
 import {hamtaHalsa} from './halsa.js';
 import {byggOversikt} from './oversikt.js';
 import {SASONG} from './sasong.js';
@@ -41,7 +42,7 @@ const DEMOSTART=url.get('start')||'2026-01',manStr=(a,m)=>`${a}-${String(m).padS
 const demo=()=>lager.lage==='demo',start=()=>demo()?DEMOSTART:lager.forsta()||manStr(new Date().getFullYear(),new Date().getMonth()+1),hamta=(a,m)=>demo()?pahittadManad(a,m,new Date(),DEMOSTART):lager.manad(a,m);
 let sign='';const signatur=()=>JSON.stringify([lager.lage,ar,man,start(),demo()?0:lager.alla()]);
 let rot=null,val=[],ar,man,gron=null;
-let latsas=null; // påhittat klockslag i minuter, se långtrycket på ⋯
+let latsas=null; // påhittat klockslag i minuter, se ljus.js
 const nu=()=>{const d=new Date();if(latsas!=null)d.setHours(0,latsas,0,0);else if(url.get('t')){const[h,m]=url.get('t').split(':');d.setHours(h,m)}return d};
 function rensa(o){o.traverse(q=>{q.geometry?.dispose();for(const m of[q.material].flat())if(m){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}})}
 function remsa(text,gammal,x,i){const G=new T.Group(),s=slump('r'+i+gammal),m=new T.MeshLambertMaterial({color:gammal?0xd9bd84:0xfbf7ea,side:T.DoubleSide});
@@ -114,7 +115,7 @@ let vindstyrka=null;const lagetext=akt=>{$('t-vader').checked=vader.pa;$('t-lage
 function ljusna(){const n=nu(),d=new Date(n),akt=ar===n.getFullYear()&&man===n.getMonth()+1;if(!akt)d.setFullYear(ar,man-1,15);const s=sol(d),w=vader.nu(akt),u=himmel.material.uniforms;let[z,h,g,st,hs]=lerpa(LJUS,Math.max(-14,Math.min(45,s.hojd)));
   if(w.moln){ // Molnen släcker solen och gör himlen jämngrå
     const m=w.moln*w.moln,l=(h.r+h.g+h.b)/3,gra=new T.Color(l*.8,l*.84,l*.88);z.lerp(gra,m*.9);h.lerp(gra.clone().multiplyScalar(1.12),m*.85);st*=1-.88*m;hs*=1+.12*m;u.g.value.copy(g).multiplyScalar(.7*(1-.95*m));g.lerp(new T.Color(1,1,1),m*.7)}else u.g.value.copy(g).multiplyScalar(.7);
-  S.fog.density=.012+.042*w.dis+.011*w.regn+.016*w.sno;vindstyrka=w.vind;vind.styrka.value=w.vind==null?1:.45+.2*w.vind;visaVader(w,steg(-8,12,s.hojd));if(!$('tid').hidden)lagetext(akt);
+  S.fog.density=.012+.042*w.dis+.011*w.regn+.016*w.sno;vindstyrka=w.vind;vind.styrka.value=w.vind==null?1:.45+.2*w.vind;visaVader(w,steg(-8,12,s.hojd));if(!$('tid').hidden)lagetext(akt);ljuset.visa();
   u.a.value.copy(z);u.b.value.copy(h);u.s.value.set(s.x,Math.max(s.y,.01),s.z);S.fog.color.copy(h);
   hemi.intensity=hs*1.25;hemi.color.copy(z).lerp(new T.Color(1,1,1),.55);hemi.groundColor.set(0x6b6a4a);ljus.color.copy(g);ljus.intensity=st;ljus.castShadow=st>0;
   ljus.position.set(s.x,Math.max(s.y,.05),s.z).multiplyScalar(50).add(ljus.target.position);const natt=steg(1,-5,s.hojd);lampa.intensity=natt*9;rot.userData.glas.material.color.set(natt>.1?0xffc070:0x33302a);
@@ -144,7 +145,7 @@ const c=$('scen'),fingrar=new Map();let drag=null;
 // Flyttar marken med fingret, åt det håll kameran tittar
 function dra(dx,dy){const k=2*f.d*Math.tan(K.fov*Math.PI/360)/innerHeight,X=-dx*k,Z=-dy*k/Math.max(.45,Math.cos(f.h));m.x+=X*Math.cos(f.v)+Z*Math.sin(f.v);m.z+=-X*Math.sin(f.v)+Z*Math.cos(f.v);halla()}
 const par=()=>{const[a,b]=[...fingrar.values()];return{l:Math.hypot(a.x-b.x,a.y-b.y),v:Math.atan2(b.y-a.y,b.x-a.x),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
-c.onpointerdown=e=>{$('tid').hidden=true;fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY});c.setPointerCapture(e.pointerId);if(fingrar.size===1)drag={x:e.clientX,y:e.clientY,rort:0};else if(drag)drag.rort=1};
+c.onpointerdown=e=>{fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY});c.setPointerCapture(e.pointerId);if(fingrar.size===1)drag={x:e.clientX,y:e.clientY,rort:0};else if(drag)drag.rort=1};
 c.onpointermove=e=>{const p=fingrar.get(e.pointerId);if(!p||!drag)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(!fri){if(fingrar.size===2){const a=par();p.x=e.clientX;p.y=e.clientY;const b=par();mal-=(b.x-a.x)/innerHeight*11/zm;hm+=(b.y-a.y)*2*vidd/zm/innerHeight;zooma(b.l/Math.max(20,a.l),b.x/innerWidth*2-1,1-b.y/innerHeight*2);return}
     if(!drag.rort&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=6)return;drag.rort=1;p.x=e.clientX;p.y=e.clientY;mal-=dx/innerHeight*11/zm;hm+=dy*2*vidd/zm/innerHeight;zooma(1,0,0);return}
@@ -163,15 +164,12 @@ function tryck(x,y){let b=null,bd=34;const p=new T.Vector3();for(const q of val)
 function byt(d){man+=d;if(man<1){man=12;ar--}if(man>12){man=1;ar++}bygg()}
 $('forra').onclick=()=>byt(-1);$('nasta').onclick=()=>byt(1);
 addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(!['BUTTON','INPUT'].includes(e.target.tagName)){const h=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,l=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;const k=e.key==='+'?1.2:e.key==='-'?1/1.2:1;if(!fri){mal+=h*2/zm;hm+=l*.2*vidd/zm;zooma(k,0,0)}else if(h||l)dra(-h*110,l*110);else if(k!==1){m.d/=k;halla()}}});
-// Lite hemligt: håll in ⋯ (eller högerklicka) för att se trädgården vid en annan tid på dygnet. Gäller tills man väljer Nu eller laddar om.
-{const k=$('mer'),v=$('t-val');let t=0,hall=false;const satt=n=>{latsas=n;v.value=n;$('t-klocka').textContent=new Date(2026,0,1,0,n).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});ljusna()},visa=()=>{hall=true;$('kort').hidden=true;$('tid').hidden=false;satt(latsas??720)};
-  k.addEventListener('pointerdown',e=>{hall=false;clearTimeout(t);if(e.button===0)t=setTimeout(visa,550)});for(const n of['pointerup','pointercancel','pointerleave'])k.addEventListener(n,()=>clearTimeout(t));
-  k.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(t);if(!hall)visa()});
-  document.addEventListener('click',e=>{if(hall&&k.contains(e.target)){e.stopPropagation();e.preventDefault()}hall=false},true);
-  v.oninput=()=>satt(+v.value);$('t-vader').onchange=e=>vader.satt(e.target.checked);$('t-nu').onclick=()=>{latsas=null;$('tid').hidden=true;ljusna()}}
+const ljuset=byggLjus({nu,latsas:()=>latsas,still,dagen(){const n=new Date();return ar===n.getFullYear()&&man===n.getMonth()+1?n:new Date(ar,man-1,15)},satt(n){latsas=n;ljusna()}});
+// Markeringen runt knappar är till för tangentbord. iPhone visar den annars när en ruta öppnas.
+addEventListener('keydown',e=>/^(Tab|Arrow)/.test(e.key)&&document.documentElement.classList.add('tangent'),true);addEventListener('pointerdown',()=>document.documentElement.classList.remove('tangent'),true);
 addEventListener('resize',storlek);setInterval(ljusna,6e4);
 // Klockan börjar alltid om på nu när man kommer tillbaka. Vädret är ihågkommet.
-document.addEventListener('visibilitychange',()=>{if(document.hidden){latsas=null;$('tid').hidden=true;return}vader.farsk();halsa();if(rot)ljusna()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rot)ljuset.nollstall();return}vader.farsk();halsa();if(rot)ljusna()});
 const halsa=()=>hamtaHalsa().then(n=>n&&uppdatera(),()=>{});
 const D=new Date();[ar,man]=(url.get('m')||`${D.getFullYear()}-${D.getMonth()+1}`).split('-').map(Number);
 mal=cx=HORN[url.get('h')??1][1];storlek();cx=mal;

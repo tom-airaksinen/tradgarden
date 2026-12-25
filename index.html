@@ -25,8 +25,14 @@
 </header>
 <p id="pahittat">Påhittade dagar</p>
 <nav id="horn" aria-label="Trädgårdens hörn"></nav>
-<button id="mer" aria-label="Inloggning och dina dagar">⋯</button>
-<div id="tid" hidden><div><label for="t-val" id="t-klocka"></label><input type="range" id="t-val" min="0" max="1430" step="10"><button type="button" id="t-nu">Nu</button></div><label for="t-vader">Vädret just nu<input type="checkbox" role="switch" id="t-vader" class="vaxel"></label><p><span id="t-lage" role="status"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener" id="t-kalla" hidden>Open-Meteo</a></p></div>
+<button id="mer" aria-label="Inställningar">⋯</button>
+<button id="sol" aria-label="Ändra ljuset" aria-expanded="false" aria-controls="tid"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><span id="sol-t"></span></button>
+<section id="tid" aria-label="Ljuset" hidden>
+  <div class="t-dag"><span id="t-upp"></span><span id="t-langd"></span><span id="t-ner"></span></div>
+  <svg id="t-bage" tabindex="0" role="slider" aria-label="Tid på dygnet" aria-valuemin="0" aria-valuemax="1439"></svg>
+  <div class="t-rad"><b id="t-klocka"></b><span id="t-ord"></span><button type="button" id="t-nu">Nu</button><button type="button" id="t-stang" aria-label="Stäng">×</button></div>
+  <label for="t-vader">Vädret just nu<input type="checkbox" role="switch" id="t-vader" class="vaxel"></label><p><span id="t-lage" role="status"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener" id="t-kalla" hidden>Open-Meteo</a></p>
+</section>
 <button id="vy">Uppifrån</button>
 <button id="logga">Skriv i dagen</button>
 <div id="kort" role="status" hidden></div>
@@ -42,7 +48,7 @@
   <div id="o-val" role="group" aria-label="Visa som"><button type="button">Växterna<small>vad som växte</small></button><button type="button">Dagarna<small>när det hände</small></button><button type="button">Kartan<small>var det står</small></button></div>
   <p id="o-demo" hidden>Påhittade dagar</p><div id="o-inne"></div>
 </dialog>
-<dialog id="meny" aria-label="Inloggning och dina dagar"><div id="m-inne"></div></dialog>
+<dialog id="meny" aria-label="Inställningar"><div id="m-inne"></div></dialog>
 <dialog id="storbild" aria-label="Bilder från dagen">
   <div class="b-topp"><span id="b-nr" aria-live="polite"></span><button type="button" id="b-stang" aria-label="Stäng">×</button></div>
   <div id="b-yta"><div id="b-spar"></div></div>
