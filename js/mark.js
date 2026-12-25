@@ -197,7 +197,7 @@ export function veranda(){const G=new T.Group();const s=slump('golv'),cv=documen
 // Det som bara syns uppifrån: skogens trädkronor runt om och taket över verandan.
 export function omgivning(sas,man){const G=new T.Group(),g=new T.PlaneGeometry(170,125,300,220);g.rotateX(-Math.PI/2);g.translate(60,0,-20);
   const p=g.attributes.position,c=[],f=new T.Color(),gr=new T.Color(sas.gras).multiplyScalar(.8),kal=man>10||man<4;
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),ut=Math.max(-18.2-z,x-29.5,z-17),land=steg(1,3.5,x-strandX(z)),n=brus(x*.16+7,z*.16),q=Math.sqrt(Math.abs(Math.sin(x*.95+3*brus(x*.3,z*.3))*Math.sin(z*.95+3*brus(x*.3+40,z*.3))));
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),ut=Math.max(-18.2-z,x-35,z-17),land=steg(1,3.5,x-strandX(z)),n=brus(x*.16+7,z*.16),q=Math.sqrt(Math.abs(Math.sin(x*.95+3*brus(x*.3,z*.3))*Math.sin(z*.95+3*brus(x*.3+40,z*.3))));
     const inne=x>-27&&x<46&&z>-25.8&&z<4.8,y=ut>0?mix(-1.5,steg(0,3,ut)*(1.8+2.6*n+2.1*q),land):inne?-3:mix(-1.5,-.02,land);p.setY(i,y);
     if(ut>0)f.setHSL(.24+.06*fbm(x*.2,z*.2+9),kal?.16:.34,(kal?.05:.04)+.05*n+.07*q);else f.copy(gr).multiplyScalar(.7+.5*n);c.push(f.r,f.g,f.b)}
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();// Lövverk som fläckar, annars ser kronorna ut som släta kullar
