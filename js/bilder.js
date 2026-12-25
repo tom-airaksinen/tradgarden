@@ -28,7 +28,7 @@ export function byggVisare(){const D=$('storbild'),Y=$('b-yta'),fingrar=new Map(
   D.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')ga(nr-1);else if(e.key==='ArrowRight')ga(nr+1);else return;e.preventDefault()});
   $('b-bort').onclick=()=>{const t=$('b-bort');if(!t.dataset.saker){t.dataset.saker=1;t.textContent='Tryck igen för att ta bort';return}const[id]=ids.splice(nr,1);radera(id);if(ids.length)rita();else stang()};
   const mitt=()=>{const[a,b]=[...fingrar.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,l:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))}};
-  Y.onpointerdown=e=>{if(e.button)return;Y.setPointerCapture(e.pointerId);fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  Y.onpointerdown=e=>{if(e.button)return;if(e.isPrimary){fingrar.clear();nyp=null}Y.setPointerCapture(e.pointerId);fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(fingrar.size===2){if(drag?.typ==='sida')lagg(0);if(drag?.typ==='ned')ned(0);drag=null;nyp={...mitt(),z:{...z}}}else if(fingrar.size===1)drag={x:e.clientX,y:e.clientY,t:performance.now(),z:{...z},typ:null}};
   const ned=dy=>{spar().style.transition='none';spar().style.transform=`translate3d(${-nr*100}%,${dy}px,0)`;D.style.opacity=Math.max(.25,1-dy/420)};
   Y.onpointermove=e=>{const p=fingrar.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;

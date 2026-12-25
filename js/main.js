@@ -171,7 +171,8 @@ const langt=()=>mobil&&K.aspect<1?1+.4*klam(0,1,2-zm):1;let spar=[];
 const minnsSvep=e=>{spar.push([e.timeStamp,e.clientX,e.clientY]);if(spar.length>12)spar.shift()};
 function glid(e){const l=spar.filter(q=>e.timeStamp-q[0]<90);spar=[];if(!mobil||still||l.length<2)return;const a=l[0],b=l.at(-1),t=b[0]-a[0];if(t<8||e.timeStamp-b[0]>60)return;const vx=klam(-2.6,2.6,(b[1]-a[1])/t),vy=klam(-2.6,2.6,(b[2]-a[2])/t);if(Math.hypot(vx,vy)<.25)return;
   if(fri)dra(vx*150,vy*150);else{mal-=vx*190*langt()/innerHeight*11/zm;zooma(1,0,0)}}
-c.onpointerdown=e=>{spar=[];fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY});c.setPointerCapture(e.pointerId);if(fingrar.size===1)drag={x:e.clientX,y:e.clientY,rort:0};else if(drag)drag.rort=1};
+c.onpointerdown=e=>{spar=[];if(e.isPrimary)fingrar.clear(); // första fingret: inget annat kan ligga kvar
+  fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY});c.setPointerCapture(e.pointerId);if(fingrar.size===1)drag={x:e.clientX,y:e.clientY,rort:0};else if(drag)drag.rort=1};
 c.onpointermove=e=>{const p=fingrar.get(e.pointerId);if(!p||!drag)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(!fri){if(fingrar.size===2){const a=par();p.x=e.clientX;p.y=e.clientY;const b=par();mal-=(b.x-a.x)/innerHeight*11/zm;hm+=(b.y-a.y)*2*vidd/zm/innerHeight;zooma(b.l/Math.max(20,a.l),b.x/innerWidth*2-1,1-b.y/innerHeight*2);return}
     if(!drag.rort&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=6)return;drag.rort=1;p.x=e.clientX;p.y=e.clientY;minnsSvep(e);mal-=dx*langt()/innerHeight*11/zm;hm+=dy*2*vidd/zm/innerHeight;zooma(1,0,0);return}
@@ -179,7 +180,10 @@ c.onpointermove=e=>{const p=fingrar.get(e.pointerId);if(!p||!drag)return;const d
   if(!drag.rort&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=6)return;drag.rort=1;p.x=e.clientX;p.y=e.clientY;minnsSvep(e);
   if(e.shiftKey||e.buttons===2){m.v-=dx*.006;m.h-=dy*.005;halla()}else dra(dx,dy)};
 const slapp=e=>{if(!fingrar.delete(e.pointerId))return;if(!fingrar.size){if(drag&&!drag.rort&&e.type==='pointerup'&&e.button!==2&&!ljuset.stang())tryck(e.clientX,e.clientY);if(drag?.rort&&e.type==='pointerup')glid(e);drag=null}};
-c.onpointerup=c.onpointercancel=slapp;c.oncontextmenu=e=>e.preventDefault();
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=slapp;
+// iPhone tappar ibland bort att ett finger lyfts. Då räknades nästa svep som ett nyp: halva farten, och zoom i sidled.
+const slappAlla=()=>{fingrar.clear();drag=null;spar=[]};for(const h of['touchend','touchcancel'])addEventListener(h,e=>{if(!e.touches.length)setTimeout(()=>{if(fingrar.size&&!nere)slappAlla()},60)},{passive:true});
+let nere=0;for(const h of['touchstart','touchend','touchcancel'])addEventListener(h,e=>{nere=e.touches.length},{capture:true,passive:true});document.addEventListener('visibilitychange',()=>document.hidden&&slappAlla());c.oncontextmenu=e=>e.preventDefault();
 // Styrplatta: svep flyttar, nyp zoomar. Mushjul zoomar. Vad det är avgörs när gesten börjar och gäller tills den är slut.
 {let sist=0,gest='';const zoomma=(k,x,y)=>{if(fri){m.d/=k;halla()}else zooma(k,x/innerWidth*2-1,1-y/innerHeight*2)};
   c.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey){zoomma(Math.exp(-klam(-60,60,e.deltaY)*.01),e.clientX,e.clientY);return}
