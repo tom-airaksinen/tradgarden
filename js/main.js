@@ -53,7 +53,7 @@ const remsor=[],ringar=[];
 // Vågkam och skugga bredvid varandra: då syns ringen på både ljust och mörkt vatten.
 const ringgeo=()=>{const g=new T.RingGeometry(.86,1,72,4),p=g.attributes.position,c=[],a=new T.Color(0x24373c),b=new T.Color(0xf4fafa),f=new T.Color();for(let i=0;i<p.count;i++){f.copy(a).lerp(b,steg(.9,.96,Math.hypot(p.getX(i),p.getY(i))));c.push(f.r,f.g,f.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g};
 function bygg(){
-  if(rot){S.remove(rot);rensa(rot)}rot=new T.Group();val=[];remsor.length=ringar.length=0;sign=signatur();$('pahittat').hidden=!demo();$('kort').hidden=true;
+  if(rot){S.remove(rot);rensa(rot)}rot=new T.Group();val=[];remsor.length=ringar.length=0;sign=signatur();lagesrad();$('kort').hidden=true;
   const sas=SASONG[man-1],dagar=hamta(ar,man),START=start(),X=new Vaxter(),vinter=man<4||man>9;X.hojd=M.hojd;
   const d=dagar.map(q=>({...q,n:+q.date.slice(8)})),nm=(q,v)=>niva(v,q.habits[v]);
   const pa=(q,v,x,y,z)=>val.push({p:new T.Vector3(x,y,z),dag:q.date,v,m:q.habits[v],text:q.text,foton:q.foton,gammal:q.gammal});
@@ -185,7 +185,10 @@ const karpar=[];{const s=slump('karpar'),F2=[0xd8572a,0xe8e0d0,0xd8572a,0xc9a040
   const m=new T.Mesh(g,new T.MeshLambertMaterial({color:F2[i],transparent:true,opacity:.62,side:T.DoubleSide,depthWrite:false}));m.rotation.order='YXZ';m.renderOrder=2;S.add(m);karpar.push({m,bas,fas:s()*6,cx:M.DX+17.2+s()*2.2,cz:-1.9-s()*.4,r:.65+s()*.55,v:(i%2?1:-1)*(.16+s()*.08)})}}
 function simma(){for(const k of karpar){const syns=man>3&&man<12;k.m.visible=syns;if(!syns)continue;const a=k.fas+tid*k.v/k.r,x=k.cx+Math.cos(a)*k.r*1.25,z=k.cz+Math.sin(a)*k.r*.8,dx=-Math.sin(a)*1.25*k.v,dz=Math.cos(a)*.8*k.v;
   k.m.position.set(x,-.108,z);k.m.rotation.set(-Math.PI/2,Math.atan2(-dz,dx),0);const p=k.m.geometry.attributes.position;k.bas.forEach(([X,Y],i)=>p.setXY(i,X,Y+Math.sin(tid*3.2+X*9+k.fas)*.022*(.6-X/.46)));p.needsUpdate=true}}
-const uppdatera=()=>{if(!rot||oppen()||signatur()===sign)return;if(manStr(ar,man)<start())[ar,man]=start().split('-').map(Number);bygg()};
+// Raden under månaden: påhittade dagar, eller att de egna är på väg
+function lagesrad(){const h=lager.lage==='hamtar';$('pahittat').hidden=!demo()&&!h;$('pahittat').textContent=h?lager.fel||'Hämtar dina dagar…':'Påhittade dagar'}
+addEventListener('online',()=>lager.lage==='hamtar'&&location.reload());
+const uppdatera=()=>{if(rot)lagesrad();if($('meny').open&&$('m-inne').dataset.lage==='hamtar'&&lager.lage!=='hamtar'){$('meny').close();return}if(!rot||oppen()||signatur()===sign)return;if(manStr(ar,man)<start())[ar,man]=start().split('-').map(Number);bygg()};
 // Ljusprickar som pekar ut det man valde i översikten
 const prick=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const k=cv.getContext('2d'),g=k.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'#fffbe8ff');g.addColorStop(.35,'#ffe9a0b0');g.addColorStop(1,'#ffd87000');k.fillStyle=g;k.fillRect(0,0,64,64);const o=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({map:new T.CanvasTexture(cv),size:.75,transparent:true,opacity:0,depthTest:false,depthWrite:false}));o.frustumCulled=false;o.visible=false;o.renderOrder=5;S.add(o);return o})();
 let lyst=0;function visaI(v){const l=val.filter(q=>q.v===v&&!q.gammal);if(!l.length)return;const m=k=>l.reduce((a,q)=>a+q.p[k],0)/l.length;till(m('x'),m('z'));prick.geometry.setAttribute('position',new T.Float32BufferAttribute(l.flatMap(q=>[q.p.x,q.p.y,q.p.z]),3));lyst=6}

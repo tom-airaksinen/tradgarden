@@ -1,5 +1,6 @@
 /*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
-// Var dagarna bor. Tre lägen: demo (påhittade), lokal (bara den här enheten) och moln (inloggad).
+// Var dagarna bor. Lägen: demo (påhittade), lokal (bara den här enheten) och moln (inloggad).
+// Den som var inloggad sist börjar i hamtar, och ser aldrig påhittade dagar medan de egna är på väg.
 import {KONFIG} from './firebase-config.js';
 import {VANOR} from './dagar.js';
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/',NL='tradgarden.lage',ND='tradgarden.dagar';
@@ -47,7 +48,7 @@ export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,
   biljett(){return fb.auth.currentUser.getIdToken()},
   borjaLokalt(){skriv(NL,'lokal');this.lage='lokal';lasLokalt();lyssna()},
   async starta(cb){lyssna=cb;const l=las(NL);if(l==='lokal'&&!konf){this.lage='lokal';lasLokalt();return}
-    if(l==='moln'&&konf)try{await Promise.race([anslut().then(()=>fb.klar),new Promise(r=>setTimeout(r,6000))])}catch(e){this.fel='Kunde inte nå inloggningen. Är du uppkopplad?'}},
+    if(l==='moln'&&konf)this.lage='hamtar';if(this.lage==='hamtar')try{await Promise.race([anslut().then(()=>fb.klar),new Promise(r=>setTimeout(r,6000))])}catch(e){this.fel='Kunde inte nå inloggningen. Är du uppkopplad?'}},
   async loggaIn(e,l){await anslut();await fb.klar;await fb.a.signInWithEmailAndPassword(fb.auth,e,l);await fb.data},
   async glomt(e){await anslut();await fb.a.sendPasswordResetEmail(fb.auth,e)},
   // Utloggning tömmer enheten. Därför får inget osparat ligga kvar i kön.
@@ -68,7 +69,7 @@ async function anslut(){if(fb)return;
     taBortFoto:(d,id)=>Promise.all([f.setDoc(f.doc(mapp(),d),{foton:f.arrayRemove(id),andrad:f.serverTimestamp()},{merge:true}),f.deleteDoc(fb.foto(id)),f.deleteDoc(fb.tumme(id))]),
     async radera(){for(const m of[f.collection(db,'tradgarden',auth.currentUser.uid,'foton'),f.collection(db,'tradgarden',auth.currentUser.uid,'tumnaglar'),mapp()]){let s;do{s=await f.getDocsFromServer(f.query(m,f.limit(m.id==='foton'?25:400)));if(s.empty)break;const b=f.writeBatch(db);s.docs.forEach(x=>b.delete(x.ref));await b.commit()}while(!s.empty)}}};
   fb.klar=new Promise(klar=>a.onAuthStateChanged(auth,u=>{avsluta?.();avsluta=null;
-    if(!u){if(lager.lage==='moln'){lager.lage='demo';lager.epost=null;dagar=new Map();lyssna()}klar();return}
+    if(!u){if(lager.lage==='moln'||lager.lage==='hamtar'){lager.lage='demo';lager.epost=null;dagar=new Map();lyssna()}klar();return}
     fb.data=new Promise((ok,nej)=>{let flyttat=false;avsluta=f.onSnapshot(mapp(),{includeMetadataChanges:true},s=>{
         dagar=new Map(s.docs.map(x=>[x.id,x.data()]));lager.lage='moln';lager.epost=u.email;lager.fel=null;skriv(NL,'moln');
         if(!s.metadata.fromCache&&!flyttat){flyttat=true;flytta().catch(e=>{lager.fel='Dagarna från enheten kunde inte laddas upp än.';console.error(e)})}
