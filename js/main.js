@@ -139,7 +139,7 @@ const halla=()=>{m.x=klam(-14,27.5,m.x);m.z=klam(-11,2.5,m.z);m.d=klam(6,K.aspec
 function vaxla(pa){if(pa===fri)return;fri=pa;hm=0;zooma(1/zm,0,0);$('kort').hidden=true;
   if(fri){Object.assign(m,{x:mal,z:K.aspect<1?-4.6:-2.6,d:K.aspect<1?25:17,v:0,h:K.aspect<1?.78:.9});halla();Object.assign(f,m);
     let sett=1;try{sett=localStorage.getItem('tradgarden.fri');localStorage.setItem('tradgarden.fri','1')}catch{}
-    if(!sett){$('kort').textContent=mobil?'Dra för att flytta dig och nyp för att zooma. Vrid eller dra med två fingrar för att se från ett annat håll.':'Svep med två fingrar eller dra för att flytta dig, nyp eller använd hjulet för att zooma. Håll in skift och dra för att se från ett annat håll.';$('kort').hidden=false;valt=null}}
+    if(!sett){$('kort').className=$('kort').style.transform='';$('kort').textContent=mobil?'Dra för att flytta dig och nyp för att zooma. Vrid eller dra med två fingrar för att se från ett annat håll.':'Svep med två fingrar eller dra för att flytta dig, nyp eller använd hjulet för att zooma. Håll in skift och dra för att se från ett annat håll.';$('kort').hidden=false;valt=null}}
   else{mal=cx=klam(...grans,f.x)}
   $('vy').textContent=fri?'Till verandan':'Uppifrån'}
 $('vy').onclick=()=>vaxla(!fri);
@@ -166,11 +166,15 @@ c.onpointerup=c.onpointercancel=slapp;c.oncontextmenu=e=>e.preventDefault();
   // Safari på dator har egna händelser för nyp. På telefonen sköter fingrarna det redan.
   let g=null;for(const t of['gesturestart','gesturechange','gestureend'])c.addEventListener(t,e=>{e.preventDefault();if(fingrar.size)return;if(t==='gesturechange'&&g){zoomma(e.scale/g.s,e.clientX,e.clientY);if(fri){m.v+=(e.rotation-g.r)*Math.PI/180;halla()}}g=t==='gestureend'?null:{s:e.scale,r:e.rotation}})}
 // Kortet hör till sin växt och försvinner när växten lämnar bilden.
-let valt=null;const vp=new T.Vector3(),foljKort=()=>{if(!valt||$('kort').hidden)return;vp.copy(valt.p).project(K);if(vp.z>1||Math.abs(vp.x)>1.04||Math.abs(vp.y)>1.04){$('kort').hidden=true;valt=null}};
+let valt=null;const vp=new T.Vector3(),foljKort=()=>{if(!valt||$('kort').hidden)return;K.updateMatrixWorld();vp.copy(valt.p).project(K);if(vp.z>1||Math.abs(vp.x)>1.04||Math.abs(vp.y)>1.04){$('kort').hidden=true;valt=null;return}
+  // Helst ovanför växten, annars under, och alltid mellan månaden och knapparna
+  const k=$('kort'),w=k.offsetWidth,h=k.offsetHeight,x=(vp.x+1)/2*innerWidth,y=(1-vp.y)/2*innerHeight,topp=$('manad').getBoundingClientRect().bottom+6,bott=$('logga').getBoundingClientRect().top-10-h;
+  const Y=y-22-h>=topp?y-22-h:y+26<=bott?y+26:Math.max(topp,Math.min(bott,y-22-h));k.style.transform=`translate(${Math.round(klam(12,Math.max(12,innerWidth-w-12),x-w/2))}px,${Math.round(Y)}px)`};
+$('kort').onclick=e=>{if(!e.target.closest('.bilder')){$('kort').hidden=true;valt=null}}; // det kan ligga över en annan växt
 function tryck(x,y){let b=null,bd=34;const p=new T.Vector3();for(const q of val){p.copy(q.p).project(K);if(p.z>1)continue;const d=Math.hypot((p.x+1)/2*innerWidth-x,(1-p.y)/2*innerHeight-y);if(d<bd){bd=d;b=q}}
-  const k=$('kort');k.hidden=!b;valt=b;if(!b)return;const d=new Date(b.dag+'T12:00'),V=VANOR[b.v],sm=document.createElement('small');
+  const k=$('kort');k.hidden=!b;valt=b;if(!b)return;k.className='vid';const d=new Date(b.dag+'T12:00'),V=VANOR[b.v],sm=document.createElement('small');
   sm.textContent=(b.gammal?`Ett minne, ${b.gammal} · `:'')+d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',...(b.gammal?{year:'numeric'}:{})});
-  k.scrollTop=0;k.replaceChildren(sm,b.v==='tack'?b.text||'':V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn+(b.v==='flippa'&&b.m>=2?', helt pass':''));if(b.foton?.length)k.append(bildrad(b.foton))}
+  k.scrollTop=0;k.replaceChildren(sm,b.v==='tack'?b.text||'':V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn+(b.v==='flippa'&&b.m>=2?', helt pass':''));if(b.foton?.length)k.append(bildrad(b.foton));foljKort()}
 function byt(d){man+=d;if(man<1){man=12;ar--}if(man>12){man=1;ar++}bygg()}
 $('forra').onclick=()=>byt(-1);$('nasta').onclick=()=>byt(1);
 addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(!['BUTTON','INPUT'].includes(e.target.tagName)){const h=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,l=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;const k=e.key==='+'?1.2:e.key==='-'?1/1.2:1;if(!fri){mal+=h*2/zm;hm+=l*.2*vidd/zm;zooma(k,0,0)}else if(h||l)dra(-h*110,l*110);else if(k!==1){m.d/=k;halla()}}});

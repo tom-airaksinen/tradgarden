@@ -13,6 +13,7 @@ button:focus-visible{outline:2px solid #fbf8ef;border-radius:6px}
 #horn button{font-size:14px;padding:0 11px;opacity:.72}
 #horn button[aria-current=true]{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 #kort{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 106px);transform:translateX(-50%);width:max-content;max-width:min(88vw,380px);background:#f6f0df;color:#2b2a24;padding:13px 18px;border-radius:3px;box-shadow:0 6px 30px #0006;font-size:16px;line-height:1.45}
+#kort.vid{left:0;top:0;bottom:auto!important}
 #kort small{display:block;font-size:13px;color:#6b6655;margin-bottom:2px}
 body::before{content:'';position:fixed;inset:0 0 auto;height:120px;background:linear-gradient(#0f1812a6,#0f181200);pointer-events:none;z-index:1}
 header,#pahittat,#horn,#kort{z-index:2}
@@ -108,3 +109,5 @@ html:not(.tangent) :is(button,summary,svg,dialog,.vaxel,.dagval div):is(:focus-v
 /* På dator öppnas rutorna intill sina knappar */
 @media(min-width:700px) and (min-height:501px){#meny{margin:calc(max(14px,env(safe-area-inset-top)) + 50px) max(16px,env(safe-area-inset-right)) auto auto;max-height:calc(100dvh - 84px)}#tid{left:max(16px,env(safe-area-inset-left));transform:none;top:calc(max(14px,env(safe-area-inset-top)) + 50px)}#logg{margin:auto max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) auto;max-height:calc(100dvh - 32px)}#meny::backdrop,#logg::backdrop{background:#10181233}}
 #l-gjort button:last-child:nth-child(odd){grid-column:1/-1}
+
+#version{margin-top:14px;text-align:center}#version p{font-size:14px;color:#6b6655}
