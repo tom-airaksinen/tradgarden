@@ -199,6 +199,7 @@ class Water extends Mesh {
 			fog: fog
 		} );
 
+		scope.renderTarget = renderTarget; // tillagt i Trädgården: skarpare spegling vid zoom, se mark.js
 		material.uniforms[ 'mirrorSampler' ].value = renderTarget.texture;
 		material.uniforms[ 'textureMatrix' ].value = textureMatrix;
 		material.uniforms[ 'alpha' ].value = alpha;

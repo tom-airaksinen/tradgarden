@@ -142,8 +142,12 @@ export function vatten(sas,mobil){if(!sas.is&&oppet)return oppet;
   o.material.uniforms.size.value=2.2;
   // Speglingen har en fast ljusgrå grundton i three.js; på natten måste den dämpas.
   o.material.uniforms.natt={value:1};const fs=o.material.fragmentShader;
-  if(!fs.includes('vec3 outgoingLight = albedo;'))throw Error('Water.js har ändrats');
-  o.material.fragmentShader='uniform float natt;\n'+fs.replace('vec3 outgoingLight = albedo;','vec3 outgoingLight = albedo*natt;');o.rotation.x=-Math.PI/2;o.position.set(-69,-.12,-50);o.userData.behall=1;return oppet=o}
+  // Två av vågorna är längre än hela trädgården. De krusar inget utan skjuter hela spegelbilden i sidled, bort från stegen och stolparna.
+  // Kortare vågor i stället, och mest rörelse på höjden, som i riktigt vatten.
+  o.material.fragmentShader=[['vec3 outgoingLight = albedo;','vec3 outgoingLight = albedo*natt;'],['uv / vec2( 8907.0, 9803.0 )','uv / vec2( 47.0, 53.0 )'],['uv / vec2( 1091.0, 1027.0 )','uv / vec2( 61.0, 67.0 )'],['* distortionScale;','* distortionScale * vec2(.22,.42);']]
+    .reduce((f,[a,b])=>{if(!f.includes(a))throw Error('Water.js har ändrats');return f.replace(a,b)},'uniform float natt;\n'+fs);
+  // Mjuka kanter, och fler bildpunkter när man zoomar in
+  o.renderTarget.samples=4;const bas=mobil?576:768;let skarp=false;o.userData.zoom=z=>{const v=skarp?z>1.3:z>1.7;if(v!==skarp){skarp=v;const n=v?bas*2:bas;o.renderTarget.setSize(n,n)}};o.rotation.x=-Math.PI/2;o.position.set(-69,-.12,-50);o.userData.behall=1;return oppet=o}
 export function brygga(){
   const G=new T.Group(),s=slump('brygga'),b=BRYGGA,tr=new T.Color(0x857868),P0=b.l-3.2; // sista tre metrarna är en bredare plattform
   const add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);G.add(o);return o},st=new T.MeshStandardMaterial({color:0x5d5245,roughness:1}),jarn=new T.MeshStandardMaterial({color:0x2b2f31,metalness:.4,roughness:.5}),rf=new T.MeshStandardMaterial({color:0xb4babd,metalness:.55,roughness:.4});
@@ -156,7 +160,7 @@ export function brygga(){
   const S0=P0+.75,S1=S0+.85; // öppningen vid badstegen
   racke([[.7,-.68],[P0,-.68],[P0,-1.22],[b.l-.1,-1.22],[b.l-.1,1.22],[S1,1.22]]);racke([[.7,.68],[P0,.68],[P0,1.22],[S0,1.22]]);
   for(const q of[S0+.17,S1-.17]){const k=new T.CatmullRomCurve3([[.02,.85],[.55,.88],[.74,1.02],[.7,1.2],[.45,1.3],[0,1.33],[-1,1.38]].map(a=>new T.Vector3(q,b.y+a[0],a[1])));add(new T.TubeGeometry(k,44,.026,8),rf,0,0,0)}
-  for(let i=0;i<4;i++)add(new T.BoxGeometry(S1-S0-.34,.03,.09),rf,(S0+S1)/2,b.y-.12-i*.24,1.33+i*.012);
+  for(let i=0;i<4;i++)add(new T.BoxGeometry(S1-S0-.34,.036,.115),new T.MeshStandardMaterial({color:new T.Color(0x857868).multiplyScalar(.85+.2*s()),roughness:.95}),(S0+S1)/2,b.y-.12-i*.24,1.33+i*.012);
   // Bänken: ett tätt block klätt med ribbor på alla sidor
   const bx=b.l-1.5,bz=-.87,karna=new T.MeshStandardMaterial({color:0x2e2822,roughness:1});add(new T.BoxGeometry(2.02,.43,.42),karna,bx,b.y+.235,bz);
   for(let i=0;i<4;i++)add(new T.BoxGeometry(2.12,.035,.112),st,bx,b.y+.467,bz-.18+i*.12);
