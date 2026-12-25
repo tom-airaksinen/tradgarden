@@ -87,10 +87,11 @@ export default { async fetch(req, env) {
     const ratt = await env.KV.get('nyckel');
     if (!ratt || !bevis || await hash(bevis) !== ratt) return svar('Nyckeln stämmer inte. Skapa en ny i Trädgården.', 403);
     const t = await req.text(); if (t.length > 3e6) return svar('För mycket data', 413);
-    let nya, hist; try { const b = JSON.parse(t); hist = b.fran !== undefined; nya = rakna(b); } catch (e) { return svar('Trädgården kunde inte läsa det. ' + (e instanceof SyntaxError ? 'Ogiltig JSON.' : e.message), 400); }
+    let nya, hist, b; try { b = JSON.parse(t); hist = b.fran !== undefined; nya = rakna(b); } catch (e) { return svar('Trädgården kunde inte läsa det. ' + (e instanceof SyntaxError ? 'Ogiltig JSON.' : e.message), 400); }
     const idag = Object.keys(nya)[0];
     for (const d in nya) if (Object.keys(nya[d]).length) { const f = await env.KV.get('dag:' + d, 'json') || {}, n = { ...f, ...nya[d] }; if (JSON.stringify(n) !== JSON.stringify(f)) await env.KV.put('dag:' + d, JSON.stringify(n), { expirationTtl: TTL }); }
-    if (hist) { const k = v => Object.values(nya).filter(d => d[v]).length; return svar(`Historik till trädgården: sömn ${k('somn')} nätter, motion ${k('traning')} dagar, Andas ${k('andas')} dagar`); }
+    if (hist) { const k = v => Object.values(nya).filter(d => d[v]).length; const l = []; // bara det som den här omgången gällde
+      if ('somnStart' in b) l.push(`sömn ${k('somn')} nätter`); if ('motionStart' in b) l.push(`motion ${k('traning')} dagar`); if ('andasStart' in b) l.push(`Andas ${k('andas')} dagar`); return svar('Historik till trädgården: ' + l.join(', ')); }
     const n = nya[idag], l = []; if (n.somn) l.push(`sömn ${String(n.somn).replace('.', ',')} tim`); if (n.traning) l.push(`motion ${n.traning} min`); if (n.andas) l.push('Andas');
     return svar(l.length ? 'Till trädgården i dag: ' + l.join(', ') : 'Inget nytt i Hälsa i dag.');
   }
