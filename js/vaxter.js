@@ -91,6 +91,16 @@ export class Vaxter{
   buske(x,y,z,r,sas,m,fro){const s=slump(fro),f=new T.Color(),h=m===10;for(let i=0;i<Math.round(520*r);i++){const a=s()*6.3,u=s(),k=Math.sqrt(1-u*u),b=1+.12*Math.sin(a*3+fro.length);const v=V(Math.cos(a)*k*r*b,u*r*.72,Math.sin(a)*k*r*b);
       if(sas.azalea&&s()<.42){f.set(sas.azalea).offsetHSL((s()-.5)*.03,0,(s()-.4)*.16);this.l('blom',V(x,y,z).add(v),v.clone().normalize().add(V(0,.3,0)),.13,f)}
       else{h?f.setHSL(.99+s()*.06,.7,.32+s()*.12):f.setHSL(m<4||m>10?.24:.28,m<4||m>10?.28:.4,.2+s()*.15);this.l('lov',V(x,y,z).add(v),v.clone().normalize().add(V(0,.35,0)),.14,f)}}}
+  // Hängande grenar från ett träd bakom muren, in över gruset, som körsbärsträdet i Ryōan-ji
+  hang(x,y,z,lage,fro){const s=slump(fro),f=new T.Color(),bark=0x7d675d;
+    for(const[dx,dz,upp,l]of[[-1.8,3.25,.8,1],[-.45,3.7,1,1.1],[.75,3.35,.85,.9],[1.9,3.45,.75,1]]){const pt=[];for(let i=0;i<=12;i++){const t=i/12;pt.push(V(x+dx*t+Math.sin(t*7+dx)*.09,y+upp*Math.sin(t*2.35)*1.15-t*t*.35+Math.sin(t*11+dx*3)*.035,z+dz*t))}
+      this.ved.dra(pt,t=>.042*(1-.8*t)+.006,bark,7);
+      for(let i=4;i<=12;i++)for(let k=0;k<(i>9?7:i>7?5:2);k++){const p=pt[i],a=s()*6.3,ut=.12+s()*.4,n=.45+s()*.75*l*(i/12),q=[];for(let j=0;j<=6;j++){const t=j/6;q.push(V(p.x+Math.cos(a)*ut*Math.sqrt(t),p.y+.1*Math.sin(t*3)-n*t*t,p.z+Math.sin(a)*ut*Math.sqrt(t)))}
+        // Inget kvistverk genom murens tak
+        if(q.some(v=>v.z<-4.75&&v.y<1.86))continue;this.ved.dra(q,t=>.0075*(1-.7*t)+.002,bark,4);if(lage==='k')continue;
+        const m=lage==='u'?6:lage==='b'?15:10;for(let j=0;j<m;j++){const t=.12+s()*.9,v=q[Math.min(6,Math.floor(t*6))].clone().add(V((s()-.5)*.13,(s()-.5)*.12,(s()-.5)*.13));
+          lage==='b'?f.setHSL(.94,.6,.85+s()*.1):lage==='u'?f.setHSL(.22,.5,.42+s()*.12):lage==='h'?f.setHSL(.05+s()*.06,.8,.42+s()*.14):f.setHSL(.27+s()*.04,.45,.3+s()*.16);
+          this.l(lage==='b'?'blom':'lov',v,V((s()-.5),.4,.6),(lage==='b'?.17:.15)*(.8+s()*.5),f)}}}}
   bambu(x,y,z,fro){const s=slump(fro),h=2.1+s()*1.3,l=V((s()-.5)*.35,0,(s()-.5)*.25),pt=[],f=new T.Color();for(let i=0;i<=12;i++){const t=i/12;pt.push(V(x+l.x*t*t,y+h*t,z+l.z*t*t))}
     this.ved.dra(pt,t=>.026*(1-.55*t),0x7f9440,7);for(let i=1;i<12;i++)this.ved.dra([pt[i].clone().add(V(0,-.012,0)),pt[i].clone().add(V(0,.012,0))],()=>.031*(1-.55*i/12),0xa9b070,7);
     for(let i=0;i<52;i++){const t=.38+s()*.62,a=s()*6.3,r=.08+s()*.32,p=pt[Math.floor(t*12)].clone().add(V(Math.cos(a)*r,(s()-.6)*.18,Math.sin(a)*r));f.setHSL(.23+s()*.05,.5,.32+s()*.17);this.l('bambu',p,V(Math.cos(a),.45,Math.sin(a)+.5),.27,f)}}

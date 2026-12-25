@@ -5,6 +5,7 @@ import {sol} from './sol.js';
 import {VANOR,niva,pahittadManad,minnen} from './dagar.js';
 import {lager} from './lager.js';
 import {byggLogg,oppen,upptagen,startaNotiser} from './logg.js';
+import {kant,iKanten} from './kant.js';
 import {platsen,vaktaNytt} from './nytt.js';
 import {bildrad} from './bilder.js';
 import {byggLjus} from './ljus.js';
@@ -63,7 +64,7 @@ function bygg(){byggen++;
   // Det som alltid står
   const S1=(x,z,h,a,l,n,f)=>X.trad(x,M.hojd(x,z),z,h,a,l,n,f);
   S1(-5.9,-4.6,4.7,'korsbar',sas.korsbar,sas.korsbar==='b'?6800:4200,'gamla korsbaret');S1(-1.2,-6.4,4.1,'lonn',sas.lonn,3300,'gamla lonnen');
-  S1(8,-7.6,4.9,'korsbar',sas.korsbar,5200,'bakom muren');S1(13.4,-8.3,4.3,'lonn',sas.lonn,2400,'lonn bakom muren');S1(15.4+M.DX,-6.9,4.4,'lonn',sas.lonn,3300,'mosslonnen');S1(1.2,-7.7,2.7,'plommon',man===4?'b':sas.korsbar,1500,'plommon');
+  S1(8,-7.6,4.9,'korsbar',sas.korsbar,5200,'bakom muren');X.hang(8,2.05,-7.55,sas.korsbar,'over muren');rot.add(kant(X,M.hojd,sas,vinter));S1(13.4,-8.3,4.3,'lonn',sas.lonn,2400,'lonn bakom muren');S1(15.4+M.DX,-6.9,4.4,'lonn',sas.lonn,3300,'mosslonnen');S1(1.2,-7.7,2.7,'plommon',man===4?'b':sas.korsbar,1500,'plommon');
   X.tall(1.5,M.hojd(1.5,-9.6),-9.6,4.6,'tall ett');X.tall(16.8,0,-7.9,4.6,'tall tva');X.tall(4.2,0,-8.6,4.2,'tall tre');X.tall(21.6+M.DX,M.hojd(21.6+M.DX,-4.4),-4.4,2.5,'dammtall');X.tall(-7.1,M.hojd(-7.1,-7.6),-7.6,2.7,'strandtall');
   // Skogen bakom
   const s=slump('skog'),f=new T.Color();
@@ -74,7 +75,7 @@ function bygg(){byggen++;
     gron?f.setHSL(.29,.28,.1+s()*.1):sas.bjork==='h'?f.setHSL(.06+s()*.08,.55,.25+s()*.17):sas.bjork==='k'?f.setHSL(.08,.25,.18+s()*.08):f.setHSL(.24+s()*.05,.4,.17+s()*.14);X.l('lov',new T.Vector3(x+v.x,v.y,z+v.z),v.clone().normalize().add(new T.Vector3(0,.4,.3)),.3,f)}}
   if(sas.lov)for(let i=0;i<820;i++){const x=mix(-7,26,s()),z=mix(-10,1.5,s());if(x>M.GRUS.x0&&x<M.GRUS.x1&&z>M.GRUS.z0&&s()<.96)continue;f.setHSL(.015+s()*.09,.65,man===10?.38:.27);X.l('lonn',new T.Vector3(x,Math.max(-.095,M.hojd(x,z)+.03),z),new T.Vector3((s()-.5)*.4,1,(s()-.5)*.4),.15,f,1)}
   { // Gräs, tätt nära stigen och glesare bort
-    const g=new T.Color(sas.gras);for(let i=0;i<(mobil?21000:44000);i++){const x=mix(-8,17.6,s()),z=mix(2.6,-9.8,Math.pow(s(),1.25));if((x>M.GRUS.x0-.12&&z<M.GRUS.z1+.86&&z>M.GRUS.z0-.75)||M.STIG.some(q=>Math.hypot(x-q[0],z-q[1])<.4)||x<M.strandX(z)+.35||fbm(x*1.2+9,z*1.2)<.27)continue;f.copy(g).offsetHSL((s()-.5)*.03,.04,(s()-.4)*.13);X.langblad(x,M.hojd(x,z)-.01,z,.03+s()*.065,.005,.04*s(),s()*6.3,f)}}
+    const g=new T.Color(sas.gras);for(let i=0;i<(mobil?21000:44000);i++){const x=mix(-8,17.6,s()),z=mix(2.6,-9.8,Math.pow(s(),1.25));if((x>M.GRUS.x0-.12&&z<M.GRUS.z1+.86&&z>M.GRUS.z0-.75)||M.STIG.some(q=>Math.hypot(x-q[0],z-q[1])<.4)||x<M.strandX(z)+.35||iKanten(x,z)||fbm(x*1.2+9,z*1.2)<.27)continue;f.copy(g).offsetHSL((s()-.5)*.03,.04,(s()-.4)*.13);X.langblad(x,M.hojd(x,z)-.01,z,.03+s()*.065,.005,.04*s(),s()*6.3,f)}}
   // Dagarna
   const ring=[0,0,0,0,0],natter=[],vaten=[];
   for(const q of d){const i=q.n-1;let n;

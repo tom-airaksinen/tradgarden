@@ -101,7 +101,9 @@ export function grus(ringar){ // ringar[g] = antal krattade ringar runt grupp g
   const m=new T.Mesh(new T.PlaneGeometry(B,D),new T.MeshStandardMaterial({map:t,bumpMap:u,bumpScale:3.5,roughness:1}));
   m.rotation.x=-Math.PI/2;m.position.set((GRUS.x0+GRUS.x1)/2,.045,(GRUS.z0+GRUS.z1)/2);m.receiveShadow=true;G.add(m);
   const km=new T.MeshStandardMaterial({color:0x9a978d,roughness:1});
-  for(const[x,z,w,d]of[[(GRUS.x0+GRUS.x1)/2,GRUS.z1,B+.3,.2],[(GRUS.x0+GRUS.x1)/2,GRUS.z1+.72,B+.3,.2],[GRUS.x0,(GRUS.z0+GRUS.z1)/2,.16,D],[(GRUS.x0+GRUS.x1)/2,GRUS.z0-.16,B+.7,.34],[GRUS.x1+.2,GRUS.z0+1.7,.26,4.4],[GRUS.x1,(GRUS.z0+GRUS.z1)/2,.16,D]]){const k=new T.Mesh(new T.BoxGeometry(w,.14,d),km);k.position.set(x,.03,z);k.receiveShadow=true;G.add(k)}
+  for(const[x,z,w,d]of[[GRUS.x0,(GRUS.z0+GRUS.z1)/2,.16,D],[(GRUS.x0+GRUS.x1)/2,GRUS.z0-.16,B+.7,.34],[GRUS.x1+.2,GRUS.z0+1.7,.26,4.4],[GRUS.x1,(GRUS.z0+GRUS.z1)/2,.16,D]]){const k=new T.Mesh(new T.BoxGeometry(w,.14,d),km);k.position.set(x,.03,z);k.receiveShadow=true;G.add(k)}
+  // Kantstenen mot verandan ligger i block, inget riktigt likt det andra
+  for(const z of[GRUS.z1,GRUS.z1+.72])for(let x=GRUS.x0-.15;x<GRUS.x1+.1;){const w=Math.min(1.15+s()*.8,GRUS.x1+.15-x),k=new T.Mesh(new T.BoxGeometry(w-.014,.14,.2),new T.MeshStandardMaterial({color:new T.Color(0x9a978d).offsetHSL((s()-.5)*.03,(s()-.5)*.03,(s()-.5)*.11),roughness:1}));k.position.set(x+w/2,.03+(s()-.5)*.012,z+(s()-.5)*.008);k.receiveShadow=true;G.add(k);x+=w}
   STENAR.forEach((g,i)=>g.forEach((q,j)=>G.add(ryosten(q,`s${i}${j}`))));
   // Leran i muren har mörknat ojämnt, som i Ryōan-ji.
   const lc=document.createElement('canvas');lc.width=1024;lc.height=160;const l=lc.getContext('2d'),li=l.createImageData(1024,160);
@@ -119,7 +121,7 @@ export function grus(ringar){ // ringar[g] = antal krattade ringar runt grupp g
     q.traverse(o=>{o.castShadow=o.receiveShadow=true});q.position.set(x,0,z);q.rotation.y=ry;return q};
   G.add(mur((GRUS.x0+GRUS.x1)/2,GRUS.z0-.45,B+.9,0),mur(GRUS.x1+.45,GRUS.z0+1.7,4.6,Math.PI/2));
   {const n=700,o=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({roughness:.8}),n),d=new T.Object3D(),f=new T.Color();
-  for(let i=0;i<n;i++){const r=.035+s()*.035;d.position.set(mix(GRUS.x0,GRUS.x1,s()),.02+s()*.03,GRUS.z1+.13+s()*.46);d.scale.set(r*1.3,r*.7,r);d.rotation.set(s(),s()*6,s());d.updateMatrix();o.setMatrixAt(i,d.matrix);f.setHSL(.58,.04,.16+s()*.24);o.setColorAt(i,f)}o.receiveShadow=o.castShadow=true;G.add(o)}
+  for(let i=0;i<n;i++){const r=.035+s()*.035;d.position.set(mix(GRUS.x0,GRUS.x1,s()),.02+s()*.03,GRUS.z1+.13+s()*.46);d.scale.set(r*1.3,r*.7,r);d.rotation.set(s(),s()*6,s());d.updateMatrix();o.setMatrixAt(i,d.matrix);f.setHSL(.58,.05,.07+s()*.17);o.setColorAt(i,f)}o.receiveShadow=o.castShadow=true;G.add(o)}
   return G}
 // En enda vattenyta med tre delar: viken, dammen och vattnet bakom skogen. Då räcker en spegling.
 function yta(){const a=new T.PlaneGeometry(130,140);a.translate(0,-15,0);const b=new T.PlaneGeometry(10.5,11);b.translate(69+18.2+DX,-50+3.2,0);const e=new T.PlaneGeometry(66,78);e.translate(69+29,16,0);const g=new T.BufferGeometry(),n={position:3,normal:3,uv:2};
