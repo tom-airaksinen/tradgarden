@@ -19,19 +19,22 @@ function spara(q){status('Sparar…');const nr=spara.nr=(spara.nr||0)+1;
 function tomText(){if(!sparar)return;clearTimeout(sparar.t);const{d,v}=sparar;sparar=null;const f=dag;dag=d;spara({tack:v.trim()||null});dag=f}
 function visa(d){tomText();const idag=iso(new Date());dag=d>idag?idag:d;const q=lager.dag(dag);if($('l-datum').value!==dag)$('l-datum').value=dag;$('l-datum').max=idag;$('l-fram').disabled=dag>=idag;
   const g=iso(new Date(Date.now()-864e5));$('l-rubrik').textContent=dag===idag?'I dag':dag===g?'I går':new Date(dag+'T12:00').toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
-  $('l-tack').value=q.tack||'';for(const v in VANOR){const e=$('l-'+v);if(VANOR[v].enhet)e.value=q.habits[v]!=null?String(q.habits[v]).replace('.',','):'';else e.setAttribute('aria-pressed',!!q.habits[v])}$('l-fotoknapp').hidden=lager.lage!=='moln';visaBilder();status('')}
+  $('l-tack').value=q.tack||'';for(const v in VANOR){const e=$('l-'+v);if(VANOR[v].enhet)e.value=q.habits[v]!=null?String(q.habits[v]).replace('.',','):'';else e.setAttribute('aria-pressed',!!q.habits[v])}$('l-fotoknapp').hidden=lager.lage!=='moln';visaBilder();status('');vax()}
 function visaBilder(){const d=dag,l=lager.dag(d).foton;$('l-bilder').replaceChildren(...l.length?[bildrad(l,id=>{lager.taBortFoto(d,id).catch(()=>status('Kunde inte ta bort bilden. Prova igen.'));if(dag===d)visaBilder();status('Bilden är borttagen')})]:[])}
 async function laggBilder(filer){laddar++;try{await laggAlla(filer)}finally{laddar--}}
 async function laggAlla(filer){const d=dag;let fel=0,n=0;for(const f of filer){status(filer.length>1?`Lägger till bild ${++n} av ${filer.length}…`:'Lägger till bilden…');try{const{klar}=await lager.laggFoto(d,await krymp(f));klar.catch(()=>status('En bild kunde inte laddas upp. Prova igen.'));if(dag===d)visaBilder();if(navigator.onLine)await Promise.race([klar,new Promise(r=>setTimeout(r,15000))])}catch{fel++}}
   status(fel?`${fel===1?'En bild':fel+' bilder'} gick inte att lägga till.`:navigator.onLine?'Sparat':'Sparat här, laddas upp när du får nät')}
 const flytta=n=>{const d=new Date(dag+'T12:00');d.setDate(d.getDate()+n);visa(iso(d))};
-export function oppnaLogg(d){if(lager.lage==='demo'||lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());visa(d||iso(new Date()));$('logg').showModal()}
+// Fältet är alltid lika högt som texten. Rutan ligger still medan man skriver och följer med nedåt när texten når kanten.
+function vax(skriver){const t=$('l-tack'),L=$('logg');if(!L.open)return;const y=L.scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px';L.scrollTop=y;
+  if(skriver&&t.selectionEnd===t.value.length){const v=window.visualViewport,ner=t.getBoundingClientRect().bottom+12-Math.min(L.getBoundingClientRect().bottom,v?v.offsetTop+v.height:innerHeight);if(ner>0)L.scrollTop+=ner}}
+export function oppnaLogg(d){if(lager.lage==='demo'||lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());visa(d||iso(new Date()));$('logg').showModal();vax()}
 export function byggLogg(klar){klarCb=klar;
   const rad=$('l-vanor');for(const v in VANOR){const V=VANOR[v];if(!V.enhet){const b=el('button',{type:'button',id:'l-'+v,className:'val',textContent:V.namn});b.setAttribute('aria-pressed','false');b.onclick=()=>{const p=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',p);spara({[v]:p?1:null})};$('l-gjort').append(b);continue}
     const i=el('input',{id:'l-'+v,type:'text',inputMode:v==='somn'?'decimal':'numeric',autocomplete:'off',placeholder:'–'});
     i.onchange=()=>{const t=i.value.trim().replace(',','.'),n=t===''?null:Number(t);if(n!==null&&(!Number.isFinite(n)||n<0||n>MAX[v])){status(`${V.namn}: skriv ett tal mellan 0 och ${MAX[v]}.`);return}spara({[v]:n?Math.round(n*10)/10:null})};
     rad.append(el('label',{htmlFor:'l-'+v},el('span',{textContent:V.namn}),i,el('small',{textContent:V.enhet==='minuter'?'min':'tim'})))}
-  $('l-tack').oninput=()=>{clearTimeout(sparar?.t);status('');sparar={d:dag,v:$('l-tack').value,t:setTimeout(tomText,900)}};$('l-tack').onblur=tomText;
+  $('l-tack').oninput=()=>{vax(true);clearTimeout(sparar?.t);status('');sparar={d:dag,v:$('l-tack').value,t:setTimeout(tomText,900)}};$('l-tack').onblur=tomText;addEventListener('resize',()=>vax());
   addEventListener('pagehide',tomText);document.addEventListener('visibilitychange',()=>document.hidden&&tomText());
   $('l-bak').onclick=()=>flytta(-1);$('l-fram').onclick=()=>flytta(1);const vald=()=>{const v=$('l-datum').value;if(v&&v!==dag)visa(v);else if(!v&&matchMedia('(pointer:coarse)').matches)visa(iso(new Date()))}; // tomt = iPhonens Reset: tillbaka till i dag
   for(const h of['input','change','blur'])$('l-datum').addEventListener(h,vald);

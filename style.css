@@ -40,7 +40,7 @@ dialog h2{font-size:20px;font-weight:500}
 .dagval div:focus-within{outline:2px solid #4a6628;border-radius:4px}
 dialog label{font-size:15px}
 textarea,dialog input{font:inherit;font-size:17px;color:inherit;background:#fffdf5;border:1px solid #cfc6ab;border-radius:3px;padding:9px 11px;width:100%}
-textarea{display:block;min-height:84px;resize:vertical;line-height:1.45;margin:6px 0 14px}
+textarea{display:block;min-height:112px;resize:none;overflow:hidden;line-height:1.45;margin:6px 0 14px}
 #l-gjort{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .val,.knapp{border:1px solid #b9b092;border-radius:3px;padding:8px 14px}
 .val{flex:1}.val[aria-pressed=true]{background:#4a6628;border-color:#4a6628;color:#fdfaf0}
