@@ -89,29 +89,30 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
   const eget=(q,v,x,y,z)=>{const k=q.date+v;if(!nya.has(k))return X;const hog=mycket&&!egna.has(k),plats=Math.floor(x/4);if(hog&&hogar.has(plats))return hogar.get(plats);const N=new Vaxter();N.hojd=M.hojd;if(hog)hogar.set(plats,N);vx.push(hog?{N,v,x:plats*4+2,y:0,z:0,hog}:{N,v,x,y,z,tur:tur(q,v)});return N};
   const pa=(q,v,x,y,z)=>val.push({p:new T.Vector3(x,y,z),dag:q.date,v,m:q.habits[v],text:q.text,foton:q.foton,gammal:q.gammal});
   // Det som alltid står
+  const lage=a=>sas.kvar?'n':sas[a];
   const S1=(x,z,h,a,l,n,f)=>X.trad(x,M.hojd(x,z),z,h,a,l,n,f);
-  S1(-5.9,-4.6,4.7,'korsbar',sas.korsbar,sas.korsbar==='b'?6800:4200,'gamla korsbaret');S1(-1.2,-6.4,4.1,'lonn',sas.lonn,3300,'gamla lonnen');
-  S1(8,-7.6,4.9,'korsbar',sas.korsbar,5200,'bakom muren');X.hang(8,2.05,-7.55,sas.korsbar,'over muren');rot.add(kant(X,M.hojd,sas,vinter));S1(13.4,-8.3,4.3,'lonn',sas.lonn,2400,'lonn bakom muren');S1(15.4+M.DX,-6.9,4.4,'lonn',sas.lonn,3300,'mosslonnen');S1(1.2,-7.7,2.7,'plommon',man===4?'b':sas.korsbar,1500,'plommon');
+  S1(-5.9,-4.6,4.7,'korsbar',lage('korsbar'),sas.korsbar==='b'?6800:4200,'gamla korsbaret');S1(-1.2,-6.4,4.1,'lonn',lage('lonn'),3300,'gamla lonnen');
+  S1(8,-7.6,4.9,'korsbar',lage('korsbar'),5200,'bakom muren');X.hang(8,2.05,-7.55,lage('korsbar'),'over muren');rot.add(kant(X,M.hojd,sas,vinter));S1(13.4,-8.3,4.3,'lonn',lage('lonn'),2400,'lonn bakom muren');S1(15.4+M.DX,-6.9,4.4,'lonn',lage('lonn'),3300,'mosslonnen');S1(1.2,-7.7,2.7,'plommon',man===4?'b':lage('korsbar'),1500,'plommon');
   X.tall(1.5,M.hojd(1.5,-9.6),-9.6,4.6,'tall ett');X.tall(16.8,0,-7.9,4.6,'tall tva');X.tall(4.2,0,-8.6,4.2,'tall tre');X.tall(21.6+M.DX,M.hojd(21.6+M.DX,-4.4),-4.4,2.5,'dammtall');X.tall(-7.1,M.hojd(-7.1,-7.6),-7.6,2.7,'strandtall');
   // Skogen bakom
   const s=slump('skog'),f=new T.Color();
   for(const[x,z,h]of[[14.7,-8.9,14],[16.9,-8.4,14],[20.9,-6.9,14],[22.2,-.6,13],[13.9,-2.9,13]])X.stam(x+M.DX,M.hojd(x+M.DX,z),z,h,'stam'+x);
-  for(let i=0;i<66;i++){const x=-7.5+i*.62+s()*.5,z=-12.6-s()*5,h=(5+s()*3.2)*(.75+.35*fbm(x*.25,3));i%5<3?X.furu(x,0,z,h,'f'+i):X.bjork(x,0,z,h*.92,sas.bjork,'b'+i)}
+  for(let i=0;i<66;i++){const x=-7.5+i*.62+s()*.5,z=-12.6-s()*5,h=(5+s()*3.2)*(.75+.35*fbm(x*.25,3));i%5<3?X.furu(x,0,z,h,'f'+i):X.bjork(x,0,z,h*.92,lage('bjork'),'b'+i)}
   // Sly och buskar under träden
   for(let i=0;i<73;i++){const x=-7+i*.56+s()*.4,z=-11.4-s()*2.2,r=.7+s()*.8,gron=i%3===0;for(let k=0;k<(sas.bjork==='k'&&!gron?26:85);k++){const a=s()*6.3,u=s(),v=new T.Vector3(Math.cos(a)*r*Math.sqrt(1-u*u),u*r*1.25,Math.sin(a)*r*Math.sqrt(1-u*u));
-    gron?f.setHSL(.29,.28,.1+s()*.1):sas.bjork==='h'||sas.bjork==='s'&&s()<.16?f.setHSL(.06+s()*.08,.55,.25+s()*.17):sas.bjork==='k'?f.setHSL(.08,.25,.18+s()*.08):f.setHSL(.24+s()*.05,.4,.17+s()*.14);X.l('lov',new T.Vector3(x+v.x,v.y,z+v.z),v.clone().normalize().add(new T.Vector3(0,.4,.3)),.3,f)}}
+    gron?f.setHSL(.29,.28,.1+s()*.1):sas.bjork==='h'||sas.bjork==='s'&&s()<.16?f.setHSL(.06+s()*.08,.55,.25+s()*.17):sas.kvar&&i%4===1&&k%5<3?f.setHSL(.03+s()*.09,.7,.3+s()*.16):sas.bjork==='k'?f.setHSL(.08,.25,.18+s()*.08):f.setHSL(.24+s()*.05,.4,.17+s()*.14);X.l('lov',new T.Vector3(x+v.x,v.y,z+v.z),v.clone().normalize().add(new T.Vector3(0,.4,.3)),.3,f)}}
   // Brynet öster om mossan: riktiga träd och sly innan skogen blir en kuliss. Glesast närmast dammen.
-  {const s=slump('brynet');for(let i=0;i<19;i++){const x=28.8+(i%4)*1.55+s()*.9,z=-11.6+i*.74+s()*.8,y=M.hojd(x,z)-.05,h=(5+s()*3)*(.8+.05*(i%4));i%5===1||i%5===3?X.bjork(x,y,z,h*.92,sas.bjork,'bryn'+i):X.furu(x,y,z,h,'bryn'+i)}
-    S1(28.3,-7.6,3.6,'lonn',sas.lonn,1700,'brynlonn');S1(29.3,-1.1,3.1,'lonn',sas.lonn,1300,'brynlonn tva');X.tall(28.6,M.hojd(28.6,1.7),1.7,2.3,'bryntall');
+  {const s=slump('brynet');for(let i=0;i<19;i++){const x=28.8+(i%4)*1.55+s()*.9,z=-11.6+i*.74+s()*.8,y=M.hojd(x,z)-.05,h=(5+s()*3)*(.8+.05*(i%4));i%5===1||i%5===3?X.bjork(x,y,z,h*.92,lage('bjork'),'bryn'+i):X.furu(x,y,z,h,'bryn'+i)}
+    S1(28.3,-7.6,3.6,'lonn',lage('lonn'),1700,'brynlonn');S1(29.3,-1.1,3.1,'lonn',lage('lonn'),1300,'brynlonn tva');X.tall(28.6,M.hojd(28.6,1.7),1.7,2.3,'bryntall');
     const f=new T.Color();for(let i=0;i<30;i++){const x=28.8+s()*5.4,z=-12+s()*11.5,r=.5+s()*.75,y=M.hojd(x,z),gron=i%3===0;for(let k=0;k<(sas.bjork==='k'&&!gron?24:62);k++){const a=s()*6.3,u=s(),v=new T.Vector3(Math.cos(a)*r*Math.sqrt(1-u*u),u*r*1.2,Math.sin(a)*r*Math.sqrt(1-u*u));
-      gron?f.setHSL(.29,.28,.1+s()*.1):sas.bjork==='h'||sas.bjork==='s'&&s()<.16?f.setHSL(.06+s()*.08,.55,.25+s()*.17):sas.bjork==='k'?f.setHSL(.08,.25,.18+s()*.08):f.setHSL(.24+s()*.05,.4,.17+s()*.14);X.l('lov',new T.Vector3(x+v.x,y+v.y,z+v.z),v.clone().normalize().add(new T.Vector3(0,.4,.3)),.3,f)}}}
+      gron?f.setHSL(.29,.28,.1+s()*.1):sas.bjork==='h'||sas.bjork==='s'&&s()<.16?f.setHSL(.06+s()*.08,.55,.25+s()*.17):sas.kvar&&i%4===1&&k%5<3?f.setHSL(.03+s()*.09,.7,.3+s()*.16):sas.bjork==='k'?f.setHSL(.08,.25,.18+s()*.08):f.setHSL(.24+s()*.05,.4,.17+s()*.14);X.l('lov',new T.Vector3(x+v.x,y+v.y,z+v.z),v.clone().normalize().add(new T.Vector3(0,.4,.3)),.3,f)}}}
   if(sas.lov)for(let i=0;i<820*sas.lov;i++){const x=mix(-7,26,s()),z=mix(-10,1.5,s());if(x>M.GRUS.x0&&x<M.GRUS.x1&&z>M.GRUS.z0&&s()<.96)continue;f.setHSL(.015+s()*.09,.65,man===10?.38:.27);X.l('lonn',new T.Vector3(x,Math.max(-.095,M.hojd(x,z)+.03),z),new T.Vector3((s()-.5)*.4,1,(s()-.5)*.4),.15,f,1)}
   { // Gräs, tätt nära stigen och glesare bort
     const g=new T.Color(sas.gras);for(let i=0;i<(mobil?21000:44000);i++){const x=mix(-8,17.6,s()),z=mix(2.6,-9.8,Math.pow(s(),1.25));if((x>M.GRUS.x0-.12&&z<M.GRUS.z1+.86&&z>M.GRUS.z0-.75)||M.STIG.some(q=>Math.hypot(x-q[0],z-q[1])<.4)||x<M.strandX(z)+.35||iKanten(x,z)||fbm(x*1.2+9,z*1.2)<.27)continue;f.copy(g).offsetHSL((s()-.5)*.03,.04,(s()-.4)*.13);X.langblad(x,M.hojd(x,z)-.01,z,.03+s()*.065,.005,.04*s(),s()*6.3,f)}}
   // Dagarna
   const ring=[0,0,0,0,0],natter=[],vaten=[];
   for(const q of d){const i=q.n-1;let n;
-    if(n=nm(q,'traning')){if(n===2){const p=pTrad[i],y=M.hojd(p.x,p.z),h=1.7+slump(q.date)()*.8,a=['korsbar','lonn','tall'][q.n%3],X=eget(q,'traning',p.x,y,p.z);a==='tall'?X.tall(p.x,y,p.z,h,'t'+q.date):X.trad(p.x,y,p.z,h,a,sas[a],a==='korsbar'?620:480,'t'+q.date);pa(q,'traning',p.x,y+h*.6,p.z)}
+    if(n=nm(q,'traning')){if(n===2){const p=pTrad[i],y=M.hojd(p.x,p.z),h=1.7+slump(q.date)()*.8,a=['korsbar','lonn','tall'][q.n%3],X=eget(q,'traning',p.x,y,p.z);a==='tall'?X.tall(p.x,y,p.z,h,'t'+q.date):X.trad(p.x,y,p.z,h,a,lage(a),a==='korsbar'?620:480,'t'+q.date);pa(q,'traning',p.x,y+h*.6,p.z)}
       else{const p=pBusk[i],y=M.hojd(p.x,p.z);eget(q,'traning',p.x,y-.03,p.z).buske(p.x,y-.03,p.z,.3+slump(q.date)()*.13,sas,man,'b'+q.date);pa(q,'traning',p.x,y+.2,p.z)}}
     if(nm(q,'lasning')){const p=pBambu[i];eget(q,'lasning',p.x,M.hojd(p.x,p.z),p.z).bambu(p.x,M.hojd(p.x,p.z),p.z,'s'+q.date);pa(q,'lasning',p.x,1.6,p.z)}
     if(nm(q,'situps')){const p=pStrand[i],y=Math.max(-.13,M.hojd(p.x,p.z));eget(q,'situps',p.x,y,p.z).strand(p.x,y,p.z,sas.strand,false,'l'+q.date,vinter);pa(q,'situps',p.x,y+.4,p.z)}

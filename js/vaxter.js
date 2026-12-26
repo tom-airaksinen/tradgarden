@@ -36,6 +36,10 @@ function svaj(m,kraft){m.onBeforeCompile=s=>{
   mvPosition.x+=vv*uS*${kraft}*max(mvPosition.y,0.);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`)}}
 // Sensommar: hösten kommer gren för gren, tidigast i lönnarnas toppar. Ger 'h' eller 'l' för ett enskilt löv.
 const tidig=(q,s,grans,topp=0)=>fbm(q.x*.8+q.z*.6+7,q.y*.8+q.z*.3+3)+topp+(s()-.5)*.22>grans?'h':'l';
+// November: de flesta träd är kala, men en del har kvar löv på några grenar. Ger hur mycket just det trädet har kvar.
+const kvar=fro=>{const v=slump('kvar '+fro)();return v<.4?0:.31+v*.19};
+const sitter=(q,s,del)=>del>0&&fbm(q.x*1.1+q.z*.7+3,q.y*1.2+q.z*.4+11)+(s()-.5)*.16<del;
+const novlov=(f,s)=>{const v=s();return v<.45?f.setHSL(.025+s()*.03,.82,.5+s()*.12):v<.85?f.setHSL(.065+s()*.045,.85,.48+s()*.1):f.setHSL(.13+s()*.04,.5,.42+s()*.1)};
 export class Vaxter{
   constructor(){this.ved=new Ror();this.lov={};this.blad=[]}
   // Kort med normal utåt från kronan: ger volym i ljuset.
@@ -62,14 +66,16 @@ export class Vaxter{
     // Lönnen får flera krökta stammar från roten.
     if(art==='lonn'){const a0=s()*6;for(let i=0;i<(stor?3:2);i++){const a=a0+i*2.1;this.gren(V(x+Math.cos(a)*h*.02,y-.08,z+Math.sin(a)*h*.02),V(Math.cos(a)*.62,1,Math.sin(a)*.5).normalize(),h*.4,h*(stor?.024:.016),stor?3:2,o,s,spets)}}
     else this.gren(V(x,y-.08,z),V((s()-.5)*.5,1,(s()-.5)*.3).normalize(),h*.36,h*(stor?.034:.02),stor?4:3,o,s,spets);
-    if(lage==='k')return;
+    const del=lage==='n'?kvar(fro):0;if(lage==='k'||lage==='n'&&!del)return;
     const mitt=V(0,0,0);spets.forEach(p=>mitt.add(p));mitt.multiplyScalar(1/spets.length);
     const typ=lage==='b'?'blom':art==='lonn'?'lonn':'lov',f=new T.Color(),st=stor?.3:.2,spr=h*.075;
     const n=lage==='u'?antal*.35:antal,topp=Math.max(...spets.map(p=>p.y)),bot=Math.min(...spets.map(p=>p.y));
     for(let i=0;i<n;i++){const q=spets[Math.floor(s()*spets.length)].clone().add(V((s()-.5)*spr*2,(s()-.5)*spr*(art==='lonn'?.55:1),(s()-.5)*spr*2));
       const N=q.clone().sub(mitt).normalize().multiplyScalar(.8).add(V(0,.55,.25));
+      if(lage==='n'&&!sitter(q,s,del))continue;
       const u=lage==='s'?tidig(q,s,art==='lonn'?.72:.68,art==='lonn'?.2*(q.y-bot)/(topp-bot):0):lage;
-      if(lage==='b')art==='plommon'?f.setHSL(.94,.75,.58+s()*.14):f.setHSL(.95,.55,.88+s()*.09);
+      if(lage==='n')novlov(f,s);
+      else if(lage==='b')art==='plommon'?f.setHSL(.94,.75,.58+s()*.14):f.setHSL(.95,.55,.88+s()*.09);
       else if(lage==='u')f.setHSL(art==='lonn'?.03+s()*.03:.22,.5,.42+s()*.12);
       else if(u==='h')art==='lonn'?f.setHSL(mix(.068,.005,Math.min(1,Math.max(0,(q.y-bot)/(topp-bot)+(s()-.5)*.5)))+s()*.015,.88,.38+s()*.15):art==='korsbar'?f.setHSL(.05+s()*.06,.8,.42+s()*.14):f.setHSL(.12+s()*.03,.8,.45+s()*.12);
       else f.setHSL(art==='lonn'?.26+s()*.03:.27+s()*.04,.45,.3+s()*.16);
@@ -83,9 +89,9 @@ export class Vaxter{
     this.ved.dra(pt,t=>.19*(1+.9*Math.exp(-t*30))*(1-.35*t)*(1+.1*Math.sin(t*37+x)),0xb3a792,12);
     for(let i=0;i<5;i++){const a=i*1.26+s()*.6,L=.4+s()*.45;this.ved.dra([V(x,y+.2,z),V(x+Math.cos(a)*L*.5,y+.07,z+Math.sin(a)*L*.5),V(x+Math.cos(a)*L,y-.05,z+Math.sin(a)*L)],t=>.075*(1-.7*t),0x7d7460,6)}
     for(let i=0;i<3;i++){const j=5+i*2,a=s()*6.3,L=.8+s();this.ved.dra([pt[j],pt[j].clone().add(V(Math.cos(a)*L*.5,.3,Math.sin(a)*L*.4)),pt[j].clone().add(V(Math.cos(a)*L,.9,Math.sin(a)*L*.7))],t=>.05*(1-.7*t),0x8f8474,5)}}
-  bjork(x,y,z,h,lage,fro){const s=slump(fro),pt=[],f=new T.Color(),lx=(s()-.5)*.8;for(let i=0;i<=8;i++)pt.push(V(x+lx*(i/8)**2+Math.sin(i+lx)*.05,y+h*i/8,z));this.ved.dra(pt,t=>.085*(1-.85*t)+.008,0xd6d2c8,7);
+  bjork(x,y,z,h,lage,fro){const s=slump(fro),del=lage==='n'?kvar(fro):0,pt=[],f=new T.Color(),lx=(s()-.5)*.8;for(let i=0;i<=8;i++)pt.push(V(x+lx*(i/8)**2+Math.sin(i+lx)*.05,y+h*i/8,z));this.ved.dra(pt,t=>.085*(1-.85*t)+.008,0xd6d2c8,7);
     for(let i=0;i<20;i++){const t=.3+.68*i/20,p=pt[Math.floor(t*8)].clone().lerp(pt[Math.floor(t*8)+1]||pt[8],t*8%1),a=i*2.4+s(),L=h*.24*(1.15-t),e=p.clone().add(V(Math.cos(a)*L,L*.75,Math.sin(a)*L)),u=e.clone().add(V(Math.cos(a)*L*.45,-L*.1,Math.sin(a)*L*.45));this.ved.dra([p,e,u],q=>.022*(1-.8*q),0x8b8078,4);
-      if(lage!=='k')for(let k=0;k<(lage==='u'?14:32);k++){const q=p.clone().lerp(k%2?e:u,.35+s()*.7).add(V((s()-.5)*.6,(s()-.6)*.6,(s()-.5)*.6));(lage==='s'?tidig(q,s,.66):lage)==='h'?f.setHSL(.115+s()*.03,.75,.42+s()*.12):f.setHSL(lage==='u'?.22:.26+s()*.03,.45,(lage==='u'?.42:.27)+s()*.13);this.l('lov',q,V(q.x-x,.5,q.z-z+.5),lage==='u'?.2:.36,f)}}}
+      if(lage!=='k'&&(lage!=='n'||del))for(let k=0;k<(lage==='u'?14:32);k++){const q=p.clone().lerp(k%2?e:u,.35+s()*.7).add(V((s()-.5)*.6,(s()-.6)*.6,(s()-.5)*.6));if(lage==='n'){if(!sitter(q,s,del))continue;f.setHSL(.105+s()*.03,.7,.42+s()*.12)}else (lage==='s'?tidig(q,s,.66):lage)==='h'?f.setHSL(.115+s()*.03,.75,.42+s()*.12):f.setHSL(lage==='u'?.22:.26+s()*.03,.45,(lage==='u'?.42:.27)+s()*.13);this.l('lov',q,V(q.x-x,.5,q.z-z+.5),lage==='u'?.2:.36,f)}}}
   tall(x,y,z,h,fro){const s=slump(fro),pt=[];let q=V(x,y-.08,z),a=s()*6;for(let i=0;i<=9;i++){pt.push(q.clone());q=q.clone().add(V(Math.cos(a+i*.75)*h*.055,h/10,Math.sin(a+i*.75)*h*.04))}
     this.ved.dra(pt,t=>h*.036*(1-.72*t),0x8f6a52,8);const f=new T.Color();
     const dyna=(c,r)=>{const n=Math.round(260*r*r/(h*h)*7)+40;for(let i=0;i<n;i++){const b=s()*6.3,k=Math.sqrt(s()),v=V(Math.cos(b)*k*r,Math.sqrt(1-k*k)*r*.34*(.6+s()*.5),Math.sin(b)*k*r*.8);f.setHSL(.25+s()*.05,.42,.15+s()*.14);this.l('barr',c.clone().add(v),V(v.x*.7,r*.7,v.z*.7+r*.4),h*.066*(.8+s()*.5)+.05,f)}};
@@ -93,7 +99,7 @@ export class Vaxter{
     dyna(pt[9],h*.15)}
   buske(x,y,z,r,sas,m,fro){const s=slump(fro),f=new T.Color(),h=m===10;for(let i=0;i<Math.round(520*r);i++){const a=s()*6.3,u=s(),k=Math.sqrt(1-u*u),b=1+.12*Math.sin(a*3+fro.length);const v=V(Math.cos(a)*k*r*b,u*r*.72,Math.sin(a)*k*r*b);
       if(sas.azalea&&s()<.42){f.set(sas.azalea).offsetHSL((s()-.5)*.03,0,(s()-.4)*.16);this.l('blom',V(x,y,z).add(v),v.clone().normalize().add(V(0,.3,0)),.13,f)}
-      else{h||m===9&&s()<.1?f.setHSL(.99+s()*.06,.7,.32+s()*.12):f.setHSL(m<4||m>10?.24:.28,m<4||m>10?.28:.4,.2+s()*.15);this.l('lov',V(x,y,z).add(v),v.clone().normalize().add(V(0,.35,0)),.14,f)}}}
+      else{h||m===9&&s()<.1||m===11&&s()<.2?f.setHSL(.99+s()*.06,.7,.32+s()*.12):f.setHSL(m<4||m>10?.24:.28,m<4||m>10?.28:.4,.2+s()*.15);this.l('lov',V(x,y,z).add(v),v.clone().normalize().add(V(0,.35,0)),.14,f)}}}
   // Hängande grenar från ett träd bakom muren, in över gruset, som körsbärsträdet i Ryōan-ji
   hang(x,y,z,lage,fro){const s=slump(fro),f=new T.Color(),bark=0x7d675d;
     for(const[dx,dz,upp,l]of[[-1.8,3.25,.8,1],[-.45,3.7,1,1.1],[.75,3.35,.85,.9],[1.9,3.45,.75,1]]){const pt=[];for(let i=0;i<=12;i++){const t=i/12;pt.push(V(x+dx*t+Math.sin(t*7+dx)*.09,y+upp*Math.sin(t*2.35)*1.15-t*t*.35+Math.sin(t*11+dx*3)*.035,z+dz*t))}
@@ -101,8 +107,8 @@ export class Vaxter{
       for(let i=4;i<=12;i++)for(let k=0;k<(i>9?7:i>7?5:2);k++){const p=pt[i],a=s()*6.3,ut=.12+s()*.4,n=.45+s()*.75*l*(i/12),q=[];for(let j=0;j<=6;j++){const t=j/6;q.push(V(p.x+Math.cos(a)*ut*Math.sqrt(t),p.y+.1*Math.sin(t*3)-n*t*t,p.z+Math.sin(a)*ut*Math.sqrt(t)))}
         // Inget kvistverk genom murens tak
         if(q.some(v=>v.z<-4.75&&v.y<1.86))continue;this.ved.dra(q,t=>.0075*(1-.7*t)+.002,bark,4);if(lage==='k')continue;
-        const m=lage==='u'?6:lage==='b'?15:10;for(let j=0;j<m;j++){const t=.12+s()*.9,v=q[Math.min(6,Math.floor(t*6))].clone().add(V((s()-.5)*.13,(s()-.5)*.12,(s()-.5)*.13));
-          lage==='b'?f.setHSL(.94,.6,.85+s()*.1):lage==='u'?f.setHSL(.22,.5,.42+s()*.12):(lage==='s'?tidig(v,s,.64):lage)==='h'?f.setHSL(.05+s()*.06,.8,.42+s()*.14):f.setHSL(.27+s()*.04,.45,.3+s()*.16);
+        const m=lage==='u'?6:lage==='b'?15:10;for(let j=0;j<m;j++){const t=.12+s()*.9,v=q[Math.min(6,Math.floor(t*6))].clone().add(V((s()-.5)*.13,(s()-.5)*.12,(s()-.5)*.13));if(lage==='n'&&!sitter(v,s,.42))continue;
+          lage==='n'?novlov(f,s):lage==='b'?f.setHSL(.94,.6,.85+s()*.1):lage==='u'?f.setHSL(.22,.5,.42+s()*.12):(lage==='s'?tidig(v,s,.64):lage)==='h'?f.setHSL(.05+s()*.06,.8,.42+s()*.14):f.setHSL(.27+s()*.04,.45,.3+s()*.16);
           this.l(lage==='b'?'blom':'lov',v,V((s()-.5),.4,.6),(lage==='b'?.17:.15)*(.8+s()*.5),f)}}}}
   bambu(x,y,z,fro){const s=slump(fro),h=2.1+s()*1.3,l=V((s()-.5)*.35,0,(s()-.5)*.25),pt=[],f=new T.Color();for(let i=0;i<=12;i++){const t=i/12;pt.push(V(x+l.x*t*t,y+h*t,z+l.z*t*t))}
     this.ved.dra(pt,t=>.026*(1-.55*t),0x7f9440,7);for(let i=1;i<12;i++)this.ved.dra([pt[i].clone().add(V(0,-.012,0)),pt[i].clone().add(V(0,.012,0))],()=>.031*(1-.55*i/12),0xa9b070,7);
