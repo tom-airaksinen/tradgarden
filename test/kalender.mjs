@@ -1,0 +1,31 @@
+// Kalendern i dagens kort och lamporna som blinkar. Kör mot http://localhost:8137: node test/kalender.mjs <mapp för skärmbilder>
+import {chromium} from 'playwright-core';
+let fel=0;const ok=(n,v,x='')=>{console.log(v?'OK  ':'FEL ',n,v?'':x);if(!v)fel++},ut=process.argv[2];
+const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--use-angle=metal','--enable-gpu']});
+const c=await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:2,isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),p=await c.newPage();p.on('pageerror',e=>{console.log('sidfel',e.message);fel++});p.on('console',m=>{if(m.type()==='error'&&/shader|THREE/i.test(m.text())){console.log(m.text());fel++}});
+await p.clock.install({time:new Date('2026-12-26T21:30:00+01:00')});
+await p.addInitScript(()=>localStorage.setItem('tradgarden.dagar',JSON.stringify({'2026-12-24':{habits:{situps:1}},'2026-12-10':{tack:'Kaffet'},'2026-12-11':{habits:{somn:5}},'2025-03-08':{habits:{dopp:1}}})));
+await p.goto('http://localhost:8137/?utanmoln');await p.waitForFunction('window.__bilder>20',null,{timeout:60000});
+await p.tap('#mer');await p.tap('text=Börja med mina dagar');await p.tap('#l-klar');await p.waitForTimeout(500);
+const R=()=>p.innerText('#l-rubrik'),dolt=()=>p.isHidden('#l-kal');
+await p.tap('#logga');ok('börjar i dag, stängd',(await R()).startsWith('I dag')&&await dolt());await p.screenshot({path:ut+'/kal0.png'});
+await p.tap('#l-rubrik');await p.waitForTimeout(300);await p.screenshot({path:ut+'/kal1.png'});
+ok('31 dagar, 1 december på en tisdag',await p.locator('[data-d]').count()===31&&await p.evaluate(()=>getComputedStyle(document.querySelector('[data-d="2026-12-01"]')).gridColumnStart)==='2');
+ok('dagar som inte varit är avstängda',await p.isDisabled('[data-d="2026-12-27"]')&&await p.isEnabled('[data-d="2026-12-26"]')&&await p.isDisabled('#k-fram'));
+ok('prick där något vuxit',(await p.evaluate(()=>[...document.querySelectorAll('.har')].map(e=>e.dataset.d).join()))==='2026-12-10,2026-12-24');ok('ingen Till i dag när man redan är där',await p.isHidden('#k-idag'));
+await p.tap('[data-d="2026-12-10"]');ok('väljer dagen och stänger',(await R()).includes('10 december')&&await dolt()&&await p.inputValue('#l-tack')==='Kaffet');await p.screenshot({path:ut+'/kal2.png'});
+await p.tap('#l-rubrik');for(let i=0;i<3;i++)await p.tap('#k-bak');ok('tre snabba tryck bakåt',(await p.innerText('#k-namn')).toLowerCase()==='september 2026',await p.innerText('#k-namn'));
+await p.tap('#k-namn');await p.tap('#k-bak');ok('årets månader',await p.innerText('#k-namn')==='2025'&&await p.locator('[data-m]').count()===12&&await p.locator('.har').count()===1);await p.waitForTimeout(200);await p.screenshot({path:ut+'/kal3.png'});
+await p.tap('[data-m="2025-03"]');await p.tap('[data-d="2025-03-08"]');ok('hoppar till mars 2025',(await R()).includes('8 mars'));
+await p.tap('#l-rubrik');await p.tap('#l-bak');ok('pilen flyttar även kalendern',await p.getAttribute('[data-d="2025-03-07"]','aria-current')==='date');
+await p.keyboard.press('Escape');ok('Escape stänger bara kalendern',await dolt()&&await p.isVisible('#logg'));
+await p.tap('#l-rubrik');await p.tap('#k-idag');ok('Till i dag',(await R()).startsWith('I dag')&&await dolt());
+await p.setViewportSize({width:320,height:568});await p.tap('#l-rubrik');ok('ryms på en liten skärm',await p.evaluate(()=>{const L=document.getElementById('logg');return L.scrollWidth<=L.clientWidth}));await p.screenshot({path:ut+'/kal4.png'});for(const w of[320,375,393]){await p.setViewportSize({width:w,height:760});if(await p.isHidden('#l-kal'))await p.tap('#l-rubrik');await p.tap('#k-namn');while(await p.innerText('#k-namn')!=='2026')await p.tap('#k-fram');await p.tap('[data-m="2026-09"]');await p.tap('[data-d="2026-09-30"]');ok('långt datum på en rad, '+w,await p.evaluate(()=>{const L=document.getElementById('logg'),r=document.getElementById('l-rubrik').getBoundingClientRect(),f=document.getElementById('l-fram').getBoundingClientRect();return r.height<46&&L.scrollWidth<=L.clientWidth&&f.left>=r.right-1&&f.right<=L.getBoundingClientRect().right}));await p.screenshot({path:ut+'/kalb'+w+'.png'});if(w===320)console.log(await p.evaluate(()=>['logg','l-rubrik','l-fram'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return[i,r.left,r.right,r.height,document.getElementById(i).scrollWidth,document.getElementById(i).clientWidth].join(' ')}).join('\n')))}await c.close();
+{const q=await(await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:2,isMobile:true,hasTouch:true})).newPage();q.on('pageerror',e=>{console.log('sidfel',e.message);fel++});q.on('console',m=>{if(m.type()==='error'){console.log(m.text());if(/shader|THREE/i.test(m.text()))fel++}});
+await q.goto('http://localhost:8137/?utanmoln&m=2026-12&t=21:30');await q.waitForFunction('window.__bilder>20',null,{timeout:60000});await q.tap('#horn button:first-child');await q.waitForTimeout(4000);
+// Mäter varje lampas ljus i bilden under 40 sekunder
+const mat=()=>q.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>{const s=document.getElementById('scen'),c=document.createElement('canvas'),n=s.height/s.clientHeight;c.width=393;c.height=130;const k=c.getContext('2d');k.imageSmoothingEnabled=false;k.drawImage(s,0,280*n,393*n,130*n,0,0,393,130);r([...k.getImageData(0,0,393,130).data].filter((_,i)=>i%4===0))})));
+const T=[];for(let i=0;i<80;i++){T.push(await mat());await q.waitForTimeout(500)}const max=T[0].map((_,i)=>Math.max(...T.map(t=>t[i]))),ljus=max.map((v,i)=>v>85?i:-1).filter(i=>i>=0),blinkar=ljus.filter(i=>Math.min(...T.map(t=>t[i]))<max[i]*.7),samtidigt=Math.max(...T.map(t=>ljus.filter(i=>t[i]<max[i]*.7).length));
+console.log('höjd i bilden för det som blinkat',[...new Set(blinkar.map(i=>280+Math.floor(i/393)))].join());console.log('ljusa punkter',ljus.length,'som blinkat',blinkar.length,'mest samtidigt',samtidigt);ok('några lampor blinkar, de flesta lyser',blinkar.length>5&&blinkar.length<ljus.length*.8&&samtidigt<ljus.length*.5);
+await q.screenshot({path:ut+'/blink.png'});const kv=T.reduce((a,t,i)=>ljus.filter(j=>t[j]<max[j]*.7).length>ljus.filter(j=>T[a][j]<max[j]*.7).length?i:a,0);console.log('mest vid',kv)}
+await b.close();console.log(fel?fel+' FEL':'ALLT GRÖNT');process.exit(fel?1:0);

@@ -8,7 +8,7 @@ const start=async(typ,o={})=>{const b=await typ.launch(o),c=await b.newContext({
   await p.click('#mer');await p.fill('#m-epost','tom@example.com');await p.fill('#m-losen','hemligt123');await p.click('form button');await p.waitForSelector('#meny',{state:'hidden',timeout:60000});await p.waitForTimeout(1500);return[b,p]};
 const oppna=async p=>{await p.click('#mer');await p.click('#fler summary');await p.click('text=Hämta från Journal')};
 let[b,p]=await start(webkit);
-await p.click('#logga');await p.fill('#l-datum','2025-12-05');await p.dispatchEvent('#l-datum','change');await p.fill('#l-tack','Fanns redan');await p.click('#l-klar');await p.waitForTimeout(800);
+await p.click('#logga');await p.click('#l-rubrik');await p.click('#k-namn');while(await p.innerText('#k-namn')!=='2025')await p.click('#k-bak');await p.click('[data-m="2025-12"]');await p.click('[data-d="2025-12-05"]');await p.fill('#l-tack','Fanns redan');await p.click('#l-klar');await p.waitForTimeout(800);
 await oppna(p);await p.setInputFiles('#j-mapp',X);await p.waitForSelector('.inlagg');
 ok('två inlägg samma dag blir ett',await p.locator('.inlagg').count()===3);ok('saknad bild nämns',(await p.innerText('#m-inne .fel')).startsWith('1 bild saknas'));
 await p.locator('.inlagg input').last().uncheck();await p.screenshot({path:ut+'/j1.png'});await p.click('.planta button');await p.waitForSelector('#meny',{state:'hidden',timeout:60000});await p.waitForTimeout(1500);

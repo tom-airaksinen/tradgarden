@@ -1,6 +1,6 @@
 /*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
 import {lager} from './lager.js';
-import {VANOR} from './dagar.js';
+import {VANOR,niva} from './dagar.js';
 import {journalVy,krymp} from './journal.js';
 import {bildrad,byggVisare} from './bilder.js';
 import {halsaVy} from './halsa.js';
@@ -17,9 +17,18 @@ function spara(q){status('Sparar...');const nr=spara.nr=(spara.nr||0)+1;
   const p=lager.satt(dag,q);meddela(lager.dag(dag));if(!navigator.onLine&&lager.lage==='moln'){p.catch(()=>{});status('Sparat här, laddas upp när du får nät');return}
   p.then(()=>nr===spara.nr&&status('Sparat'),()=>status('Kunde inte spara. Prova igen.'))}
 function tomText(){if(!sparar)return;clearTimeout(sparar.t);const{d,v}=sparar;sparar=null;const f=dag;dag=d;spara({tack:v.trim()||null});dag=f}
-function visa(d){tomText();const idag=iso(new Date());dag=d>idag?idag:d;const q=lager.dag(dag);if($('l-datum').value!==dag)$('l-datum').value=dag;$('l-datum').max=idag;$('l-fram').disabled=dag>=idag;
+function visa(d){tomText();const idag=iso(new Date());dag=d>idag?idag:d;const q=lager.dag(dag);$('l-fram').disabled=dag>=idag;
   const g=iso(new Date(Date.now()-864e5));$('l-rubrik').textContent=dag===idag?'I dag':dag===g?'I går':new Date(dag+'T12:00').toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
-  $('l-tack').value=q.tack||'';for(const v in VANOR){const e=$('l-'+v);if(VANOR[v].enhet)e.value=q.habits[v]!=null?String(q.habits[v]).replace('.',','):'';else e.setAttribute('aria-pressed',!!q.habits[v])}$('l-fotoknapp').hidden=lager.lage!=='moln';visaBilder();status('');vax()}
+  $('l-tack').value=q.tack||'';for(const v in VANOR){const e=$('l-'+v);if(VANOR[v].enhet)e.value=q.habits[v]!=null?String(q.habits[v]).replace('.',','):'';else e.setAttribute('aria-pressed',!!q.habits[v])}$('l-fotoknapp').hidden=lager.lage!=='moln';visaBilder();status('');vax();if(!$('l-kal').hidden){kal=dag.slice(0,7);ritaKal()}}
+// Egen kalender under dagens namn. Dagar där något vuxit har en prick, och månadens namn byter till årets månader.
+let kal='',kalAr=false;const tva=n=>String(n).padStart(2,'0'),vuxit=q=>!!(q.tack||q.foton.length||Object.keys(q.habits).some(v=>niva(v,q.habits[v])));
+function oppnaKal(pa){const K=$('l-kal');if(K.hidden===!pa)return;K.hidden=!pa;$('l-rubrik').setAttribute('aria-expanded',pa);if(!pa)return;document.activeElement?.matches('textarea,input')&&document.activeElement.blur();kal=dag.slice(0,7);kalAr=false;ritaKal();$('logg').scrollTop=0}
+function ritaKal(){const idag=iso(new Date()),[a,m]=kal.split('-').map(Number),I=$('k-inne'),N=$('k-namn'),b=(text,namn,har,vald,nu,av,f)=>{const e=el('button',{type:'button',textContent:text,className:(har?'har':'')+(nu?' nu':''),disabled:av,ariaLabel:namn+(har?', något vuxit':'')});if(vald)e.setAttribute('aria-current','date');e.onclick=f;return e},namn=(d,o)=>new Date(d+'T12:00').toLocaleDateString('sv-SE',o);
+  N.textContent=kalAr?a:namn(kal+'-01',{month:'long',year:'numeric'});N.setAttribute('aria-expanded',kalAr);N.setAttribute('aria-label',kalAr?`${a}, tillbaka till dagarna`:N.textContent+', välj månad');
+  $('k-bak').ariaLabel=kalAr?'Föregående år':'Föregående månad';$('k-fram').ariaLabel=kalAr?'Nästa år':'Nästa månad';$('k-fram').disabled=kalAr?a>=+idag.slice(0,4):kal>=idag.slice(0,7);$('k-idag').hidden=dag===idag&&kal===idag.slice(0,7);I.className=kalAr?'ar':'';
+  if(kalAr){I.replaceChildren(...Array.from({length:12},(_,i)=>{const k=`${a}-${tva(i+1)}`,e=b(namn(k+'-01',{month:'long'}),namn(k+'-01',{month:'long',year:'numeric'}),lager.manad(a,i+1).some(vuxit),k===dag.slice(0,7),false,k>idag.slice(0,7),()=>{kal=k;kalAr=false;ritaKal()});e.dataset.m=k;return e}));return}
+  const D=[...['m','t','o','t','f','l','s'].map(t=>el('small',{textContent:t,ariaHidden:'true'}))];for(let i=1,n=new Date(a,m,0).getDate();i<=n;i++){const d=`${kal}-${tva(i)}`,e=b(i,namn(d,{weekday:'long',day:'numeric',month:'long'}),vuxit(lager.dag(d)),d===dag,d===idag,d>idag,()=>{oppnaKal(false);visa(d);$('l-rubrik').focus({preventScroll:true})});e.dataset.d=d;if(i===1)e.style.gridColumnStart=(new Date(a,m-1,1).getDay()+6)%7+1;D.push(e)}I.replaceChildren(...D)}
+const blad=n=>{const[a,m]=kal.split('-').map(Number),d=new Date(a,m-1+n*(kalAr?12:1),1),nu=iso(new Date()).slice(0,7),k=`${d.getFullYear()}-${tva(d.getMonth()+1)}`;kal=k>nu?nu:k;ritaKal()};
 // Bilder på väg in, per dag: ko väntar på att krympas, upp laddas upp. Alla syns direkt, med en ring tills de är framme.
 const pagar=new Map(),paus=ms=>new Promise(r=>setTimeout(r,ms));
 function visaBilder(){const d=dag,l=lager.dag(d).foton,P=pagar.get(d),i=$('l-bilder'),s=i.firstChild?.scrollLeft||0;i.replaceChildren(...l.length||P?.ko?[bildrad(l,id=>{lager.taBortFoto(d,id).catch(()=>status('Kunde inte ta bort bilden. Prova igen.'));if(dag===d)visaBilder();status('Bilden är borttagen')},P)]:[]);if(i.firstChild)i.firstChild.scrollLeft=s;bildlage()}
@@ -36,7 +45,7 @@ const flytta=n=>{const d=new Date(dag+'T12:00');d.setDate(d.getDate()+n);visa(is
 // Fältet är alltid lika högt som texten. Rutan ligger still medan man skriver och följer med nedåt när texten når kanten.
 function vax(skriver){const t=$('l-tack'),L=$('logg');if(!L.open)return;const y=L.scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px';L.scrollTop=y;
   if(skriver&&t.selectionEnd===t.value.length){const v=window.visualViewport,ner=t.getBoundingClientRect().bottom+12-Math.min(L.getBoundingClientRect().bottom,v?v.offsetTop+v.height:innerHeight);if(ner>0)L.scrollTop+=ner}}
-export function oppnaLogg(d){if(lager.lage==='demo'){document.dispatchEvent(new Event('prova'));return}if(lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());visa(d||iso(new Date()));$('logg').showModal();vax()}
+export function oppnaLogg(d){if(lager.lage==='demo'){document.dispatchEvent(new Event('prova'));return}if(lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());oppnaKal(false);visa(d||iso(new Date()));$('logg').showModal();vax()}
 export function byggLogg(klar){klarCb=klar;
   const rad=$('l-vanor');for(const v in VANOR){const V=VANOR[v];if(!V.enhet){const b=el('button',{type:'button',id:'l-'+v,className:'val',textContent:V.namn});b.setAttribute('aria-pressed','false');b.onclick=()=>{const p=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',p);spara({[v]:p?1:null})};$('l-gjort').append(b);continue}
     const i=el('input',{id:'l-'+v,type:'text',inputMode:v==='somn'?'decimal':'numeric',autocomplete:'off',placeholder:'–'});
@@ -44,8 +53,8 @@ export function byggLogg(klar){klarCb=klar;
     rad.append(el('label',{htmlFor:'l-'+v},el('span',{textContent:V.namn}),i,el('small',{textContent:V.enhet==='minuter'?'min':'tim'})))}
   $('l-tack').oninput=()=>{vax(true);clearTimeout(sparar?.t);status('');sparar={d:dag,v:$('l-tack').value,t:setTimeout(tomText,900)}};$('l-tack').onblur=tomText;addEventListener('resize',()=>vax());
   addEventListener('pagehide',tomText);document.addEventListener('visibilitychange',()=>document.hidden&&tomText());
-  $('l-bak').onclick=()=>flytta(-1);$('l-fram').onclick=()=>flytta(1);const vald=()=>{const v=$('l-datum').value;if(v&&v!==dag)visa(v);else if(!v&&matchMedia('(pointer:coarse)').matches)visa(iso(new Date()))}; // tomt = iPhonens Reset: tillbaka till i dag
-  for(const h of['input','change','blur'])$('l-datum').addEventListener(h,vald);
+  $('l-bak').onclick=()=>flytta(-1);$('l-fram').onclick=()=>flytta(1);$('l-rubrik').onclick=()=>oppnaKal($('l-kal').hidden);$('k-bak').onclick=()=>blad(-1);$('k-fram').onclick=()=>blad(1);$('k-namn').onclick=()=>{kalAr=!kalAr;ritaKal()};$('k-idag').onclick=()=>{oppnaKal(false);visa(iso(new Date()))};
+  $('logg').addEventListener('cancel',e=>{if(!$('l-kal').hidden){e.preventDefault();oppnaKal(false);$('l-rubrik').focus()}});
   $('l-foto').onchange=e=>{const l=[...e.target.files];e.target.value='';if(l.length)laggBilder(l)};
   $('l-klar').onclick=()=>{document.activeElement?.blur();$('logg').close()};
   $('logg').onclose=()=>{tomText();const nu=JSON.stringify(lager.alla());klarCb(nu!==innan?dag:null,JSON.parse(innan||'[]'))};

@@ -42,7 +42,8 @@
 <button id="logga">Skriv i dagen</button>
 <div id="kort" role="status" hidden></div>
 <dialog id="logg" aria-labelledby="l-rubrik">
-  <div class="dagval"><button type="button" id="l-bak" aria-label="Dagen före">‹</button><div><h2 id="l-rubrik"></h2><input type="date" id="l-datum" aria-label="Välj dag"></div><button type="button" id="l-fram" aria-label="Dagen efter">›</button></div>
+  <div class="dagval"><button type="button" id="l-bak" aria-label="Dagen före">‹</button><h2><button type="button" id="l-rubrik" aria-expanded="false" aria-controls="l-kal"></button></h2><button type="button" id="l-fram" aria-label="Dagen efter">›</button></div>
+  <div id="l-kal" role="group" aria-label="Välj dag" hidden><div class="k-topp"><button type="button" id="k-bak">‹</button><button type="button" id="k-namn"></button><button type="button" id="k-fram">›</button></div><div id="k-inne"></div><button type="button" id="k-idag" class="knapp">Till i dag</button></div>
   <label for="l-tack">Vad är du tacksam för?</label><textarea id="l-tack" maxlength="20000"></textarea>
   <div id="l-bilder"></div><p id="l-bildlage" role="status"></p><label for="l-foto" id="l-fotoknapp" class="knapp">Lägg till bild<input type="file" id="l-foto" accept="image/*" multiple></label>
   <div id="l-gjort"></div><div id="l-vanor"></div>

@@ -174,13 +174,20 @@ export function bro(){const G=new T.Group(),s=slump('bro'),tr=new T.MeshStandard
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();G.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide})));
   G.traverse(o=>{o.castShadow=o.receiveShadow=true});G.position.set(b.x,0,b.z);G.rotation.y=.12;return G}
 // Andra sidan av viken: hus med fönster som tänds när det skymmer.
+// Några av lamporna vid vattnet slocknar till ibland, som när någon går förbi, eller glimmar till två gånger. blink: period (0 = lyser stadigt), förskjutning, sort.
+export const blink={value:0};
+const blinkar=m=>{m.onBeforeCompile=q=>{q.uniforms.blinkT=blink;
+  q.vertexShader='attribute vec3 blink;uniform float blinkT;varying float vBlink;\n'+q.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  vBlink=1.;if(blink.x>0.){float a=mod(blinkT+blink.y,blink.x);vBlink=blink.z>.5?1.-.85*smoothstep(0.,.35,a)*(1.-smoothstep(2.2,2.7,a)):1.-.6*(smoothstep(0.,.12,a)*(1.-smoothstep(.16,.34,a))+smoothstep(.5,.62,a)*(1.-smoothstep(.68,.95,a)));}`);
+  q.fragmentShader='varying float vBlink;\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n  diffuseColor.a*=vBlink;')};return m};
 export function stad(){const G=new T.Group(),s=slump('stad'),mat=[];
   for(let v=0;v<3;v++){const c=document.createElement('canvas'),e=document.createElement('canvas');c.width=e.width=128;c.height=e.height=64;const a=c.getContext('2d'),b=e.getContext('2d');a.fillStyle=['#b9b2a6','#c9c0ae','#a89c90'][v];a.fillRect(0,0,128,64);b.fillRect(0,0,128,64);
     for(let j=0;j<8;j++)for(let i=0;i<20;i++){a.fillStyle='#5d6870';a.fillRect(3+i*6.2,3+j*7.7,3.4,4);if(s()<.5){b.fillStyle=`hsl(${32+s()*18},${50+s()*40}%,${50+s()*35}%)`;b.fillRect(3+i*6.2,3+j*7.7,3.4,4)}}
     const t=new T.CanvasTexture(c),u=new T.CanvasTexture(e);t.colorSpace=u.colorSpace=T.SRGBColorSpace;mat.push(new T.MeshLambertMaterial({map:t,emissiveMap:u,emissive:0xffffff,emissiveIntensity:0}))}
   for(let i=0;i<34;i++){const w=3+s()*5,h=1.8+s()*2.6+(s()<.12?2.2:0),o=new T.Mesh(new T.BoxGeometry(w,h,2),mat[i%3]);o.position.set(-88+i*2.2+s()*1.5,4.2+h/2+1.2*Math.sin(i*.35),-73.5-s()*2);G.add(o)}
   const p=[],n=90;for(let i=0;i<n;i++)p.push(-95+s()*85,.25+s()*(i%4?.5:4),-71.5);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));
-  const pm=new T.PointsMaterial({color:0xffcf8a,size:.8,transparent:true,opacity:0,depthWrite:false});G.add(new T.Points(g,pm));G.userData.tand=k=>{mat.forEach(m=>m.emissiveIntensity=k*1.5);pm.opacity=k};return G}
+  const bl=[];for(let i=0;i<n;i++){const P=s()<.4?14+s()*24:0;bl.push(P,s()*40,s()<.5?1:0)}g.setAttribute('blink',new T.Float32BufferAttribute(bl,3));
+  const pm=blinkar(new T.PointsMaterial({color:0xffcf8a,size:.8,transparent:true,opacity:0,depthWrite:false}));G.add(new T.Points(g,pm));G.userData.tand=k=>{mat.forEach(m=>m.emissiveIntensity=k*1.5);pm.opacity=k};return G}
 export function stig(){const G=new T.Group();STIG.forEach(([x,z],i)=>G.add(i?sten(x,hojd(x,z)-.01,z,.24+.03*(i%3),.075,'stig'+i,0x85827a):sten(x,hojd(x,z)-.01,z,.4,.13,'trampsten',0x85827a)));return G}
 export function lykta(){const G=new T.Group(),m=new T.MeshStandardMaterial({color:0x807d73,roughness:1});
   const d=(g,y)=>{const o=new T.Mesh(g,m);o.position.y=y;o.castShadow=o.receiveShadow=true;G.add(o)};

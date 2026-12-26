@@ -297,7 +297,7 @@ if('serviceWorker'in navigator&&(location.protocol==='https:'||url.has('sw')))na
 const kl=new T.Clock(),A=new T.Vector3(),Q=new T.Quaternion();if(url.get('vy')==='fri'||forut?.fri){vaxla(true);u=1;if(forut?.fri){Object.assign(m,forut.m);halla();Object.assign(f,m)}}
 vaktaNytt({ledig:nyss=>!oppen()&&!upptagen()&&$('tid').hidden&&(nyss||$('kort').hidden)&&latsas==null&&!drag&&(!visning||vilar),plats:()=>({ar,man,mal,fri,m})});let tid=0,blas=0,bilder=0;
 // Slutar telefonen rita startar en beröring om det
-let ritad=0;vack=()=>{if(performance.now()-ritad>1200){R.setAnimationLoop(null);R.setAnimationLoop(rita)}};const rita=()=>{ritad=performance.now();const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;const mj=1-Math.exp(-dt*4);cx+=(mal-cx)*mj;K.position.set(cx,2.75,7.6);K.lookAt(cx,K.aspect<1?1.5:.75,-3.4);
+let ritad=0;vack=()=>{if(performance.now()-ritad>1200){R.setAnimationLoop(null);R.setAnimationLoop(rita)}};const rita=()=>{ritad=performance.now();const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;M.blink.value=tid;const mj=1-Math.exp(-dt*4);cx+=(mal-cx)*mj;K.position.set(cx,2.75,7.6);K.lookAt(cx,K.aspect<1?1.5:.75,-3.4);
   {const zq=1-Math.exp(-dt*10);zn+=(zm-zn)*zq;hn+=(hm-hn)*zq;K.rotateX(hn);const v=Math.atan(vidd/(1+(zn-1)*(1-u))/(1+(f.k-1)*u))*360/Math.PI;if(Math.abs(v-K.fov)>.001){K.fov=v;K.updateProjectionMatrix()}}
   u=still?+fri:klam(0,1,u+(fri?dt:-dt)/(kvick?.9:1.5));
   if(u){const q=1-Math.exp(-dt*9);for(const k in f)f[k]+=(m[k]-f[k])*q;let h=f.h;const y=()=>Math.cos(h)*f.d,z=()=>f.z+Math.sin(h)*f.d*Math.cos(f.v);
