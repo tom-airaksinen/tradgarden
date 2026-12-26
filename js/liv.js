@@ -21,11 +21,15 @@ function markor({v,x,y=0,z}){const r=VIDD[v]||.42,G=new T.Group(),n=16,p=new Flo
     l.forEach(([X,Z,f,h],i)=>{const t=(s*.42+f)%1;p[i*3]=X+Math.sin(s*2+i)*.05;p[i*3+1]=t*(.9+r)*h*1.3;p[i*3+2]=Z});g.attributes.position.needsUpdate=true;P.material.opacity=.95*a}}}
 // Växten med sin ljusring: ringen först, sedan växer det långsamt, och ljuset dröjer kvar en stund
 function utpekad(q,tid){const m=markor(q),v=vaxa(q),hela=FORE+tid+EFTER;return{g:m.g,tid:hela,lang:(FORE+tid+.35)/hela,f:t=>{const s=t*hela;m.f(s,hela);v(Math.max(0,Math.min(1,(s-FORE)/tid)))}}}
-function plask({x,z,is}){const G=new T.Group(),n=80,v=[],p=new Float32Array(n*3),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
+// Ringarna i vaken syns bara på det öppna vattnet: allt utanför den sågade kanten klipps bort
+const iVaken=vak=>s=>{s.uniforms.vak={value:vak.map(q=>new T.Vector2(...q))};s.vertexShader='varying vec2 vPa;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvPa=(modelMatrix*vec4(transformed,1.)).xz;');
+  s.fragmentShader=`varying vec2 vPa;uniform vec2 vak[${vak.length}];\n`+s.fragmentShader.replace('void main() {',`void main() {
+bool inne=false;for(int i=0;i<${vak.length};i++){vec2 a=vak[i],b=vak[(i+1)%${vak.length}];if((a.y>vPa.y)!=(b.y>vPa.y)&&vPa.x<(b.x-a.x)*(vPa.y-a.y)/(b.y-a.y)+a.x)inne=!inne;}if(!inne)discard;`)};
+function plask({x,z,is,vak}){const G=new T.Group(),n=80,v=[],p=new Float32Array(n*3),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
   for(let i=0;i<n;i++){const a=Math.random()*6.3,r=.25+Math.random()*(is?.5:1);v.push([Math.cos(a)*r,1.5+Math.random()*2.1,Math.sin(a)*r])}
-  const d=new T.Points(g,new T.PointsMaterial({color:0xeef7f8,size:.11,transparent:true,opacity:.9,depthWrite:false}));d.frustumCulled=false;const R=[0,1,2,3].map(platt);G.add(d,...R);G.position.set(x,-.09,z);G.visible=false;
+  const d=new T.Points(g,new T.PointsMaterial({color:0xeef7f8,size:.11,transparent:true,opacity:.9,depthWrite:false}));d.frustumCulled=false;const R=[0,1,2,3].map(platt);if(vak)for(const m of R)m.material.onBeforeCompile=iVaken(vak);G.add(d,...R);G.position.set(x,-.09,z);G.visible=false;
   return{g:G,f:t=>{G.visible=t>0&&t<1;const s=t*3.4;v.forEach(([a,b,c],i)=>{const y=b*s-4.9*s*s;p[i*3]=a*s;p[i*3+1]=y;p[i*3+2]=c*s});g.attributes.position.needsUpdate=true;d.material.opacity=.9*(1-steg(.7,1.1,s));d.visible=s<1.1;
-    R.forEach((m,k)=>{const q=Math.max(0,Math.min(1,(t-k*.13)/(1-k*.13)));m.scale.setScalar(.1+ut(q)*(is?.6:2.8-k*.35));m.material.opacity=.85*(1-q)*Math.min(1,q*9)})}}}
+    R.forEach((m,k)=>{const q=Math.max(0,Math.min(1,(t-k*.13)/(1-k*.13)));m.scale.setScalar(.1+ut(q)*(is?1.5-k*.15:2.8-k*.35));m.material.opacity=.85*(1-q)*Math.min(1,q*9)})}}}
 // En kratta som drar en ny ring runt stenarna
 function kratta({x,z,a,b}){const m=new T.Mesh(new T.RingGeometry(.955,1,90),new T.MeshBasicMaterial({color:0xfffbe8,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.07,z);
   return{g:m,f:t=>{const e=ut(t);m.scale.set(a*(.55+.45*e),b*(.55+.45*e),1);m.material.opacity=.85*Math.sin(Math.min(1,t*1.02)*Math.PI)}}}

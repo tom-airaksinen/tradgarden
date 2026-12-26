@@ -13,7 +13,7 @@ import {byggVisning,blasForbi,ringgeo} from './liv.js';
 import {byggLjus} from './ljus.js';
 import {hamtaHalsa} from './halsa.js';
 import {osedda,minnare} from './sett.js';
-import {byggProva,provas,taProv,medProv,slutaProva} from './prova.js';
+import {byggProva,provas,taProv,medProv,slutaProva,tomd} from './prova.js';
 import {radda} from './tryck.js';radda();
 import {byggOversikt,vaxten} from './oversikt.js';
 import {SASONG} from './sasong.js';
@@ -40,15 +40,17 @@ const ledig=p=>M.STIG.every(q=>Math.hypot(p.x-q[0],p.z-q[1])>.62)&&[[-5.9,-4.6,.
 const pTrad=platser('trad',s=>ledig({x:mix(-7,1.4,s()),z:mix(-10.3,-5.4,s())}),1),pBusk=platser('busk',s=>ledig({x:mix(-6.7,.9,s()),z:mix(-5.8,-.6,s())}),.8);
 const pBambu=platser('bambu',s=>({x:mix(M.GRUS.x1+.75,M.GRUS.x1+2.5,s()),z:mix(-.8,1.35,s())}),.24),pMoss=platser('moss',s=>{const p={x:M.DX+mix(13.6,22,s()),z:mix(-9.5,1.8,s())};return M.damm(p.x,p.z)>.35?p:null},.9);
 const pStrand=platser('strand',s=>{const z=mix(-9,1.2,s());return Math.abs(z-M.BRYGGA.z)<1.1?null:{x:M.strandX(z)-.35+s()*.6,z}},.25);
+// Bryggan och klippan skymmer en stor del av stranden. Det som hamnat där flyttas närmare verandan, dit där det är som glesast.
+{const s=slump('strand fram'),syns=z=>z>-2.05||z>-5.6&&z<-5.1;pStrand.forEach((q,i)=>{if(syns(q.z))return;let bast=q,bd=-1;for(let k=0;k<90;k++){const z=mix(-2.05,1.2,s()),p={x:M.strandX(z)-.95+s()*1.2,z};let d=9;pStrand.forEach((w,j)=>{if(j!==i&&syns(w.z))d=Math.min(d,Math.hypot(p.x-w.x,p.z-w.z))});if(d>bd){bd=d;bast=p}}pStrand[i]=bast})}
 const pSmatt=platser('smatt',s=>{const i=Math.floor(s()*M.STIG.length),q=M.STIG[i],a=s()*6.3,r=.42+s()*.2,p={x:q[0]+Math.cos(a)*r,z:q[1]+Math.sin(a)*r};return M.STIG.every(k=>Math.hypot(p.x-k[0],p.z-k[1])>.38)?p:null},.2);
 const pDopp=platser('dopp',s=>{const x=mix(-16,-9.9,s()),z=mix(-1.6,1.4,s());return{x,z:z-(x+9.9)*.12}},.7);
 const utanDopp=q=>Math.hypot(q.x+13.2,q.z+5.7)>2;pDopp.forEach(q=>{if(!utanDopp(q))q.z+=1.6});
-// Det som hamnat så nära verandan att golvet skymmer det flyttas längre in, dit där det är som glesast
-{const s=slump('smatt in'),NARA=1.6,inne=M.STIG.filter(q=>q[1]<1.2);pSmatt.forEach((q,i)=>{if(q.z<=NARA)return;let bast=q,bd=-1;for(let k=0;k<60;k++){const v=inne[Math.floor(s()*inne.length)],a=s()*6.3,r=.42+s()*.2,p={x:v[0]+Math.cos(a)*r,z:v[1]+Math.sin(a)*r};if(p.z>NARA||M.STIG.some(w=>Math.hypot(p.x-w[0],p.z-w[1])<.38))continue;let d=9;pSmatt.forEach((w,j)=>{if(j!==i&&w.z<=NARA)d=Math.min(d,Math.hypot(p.x-w.x,p.z-w.z))});if(d>bd){bd=d;bast=p}}pSmatt[i]=bast});for(const q of pDopp)q.z=Math.min(q.z,1.5)}
+// Det som hamnat så nära verandan att golvet skymmer det, eller bakom bryggan, flyttas längre in, dit där det är som glesast
+{const s=slump('smatt in'),NARA=1.6,under=q=>q.x<-7.5&&q.z<-2.4,inne=M.STIG.filter(q=>q[1]<1.2);pSmatt.forEach((q,i)=>{if(q.z<=NARA&&!under(q))return;let bast=q,bd=-1;for(let k=0;k<60;k++){const v=inne[Math.floor(s()*inne.length)],a=s()*6.3,r=.42+s()*.2,p={x:v[0]+Math.cos(a)*r,z:v[1]+Math.sin(a)*r};if(p.z>NARA||under(p)||M.STIG.some(w=>Math.hypot(p.x-w[0],p.z-w[1])<.38))continue;let d=9;pSmatt.forEach((w,j)=>{if(j!==i&&w.z<=NARA)d=Math.min(d,Math.hypot(p.x-w.x,p.z-w.z))});if(d>bd){bd=d;bast=p}}pSmatt[i]=bast});for(const q of pDopp)q.z=Math.min(q.z,1.5)}
 const REP={x0:-1.9,x1:1.9,z:.9,y:1.42};
 
 const DEMOSTART=url.get('start')||'2026-01',manStr=(a,m)=>`${a}-${String(m).padStart(2,'0')}`;
-const demo=()=>lager.lage==='demo',start=()=>demo()?DEMOSTART:lager.forsta()||manStr(new Date().getFullYear(),new Date().getMonth()+1),hamta=(a,m)=>medProv(demo()?pahittadManad(a,m,new Date(),DEMOSTART):lager.manad(a,m),a,m);
+const demo=()=>lager.lage==='demo',start=()=>demo()?DEMOSTART:lager.forsta()||manStr(new Date().getFullYear(),new Date().getMonth()+1),hamta=(a,m)=>medProv(demo()?tomd(a,m)?[]:pahittadManad(a,m,new Date(),DEMOSTART):lager.manad(a,m),a,m);
 let sign='';// Bara det som syns: månadens dagar, och texterna från andra månader som kan komma tillbaka som minnen
 const signatur=()=>JSON.stringify([lager.lage,ar,man,start(),demo()?0:[lager.manad(ar,man),lager.alla().filter(q=>q.tack||q.foton.length).map(q=>[q.date,q.tack,q.foton])]]);
 let rot=null,val=[],ar,man,gron=null;
@@ -127,7 +129,8 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
   if(sas.is){ // Handsågad vak vid stegen: fyra sneda hörn och lätt ojämna kanter. Blir lite större för varje dopp.
     const b=M.BRYGGA,sv=slump('vak'),bx=.85+.02*vaten.length,by=.72+.015*vaten.length,H=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[u*bx+(sv()-.5)*.24,v*by+(v>0?(sv()-.5)*.26:0)]),kant=[];
     for(let k=0;k<4;k++){const A=H[k],B=H[(k+1)%4];for(let t=0;t<9;t++){const r=t?(sv()-.5)*.035:0;kant.push([mix(A[0],B[0],t/9)+r,mix(A[1],B[1],t/9)+r])}}
-    const yta=(sk,y,mat)=>{const sh=new T.Shape(kant.map(([u,v])=>{const a=5.375+u*sk,c=1.25+by+v*sk;return new T.Vector2(b.x+b.dx*a+b.dz*c,-(b.z+b.dz*a-b.dx*c))})),m=new T.Mesh(new T.ShapeGeometry(sh),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;rot.add(m)};
+    const varld=sk=>kant.map(([u,v])=>{const a=5.375+u*sk,c=1.25+by+v*sk;return[b.x+b.dx*a+b.dz*c,b.z+b.dz*a-b.dx*c]});for(const q of saker)if(q.v==='dopp')q.vak=varld(1);
+    const yta=(sk,y,mat)=>{const sh=new T.Shape(varld(sk).map(([x,z])=>new T.Vector2(x,-z))),m=new T.Mesh(new T.ShapeGeometry(sh),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;rot.add(m)};
     yta(1.09,-.11,new T.MeshStandardMaterial({color:0xe9f2f4,roughness:.7}));yta(1,-.1,new T.MeshStandardMaterial({color:0x0d1d22,roughness:.1,userData:{tork:1}}))}
   else{const RINGG=ringgeo();for(const p of vaten)for(let k=0;k<3;k++){const m=new T.Mesh(RINGG,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,-.105,p.z);m.scale.setScalar(.25+k*.26);m.userData.k=k/3+p.x;ringar.push(m);rot.add(m)}}
   {const sh=new T.Shape();sh.moveTo(-7,-1);for(let x=-7;x<=42;x+=.2)sh.lineTo(x,(1.3+1.6*fbm(x*.8+40,4))*(sas.bjork==='k'?.7:1)*steg(-7,-4,x));sh.lineTo(42,-1);const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:man>10||man<4?0x2c3024:0x24341e}));m.position.z=-18.5;rot.add(m);rot.userData.kuliss=m}
@@ -237,7 +240,7 @@ addEventListener('keydown',e=>/^(Tab|Arrow)/.test(e.key)&&document.documentEleme
 addEventListener('resize',storlek);setInterval(ljusna,6e4);
 // Klockan börjar alltid om på nu när man kommer tillbaka. Vädret är ihågkommet.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rot)ljuset.nollstall();return}rort=false;if(vilar&&!oppen())visaNytt();vader.farsk();halsa();if(rot)ljusna()});
-const visaNytt=()=>{if(!visning)return;vilar=vantaHamt=false;$('kort').hidden=true;visning.vidare();lapp()};$('nytt').onclick=()=>{if(provas()){slutaProva();bytTill(ar,man)}else if(vilar)visaNytt()};
+const visaNytt=()=>{if(!visning)return;vilar=vantaHamt=false;$('kort').hidden=true;visning.vidare();lapp()};$('nytt').onclick=()=>{if(provas()){demo()?slutaProva(ar,man):slutaProva();bytTill(ar,man)}else if(vilar)visaNytt()};
 // Raden syns bara om hämtningen tar en stund, och då så länge att man hinner läsa den
 const halsa=()=>{let fran=0;const t=setTimeout(()=>{if(lager.lage==='moln'){fran=Date.now();tittar=true;lapp()}},250);return hamtaHalsa().then(n=>n&&snart(),()=>{}).finally(()=>{clearTimeout(t);if(fran)setTimeout(()=>{tittar=false;lapp()},Math.max(300,900-Date.now()+fran))})};
 const D=new Date();[ar,man]=(url.get('m')||`${D.getFullYear()}-${D.getMonth()+1}`).split('-').map(Number);
