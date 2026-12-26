@@ -68,7 +68,7 @@ const remsor=[],ringar=[];
 // rort: man har rört något sedan appen öppnades. Då flyttas inte vyn, utan turen vilar bakom en knapp (vilar). vantaHamt: i starten väntar allt nytt på hämtningen, så att det blir en enda tur.
 let egna=new Set(),nya=egna,visning=null,sedd=null,rort=false,vantaHamt=true,vilar=false,avbryts=false,nyheten='',tittar=false;const TUR=6;
 // Raden under månaden: tittar efter nytt, visar det nya, eller väntar på ett tryck
-const lapp=()=>{const b=$('nytt'),tur=visning&&nyheten&&!vantaHamt,prov=provas(),t=visning&&vilar?nyheten:prov?'Bara på prov':tur?nyheten:tittar?'Tittar efter nytt …':'';b.hidden=!t;b.classList.toggle('vilar',!!(prov||visning&&vilar));b.tabIndex=prov||vilar?0:-1;if(b.dataset.t!==t+vilar){b.dataset.t=t+vilar;b.textContent=t;if(prov||visning&&vilar)b.append(Object.assign(document.createElement('b'),{textContent:prov?'Nollställ':'Visa'}))}};
+const lapp=()=>{const b=$('nytt'),tur=visning&&nyheten&&!vantaHamt,prov=provas(),t=visning&&vilar?nyheten:prov?'Bara på prov':tur?nyheten:tittar?'Tittar efter nytt ...':'';b.hidden=!t;b.classList.toggle('vilar',!!(prov||visning&&vilar));b.tabIndex=prov||vilar?0:-1;if(b.dataset.t!==t+vilar){b.dataset.t=t+vilar;b.textContent=t;if(prov||visning&&vilar)b.append(Object.assign(document.createElement('b'),{textContent:prov?'Nollställ':'Visa'}))}};
 const uppraknat=l=>l.length>1?l.slice(0,-1).join(', ')+' och '+l.at(-1):l[0]||'';const steget=()=>{const b=M.BRYGGA;return{x:b.x+b.dx*5.375+b.dz*1.6,z:b.z+b.dz*5.375-b.dx*1.6}};
 const nyheter=fore=>{const F=new Map(fore.map(q=>[q.date,q])),ut=new Set();for(const q of lager.alla()){const f=F.get(q.date);for(const v in VANOR)if(niva(v,q.habits[v])>niva(v,f?.habits[v]))ut.add(q.date+v);if((q.tack||q.foton.length)&&(q.tack!==(f?.tack??null)||q.foton.length>(f?.foton.length||0)))ut.add(q.date+'tack')}return ut};
 let byggen=0;
@@ -172,20 +172,24 @@ let vidd=.5,ram=[0,0],zm=1,zn=1,hm=0,hn=0;
 function zooma(k,x,y){const a=vidd/zm;zm=Math.min(5,Math.max(.8,zm*k));const b=vidd/zm,o=Math.max(0,vidd-b);grans=[ram[0]-o*11*K.aspect,ram[1]+o*11*K.aspect];
   mal=Math.min(grans[1],Math.max(grans[0],mal+x*11*K.aspect*(a-b)));const h=Math.atan(vidd)-Math.atan(b);hm=Math.min(Math.max(0,h),Math.max(-Math.max(0,h),hm+y*(a-b)))}
 // Den fria vyn: snett uppifrån. m är dit man är på väg, f där kameran är. u glider från 0 (verandan) till 1 (uppifrån).
-const klam=(a,b,x)=>Math.min(b,Math.max(a,x)),f={x:0,z:-3,d:17,v:0,h:.9},m={...f};let fri=false,u=0,kvick=false;
+const klam=(a,b,x)=>Math.min(b,Math.max(a,x)),f={x:0,z:-3,d:17,v:0,h:.9,k:1,p:0},m={...f};let fri=false,u=0,kvick=false;
 // Lågt: man står på verandans kant och ser sig om. Dit kommer man genom att vrida med två fingrar från verandan.
-const lagt=()=>m.h>1.1&&m.d<10,vrid=v=>{if(!lagt()){m.v+=v;return}const r=Math.sin(m.h)*m.d,x=m.x+r*Math.sin(m.v),z=m.z+r*Math.cos(m.v);m.v=klam(-1.25,1.25,m.v+v*1.7);m.x=x-r*Math.sin(m.v);m.z=z-r*Math.cos(m.v)};
+const lagt=()=>m.h>1.1&&m.d<10,vrid=v=>{if(lagt())vand(v*(m.k>1.05?1:1.7));else m.v+=v},vand=v=>{const r=Math.sin(m.h)*m.d,x=m.x+r*Math.sin(m.v),z=m.z+r*Math.cos(m.v);m.v=klam(-1.4,1.4,m.v+v);m.x=x-r*Math.sin(m.v);m.z=z-r*Math.cos(m.v)};
+// Närmare: uppifrån flyttar man sig, lågt är det en kikare mot punkten mellan fingrarna. Inzoomad flyttar man blicken i stället för sig själv.
+const kikar=()=>lagt()&&m.k>1.05;
+function narm(k,nx=0,ny=0){if(!lagt()||(k<1&&m.k<=1)){m.d/=k;halla();return}const a=vidd/m.k;m.k=klam(1,8,m.k*k);const s=a-vidd/m.k;vand(-nx*K.aspect*s);m.p+=ny*s;halla()}
+function blick(dx,dy){const s=2*vidd/m.k/innerHeight;vand(dx*s);m.p+=dy*s;halla()}
 function seOm(){vaxla(true,true)}
-const halla=()=>{m.x=klam(lagt()?-23:-14,27.5,m.x);m.z=klam(-11,2.5,m.z);m.d=klam(6,K.aspect<1?40:27,m.d);m.v=klam(-1.25,1.25,m.v);m.h=klam(.35,1.27,m.h)};
+const halla=()=>{m.x=klam(lagt()?-23:-14,27.5,m.x);m.z=klam(-11,2.5,m.z);m.d=klam(6,K.aspect<1?40:27,m.d);m.h=klam(.35,1.27,m.h);{const l=lagt(),g=l?1.4:1.25;m.v=klam(-g,g,m.v);m.k=l?klam(1,8,m.k):1;const r=Math.atan(vidd)-Math.atan(vidd/m.k);m.p=klam(-r,r,m.p)}};
 function vaxla(pa,lag){if(pa===fri)return;fri=pa;if(pa)kvick=!!lag;hm=0;zooma(1/zm,0,0);$('kort').hidden=true;
-  if(lag){Object.assign(m,{x:cx,z:-5,d:8.4,h:1.25,v:0});halla();Object.assign(f,m)}
-  else if(fri){Object.assign(m,{x:mal,z:K.aspect<1?-4.6:-2.6,d:K.aspect<1?25:17,v:0,h:K.aspect<1?.78:.9});halla();Object.assign(f,m);
+  if(lag){Object.assign(m,{x:cx,z:-5,d:8.4,h:1.25,v:0,k:1,p:0});halla();Object.assign(f,m)}
+  else if(fri){Object.assign(m,{x:mal,z:K.aspect<1?-4.6:-2.6,d:K.aspect<1?25:17,v:0,k:1,p:0,h:K.aspect<1?.78:.9});halla();Object.assign(f,m);
     let sett=1;try{sett=localStorage.getItem('tradgarden.fri');localStorage.setItem('tradgarden.fri','1')}catch{}
     if(!sett){$('kort').className=$('kort').style.transform=$('kort').style.maxHeight='';$('kort').textContent=mobil?'Dra för att flytta dig och nyp för att zooma. Vrid eller dra med två fingrar för att se från ett annat håll.':'Svep med två fingrar eller dra för att flytta dig, nyp eller använd hjulet för att zooma. Håll in skift och dra för att se från ett annat håll.';$('kort').hidden=false;valt=null}}
   else{mal=cx=klam(...grans,lagt()?K.position.x:f.x)}
   $('vy').textContent=fri?'Till verandan':'Uppifrån'}
 $('vy').onclick=()=>vaxla(!fri);
-function till(x,z=-2.6){if(fri){if(lagt())Object.assign(m,{x,z:-5,v:0});else{m.x=x;m.z=z}halla()}else{hm=0;zooma(1/zm,0,0);mal=klam(...grans,x)}$('kort').hidden=true}
+function till(x,z=-2.6){if(fri){if(lagt())Object.assign(m,{x,z:-5,v:0,k:1,p:0});else{m.x=x;m.z=z}halla()}else{hm=0;zooma(1/zm,0,0);mal=klam(...grans,x)}$('kort').hidden=true}
 // Turen går närmare det som är litet, och tillbaka igen när allt har vuxit klart
 let narma=null;const NARA={flippa:2.1,situps:1.7,lasning:1.6,somn:1.6,traning:1.25};
 function narmare(x,z,y,s){const fore=narma||{d:m.d};till(x,z);const k=Math.min(...s.map(q=>NARA[q.v]||1)),bred=Math.max(...s.map(q=>q.x))-Math.min(...s.map(q=>q.x));narma=fore;
@@ -195,7 +199,7 @@ function tillbaka(){if(!narma)return;if(fri){m.d=narma.d;halla()}else{hm=0;zooma
 HORN.forEach(([n,x],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>till(i===3&&K.aspect<1?M.BRO.x-.4:x,HORNZ[i]);$('horn').append(b)});
 const c=$('scen'),fingrar=new Map();let drag=null;
 // Flyttar marken med fingret, åt det håll kameran tittar
-function dra(dx,dy){const k=2*f.d*Math.tan(K.fov*Math.PI/360)/innerHeight,X=-dx*k,Z=-dy*k/Math.max(.45,Math.cos(f.h));m.x+=X*Math.cos(f.v)+Z*Math.sin(f.v);m.z+=-X*Math.sin(f.v)+Z*Math.cos(f.v);halla()}
+function dra(dx,dy){if(kikar()){blick(dx,dy);return}const k=2*f.d*Math.tan(K.fov*Math.PI/360)/innerHeight,X=-dx*k,Z=-dy*k/Math.max(.45,Math.cos(f.h));m.x+=X*Math.cos(f.v)+Z*Math.sin(f.v);m.z+=-X*Math.sin(f.v)+Z*Math.cos(f.v);halla()}
 const par=()=>{const[a,b]=[...fingrar.values()];return{l:Math.hypot(a.x-b.x,a.y-b.y),v:Math.atan2(b.y-a.y,b.x-a.x),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
 // Svep med fingret: på en stående telefon går det längre än fingret, och ett snabbt svep glider vidare när man släpper
 const langt=()=>mobil&&K.aspect<1?1+.4*klam(0,1,2-zm):1;let spar=[];
@@ -204,11 +208,11 @@ function glid(e){const l=spar.filter(q=>e.timeStamp-q[0]<90);spar=[];if(!mobil||
   if(fri)dra(vx*150,vy*150);else{mal-=vx*190*langt()/innerHeight*11/zm;zooma(1,0,0)}}
 c.onpointerdown=e=>{spar=[];if(e.isPrimary)fingrar.clear(); // första fingret: inget annat kan ligga kvar
   for(const[i,p]of fingrar)if(e.timeStamp-p.t>3000)fingrar.delete(i); // ett finger som legat helt stilla så länge är borttappat
-  fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});c.setPointerCapture(e.pointerId);if(fingrar.size===1)drag={x:e.clientX,y:e.clientY,rort:0};else if(drag){drag.rort=1;drag.vrid=drag.nyp=0}};
+  fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});c.setPointerCapture(e.pointerId);if(fingrar.size===1)drag={x:e.clientX,y:e.clientY,rort:0};else if(drag){drag.rort=1;drag.vrid=drag.nyp=0;drag.kik=fri&&kikar()}};
 c.onpointermove=e=>{const p=fingrar.get(e.pointerId);if(!p||!drag)return;p.t=e.timeStamp;const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(!fri){if(fingrar.size===2){const a=par();p.x=e.clientX;p.y=e.clientY;const b=par();{let v=b.v-a.v;v-=Math.PI*2*Math.round(v/Math.PI/2);drag.vrid+=v;drag.nyp+=b.l-a.l;/* En tydlig vridning, inte ett snett nyp */if(b.l>50&&Math.abs(drag.vrid)>.16&&Math.abs(drag.vrid)*b.l>Math.abs(drag.nyp)){seOm();return}}mal-=(b.x-a.x)/innerHeight*11/zm;hm+=(b.y-a.y)*2*vidd/zm/innerHeight;zooma(b.l/Math.max(20,a.l),b.x/innerWidth*2-1,1-b.y/innerHeight*2);return}
     if(!drag.rort&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=6)return;drag.rort=1;if(e.shiftKey||e.buttons===2){seOm();return}p.x=e.clientX;p.y=e.clientY;minnsSvep(e);mal-=dx*langt()/innerHeight*11/zm;hm+=dy*2*vidd/zm/innerHeight;zooma(1,0,0);return}
-  if(fingrar.size===2){const a=par();p.x=e.clientX;p.y=e.clientY;const b=par();let v=b.v-a.v;v-=Math.PI*2*Math.round(v/Math.PI/2);m.d*=a.l/Math.max(20,b.l);vrid(v);m.h-=(b.y-a.y)*.005;halla();return}
+  if(fingrar.size===2){const a=par();p.x=e.clientX;p.y=e.clientY;const b=par();let v=b.v-a.v;v-=Math.PI*2*Math.round(v/Math.PI/2);const z=kikar();vrid(v);if(z)blick(b.x-a.x,b.y-a.y);else m.h-=(b.y-a.y)*.005;const k=Math.max(20,b.l)/Math.max(20,a.l);if(!drag.kik||k>1||m.k>1)/* ut ur kikaren, men inte bakåt i samma nyp */narm(k,b.x/innerWidth*2-1,1-b.y/innerHeight*2);return}
   if(!drag.rort&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=6)return;drag.rort=1;p.x=e.clientX;p.y=e.clientY;minnsSvep(e);
   if(e.shiftKey||e.buttons===2){vrid(-dx*.006);m.h-=dy*.005;halla()}else dra(dx,dy)};
 const slapp=e=>{if(!fingrar.delete(e.pointerId))return;if(!fingrar.size){if(drag&&!drag.rort&&e.type==='pointerup'&&e.button!==2&&!ljuset.stang())tryck(e.clientX,e.clientY);if(drag?.rort&&e.type==='pointerup')glid(e);drag=null}};
@@ -217,7 +221,7 @@ c.onpointerup=c.onpointercancel=c.onlostpointercapture=slapp;
 const slappAlla=()=>{fingrar.clear();drag=null;spar=[]};for(const h of['touchend','touchcancel'])addEventListener(h,e=>{if(!e.touches.length)setTimeout(()=>{if(fingrar.size&&!nere)slappAlla()},60)},{passive:true});
 let nere=0;for(const h of['touchstart','touchend','touchcancel'])addEventListener(h,e=>{nere=e.touches.length},{capture:true,passive:true});document.addEventListener('visibilitychange',()=>document.hidden&&slappAlla());c.oncontextmenu=e=>e.preventDefault();
 // Styrplatta: svep flyttar, nyp zoomar. Mushjul zoomar. Vad det är avgörs när gesten börjar och gäller tills den är slut.
-{let sist=0,gest='';const zoomma=(k,x,y)=>{if(fri){m.d/=k;halla()}else zooma(k,x/innerWidth*2-1,1-y/innerHeight*2)};
+{let sist=0,gest='';const zoomma=(k,x,y)=>{if(fri)narm(k,x/innerWidth*2-1,1-y/innerHeight*2);else zooma(k,x/innerWidth*2-1,1-y/innerHeight*2)};
   c.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey){zoomma(Math.exp(-klam(-60,60,e.deltaY)*.01),e.clientX,e.clientY);return}
     if(e.timeStamp-sist>180){const hjul=e.deltaMode||!e.deltaX&&Math.abs(e.wheelDeltaY)>=120&&e.wheelDeltaY%120===0;gest=hjul?'zoom':fri?'fritt':Math.abs(e.deltaX)>=Math.abs(e.deltaY)?'sida':'zoom'}sist=e.timeStamp;
     if(gest==='zoom')zoomma(Math.exp(-klam(-60,60,e.deltaY*(e.deltaMode?20:1))*.003),e.clientX,e.clientY);else if(gest==='fritt')dra(-e.deltaX,-e.deltaY);else{mal+=e.deltaX/innerHeight*11/zm;zooma(1,0,0)}},{passive:false});
@@ -247,7 +251,7 @@ function tryck(x,y){let b=null,bd=34;const p=new T.Vector3();for(const q of val)
   k.scrollTop=0;if(b.v==='tack')k.replaceChildren(sm,b.text||'');else{const x=vaxten(b.v,b.m,+b.dag.slice(8),SASONG[man-1]),t=document.createElement('div'),h=document.createElement('div'),vad=document.createElement('span');h.className='vaxt';h.innerHTML=x.bild;vad.className='vad';vad.textContent=x.namn;t.append(sm,V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn+(b.v==='flippa'&&b.m>=2?', helt pass':''),vad);h.append(t);k.replaceChildren(h)}if(b.foton?.length)k.append(bildrad(b.foton));foljKort()}
 function byt(d){const k=ar*12+man-1+d;bytTill(Math.floor(k/12),k%12+1)}
 $('forra').onclick=()=>byt(-1);$('nasta').onclick=()=>byt(1);
-addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(!['BUTTON','INPUT'].includes(e.target.tagName)){const h=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,l=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;const k=e.key==='+'?1.2:e.key==='-'?1/1.2:1;if(!fri){mal+=h*2/zm;hm+=l*.2*vidd/zm;zooma(k,0,0)}else if(h||l)dra(-h*110,l*110);else if(k!==1){m.d/=k;halla()}}});
+addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(!['BUTTON','INPUT'].includes(e.target.tagName)){const h=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,l=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;const k=e.key==='+'?1.2:e.key==='-'?1/1.2:1;if(!fri){mal+=h*2/zm;hm+=l*.2*vidd/zm;zooma(k,0,0)}else if(h||l)dra(-h*110,l*110);else if(k!==1)narm(k)}});
 const ljuset=byggLjus({nu,latsas:()=>latsas,still,dagen(){const n=new Date();return ar===n.getFullYear()&&man===n.getMonth()+1?n:new Date(ar,man-1,15)},satt(n){latsas=n;ljusna()}});
 // Markeringen runt knappar är till för tangentbord. iPhone visar den annars när en ruta öppnas.
 addEventListener('keydown',e=>/^(Tab|Arrow)/.test(e.key)&&document.documentElement.classList.add('tangent'),true);addEventListener('pointerdown',()=>document.documentElement.classList.remove('tangent'),true);
@@ -266,7 +270,7 @@ const karpar=[];{const s=slump('karpar'),F2=[0xd8572a,0xe8e0d0,0xd8572a,0xc9a040
 function simma(){for(const k of karpar){const syns=man>3&&man<12;k.m.visible=syns;if(!syns)continue;const a=k.fas+tid*k.v/k.r,x=k.cx+Math.cos(a)*k.r*1.25,z=k.cz+Math.sin(a)*k.r*.8,dx=-Math.sin(a)*1.25*k.v,dz=Math.cos(a)*.8*k.v;
   k.m.position.set(x,-.108,z);k.m.rotation.set(-Math.PI/2,Math.atan2(-dz,dx),0);const p=k.m.geometry.attributes.position;k.bas.forEach(([X,Y],i)=>p.setXY(i,X,Y+Math.sin(tid*3.2+X*9+k.fas)*.022*(.6-X/.46)));p.needsUpdate=true}}
 // Raden under månaden: påhittade dagar, eller att de egna är på väg
-function lagesrad(){const h=lager.lage==='hamtar';$('pahittat').hidden=!demo()&&!h;$('pahittat').textContent=h?lager.fel||'Hämtar dina dagar…':'Påhittade dagar'}
+function lagesrad(){const h=lager.lage==='hamtar';$('pahittat').hidden=!demo()&&!h;$('pahittat').textContent=h?lager.fel||'Hämtar dina dagar...':'Påhittade dagar'}
 addEventListener('online',()=>lager.lage==='hamtar'&&location.reload());
 // Ändringar som kommer tätt blir en enda ombyggnad, och aldrig mitt i en rörelse
 let vantan=0;const snart=()=>{clearTimeout(vantan);if(rot&&!sign.startsWith(JSON.stringify([lager.lage]).slice(0,-1))){uppdatera();return} // in- eller utloggad syns direkt
@@ -289,14 +293,14 @@ if('serviceWorker'in navigator&&(location.protocol==='https:'||url.has('sw')))na
 const kl=new T.Clock(),A=new T.Vector3(),Q=new T.Quaternion();if(url.get('vy')==='fri'||forut?.fri){vaxla(true);u=1;if(forut?.fri){Object.assign(m,forut.m);halla();Object.assign(f,m)}}
 vaktaNytt({ledig:nyss=>!oppen()&&!upptagen()&&$('tid').hidden&&(nyss||$('kort').hidden)&&latsas==null&&!drag&&(!visning||vilar),plats:()=>({ar,man,mal,fri,m})});let tid=0,blas=0,bilder=0;
 R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;const mj=1-Math.exp(-dt*4);cx+=(mal-cx)*mj;K.position.set(cx,2.75,7.6);K.lookAt(cx,K.aspect<1?1.5:.75,-3.4);
-  {const zq=1-Math.exp(-dt*10);zn+=(zm-zn)*zq;hn+=(hm-hn)*zq;K.rotateX(hn);const v=Math.atan(vidd/(1+(zn-1)*(1-u)))*360/Math.PI;if(Math.abs(v-K.fov)>.001){K.fov=v;K.updateProjectionMatrix()}}
+  {const zq=1-Math.exp(-dt*10);zn+=(zm-zn)*zq;hn+=(hm-hn)*zq;K.rotateX(hn);const v=Math.atan(vidd/(1+(zn-1)*(1-u))/(1+(f.k-1)*u))*360/Math.PI;if(Math.abs(v-K.fov)>.001){K.fov=v;K.updateProjectionMatrix()}}
   u=still?+fri:klam(0,1,u+(fri?dt:-dt)/(kvick?.9:1.5));
   if(u){const q=1-Math.exp(-dt*9);for(const k in f)f[k]+=(m[k]-f[k])*q;let h=f.h;const y=()=>Math.cos(h)*f.d,z=()=>f.z+Math.sin(h)*f.d*Math.cos(f.v);
     while(z()>3.5&&y()<7&&h>.1)h-=.01; // aldrig ner i taket
-    const w=u*u*(3-2*u);A.copy(K.position);Q.copy(K.quaternion);K.position.set(f.x+Math.sin(h)*f.d*Math.sin(f.v),y(),z());K.lookAt(f.x,1.4*steg(1.12,1.24,f.h)*steg(11,9,f.d),f.z);K.position.lerpVectors(A,K.position,w);K.quaternion.copy(Q.slerp(K.quaternion,w))}
+    const w=u*u*(3-2*u);A.copy(K.position);Q.copy(K.quaternion);K.position.set(f.x+Math.sin(h)*f.d*Math.sin(f.v),y(),z());K.lookAt(f.x,1.4*steg(1.12,1.24,f.h)*steg(11,9,f.d),f.z);K.rotateX(f.p);K.position.lerpVectors(A,K.position,w);K.quaternion.copy(Q.slerp(K.quaternion,w))}
   // Skogen runt om och taket hör till vyn uppifrån, hur nära marken man än zoomar. På vägen dit och tillbaka avgör höjden.
   {const upp=u===1||K.position.y>5.5||u>0&&K.position.z<3.5,d=rot.userData;d.runt.visible=upp;d.kuliss.visible=!upp;d.golv.scale.x=upp?.47:1;d.golv.position.x=upp?9.5-3*.47:0}
-  if(!still)blas+=dt*(vindstyrka==null?1:.6+.13*vindstyrka);vind.t.value=blas;fall(tid,u>.5?f.x:cx,u>.5?f.z:-5,u>.5?Math.max(26,f.d*1.9):26,u>.5?Math.max(14,f.d*1.3):15,innerHeight*R.getPixelRatio());himmel.position.copy(K.position);blinka(tid,K,R.getPixelRatio());const v=rot.userData.vatten;if(v){v.material.uniforms.time.value=tid*.22;v.userData.zoom(fri?1:zn)}
+  if(!still)blas+=dt*(vindstyrka==null?1:.6+.13*vindstyrka);vind.t.value=blas;fall(tid,u>.5?f.x:cx,u>.5?f.z:-5,u>.5?Math.max(26,f.d*1.9):26,u>.5?Math.max(14,f.d*1.3):15,innerHeight*R.getPixelRatio());himmel.position.copy(K.position);blinka(tid,K,R.getPixelRatio());const v=rot.userData.vatten;if(v){v.material.uniforms.time.value=tid*.22;v.userData.zoom(fri?f.k:zn)}
   if(visning&&!latt&&!vantarBygge&&!vantaHamt&&!visning.steg(dt)){visning=null;sedd();lapp();tillbaka()}
   for(const r of remsor)r.rotation.x=Math.sin(tid*1.1+r.userData.fas)*.07+(r.userData.extra||0);
   for(const m of ringar){const t=(tid*.05+m.userData.k%1+1)%1;m.scale.setScalar(.12+t*.8);m.material.opacity=.62*(1-t)*Math.min(1,t*6)}

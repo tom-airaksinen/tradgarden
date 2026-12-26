@@ -1,4 +1,4 @@
-// Tumnaglar och bildvisare. Kör: firebase emulators:exec … "node test/bilder.mjs <mapp för skärmbilder>"
+// Tumnaglar och bildvisare. Kör: firebase emulators:exec ... "node test/bilder.mjs <mapp för skärmbilder>"
 import {chromium} from 'playwright-core';
 const ut=process.argv[2];let fel=0;const ok=(n,v,x='')=>{console.log(v?'OK  ':'FEL ',n,v?'':x);if(!v)fel++};
 const adm=(u,m='GET',b)=>fetch('http://127.0.0.1:'+u,{method:m,headers:{'content-type':'application/json',authorization:'Bearer owner'},body:b&&JSON.stringify(b)}).then(r=>r.json());

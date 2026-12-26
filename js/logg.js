@@ -13,7 +13,7 @@ let dag,sparar=null,innan='',klarCb=()=>{};
 let laddar=0;export const upptagen=()=>laddar>0||!!sparar;
 export const oppen=()=>$('logg').open||$('meny').open||$('storbild').open||$('oversikt').open||$('prova').open;
 const status=t=>$('sparat').textContent=t;
-function spara(q){status('Sparar…');const nr=spara.nr=(spara.nr||0)+1;
+function spara(q){status('Sparar...');const nr=spara.nr=(spara.nr||0)+1;
   const p=lager.satt(dag,q);meddela(lager.dag(dag));if(!navigator.onLine&&lager.lage==='moln'){p.catch(()=>{});status('Sparat här, laddas upp när du får nät');return}
   p.then(()=>nr===spara.nr&&status('Sparat'),()=>status('Kunde inte spara. Prova igen.'))}
 function tomText(){if(!sparar)return;clearTimeout(sparar.t);const{d,v}=sparar;sparar=null;const f=dag;dag=d;spara({tack:v.trim()||null});dag=f}
@@ -23,7 +23,7 @@ function visa(d){tomText();const idag=iso(new Date());dag=d>idag?idag:d;const q=
 // Bilder på väg in, per dag: ko väntar på att krympas, upp laddas upp. Alla syns direkt, med en ring tills de är framme.
 const pagar=new Map(),paus=ms=>new Promise(r=>setTimeout(r,ms));
 function visaBilder(){const d=dag,l=lager.dag(d).foton,P=pagar.get(d),i=$('l-bilder'),s=i.firstChild?.scrollLeft||0;i.replaceChildren(...l.length||P?.ko?[bildrad(l,id=>{lager.taBortFoto(d,id).catch(()=>status('Kunde inte ta bort bilden. Prova igen.'));if(dag===d)visaBilder();status('Bilden är borttagen')},P)]:[]);if(i.firstChild)i.firstChild.scrollLeft=s;bildlage()}
-function bildlage(){const P=pagar.get(dag),t=!P?'':!navigator.onLine&&!P.ko?'Sparat här, laddas upp när du får nät':P.n>1?`Laddar upp bilder, ${P.klara} av ${P.n} klara`:'Laddar upp bilden…';if($('l-bildlage').textContent!==t)$('l-bildlage').textContent=t;$('logga').classList.toggle('laddar',pagar.size>0&&navigator.onLine)}
+function bildlage(){const P=pagar.get(dag),t=!P?'':!navigator.onLine&&!P.ko?'Sparat här, laddas upp när du får nät':P.n>1?`Laddar upp bilder, ${P.klara} av ${P.n} klara`:'Laddar upp bilden...';if($('l-bildlage').textContent!==t)$('l-bildlage').textContent=t;$('logga').classList.toggle('laddar',pagar.size>0&&navigator.onLine)}
 async function laggBilder(filer){laddar++;try{await laggAlla(filer)}finally{laddar--}}
 async function laggAlla(filer){const d=dag,P=pagar.get(d)||{ko:0,upp:new Set(),n:0,klara:0,fel:0},igang=new Set();pagar.set(d,P);P.ko+=filer.length;P.n+=filer.length;status('');
   const rita=()=>dag===d?visaBilder():bildlage(),klart=()=>{if(!P.ko&&!P.upp.size&&pagar.get(d)===P){pagar.delete(d);if(dag===d)status(P.fel?`${P.fel===1?'En bild':P.fel+' bilder'} gick inte att lägga till. Prova igen.`:'Sparat')}bildlage()};
@@ -58,13 +58,13 @@ export const startaNotiser=()=>vidNotis(()=>{for(const d of[$('meny'),$('storbil
 document.addEventListener('loggain',oppnaMeny);
 const FEL={'auth/invalid-credential':'Fel e-post eller lösenord.','auth/wrong-password':'Fel e-post eller lösenord.','auth/user-not-found':'Fel e-post eller lösenord.','auth/invalid-email':'E-postadressen ser inte rätt ut.','auth/too-many-requests':'För många försök. Vänta en stund.','auth/network-request-failed':'Ingen kontakt. Är du uppkopplad?'};
 export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>el('p',{textContent:t}),knapp=(t,f,k='')=>{const b=el('button',{type:'button',className:'knapp '+k,textContent:t});b.onclick=()=>f(b);return b},fel=el('p',{className:'fel',role:'alert'});m.dataset.lage=lager.lage;
-  if(lager.lage==='hamtar')m.append(el('h2',{textContent:lager.fel?'Dina dagar går inte att nå':'Hämtar dina dagar…'}),p(lager.fel||'Det brukar gå på ett par sekunder.'),knapp('Försök igen',()=>location.reload(),'fylld'),knapp('Logga in på nytt',()=>lager.loggaUt()));
+  if(lager.lage==='hamtar')m.append(el('h2',{textContent:lager.fel?'Dina dagar går inte att nå':'Hämtar dina dagar...'}),p(lager.fel||'Det brukar gå på ett par sekunder.'),knapp('Försök igen',()=>location.reload(),'fylld'),knapp('Logga in på nytt',()=>lager.loggaUt()));
   else if(lager.lage==='demo'){
     m.append(el('h2',{textContent:'Din egen trädgård'}),p('Det du ser nu växer av påhittade dagar.'));
     if(lager.harMoln&&lager.vantar())m.append(p('Dagarna du redan har skrivit finns kvar på den här enheten. De följer med när du loggar in.'));
     if(lager.harMoln){const e=el('input',{type:'email',id:'m-epost',autocomplete:'username',required:true}),l=el('input',{type:'password',id:'m-losen',autocomplete:'current-password',required:true}),b=el('button',{className:'knapp fylld',textContent:'Logga in'});
       const f=el('form',{},el('label',{htmlFor:'m-epost',textContent:'E-post'}),e,el('label',{htmlFor:'m-losen',textContent:'Lösenord'}),l,b);
-      f.onsubmit=async x=>{x.preventDefault();b.disabled=true;b.textContent='Loggar in…';fel.textContent='';try{await lager.loggaIn(e.value.trim(),l.value);$('meny').close()}catch(q){fel.textContent=FEL[q.code]||q.message||'Det gick inte att logga in.'}b.disabled=false;b.textContent='Logga in'};
+      f.onsubmit=async x=>{x.preventDefault();b.disabled=true;b.textContent='Loggar in...';fel.textContent='';try{await lager.loggaIn(e.value.trim(),l.value);$('meny').close()}catch(q){fel.textContent=FEL[q.code]||q.message||'Det gick inte att logga in.'}b.disabled=false;b.textContent='Logga in'};
       m.append(f,fel,knapp('Glömt lösenordet?',async()=>{if(!e.value.trim()){fel.textContent='Skriv din e-post först.';return}try{await lager.glomt(e.value.trim());fel.textContent='Om kontot finns har du fått ett mejl.'}catch(q){fel.textContent=FEL[q.code]||'Det gick inte att skicka mejlet.'}}))}
     else m.append(p('Dagarna du loggar sparas tills vidare bara på den här enheten. De följer med när inloggningen är på plats.'),knapp('Börja med mina dagar',()=>{$('meny').close();lager.borjaLokalt();oppnaLogg()},'fylld'))}
   // Det man kan vilja ändra ligger framme, resten under Fler val

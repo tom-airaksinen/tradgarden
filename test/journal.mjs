@@ -1,4 +1,4 @@
-// Kör: firebase emulators:exec … "node test/journal.mjs <falsk export> <mapp för skärmbilder> [riktig export]"
+// Kör: firebase emulators:exec ... "node test/journal.mjs <falsk export> <mapp för skärmbilder> [riktig export]"
 import {chromium,webkit} from 'playwright-core';
 const[,,X,ut,RIKTIG]=process.argv;let fel=0;const ok=(n,v,x='')=>{console.log(v?'OK  ':'FEL ',n,v?'':x);if(!v)fel++};
 const adm=(u,m='GET',b)=>fetch('http://127.0.0.1:'+u,{method:m,headers:{'content-type':'application/json',authorization:'Bearer owner'},body:b&&JSON.stringify(b)}).then(r=>r.json());

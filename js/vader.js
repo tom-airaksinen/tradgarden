@@ -12,7 +12,7 @@ export const vader={get pa(){return pa},get text(){return lage},
   nu:akt=>pa&&akt&&data||KLART,
   satt(v){pa=v;try{v?localStorage.setItem(K,'1'):localStorage.removeItem(K)}catch{}hamtat=0;if(v)return hamta();lage='';andrad()},
   starta(cb){andrad=cb;hamta();setInterval(hamta,6e4)},farsk:()=>hamta()};
-async function hamta(){if(!pa||document.hidden||Date.now()-hamtat<9e5)return;hamtat=Date.now();if(!data){lage='Hämtar vädret…';andrad()}
+async function hamta(){if(!pa||document.hidden||Date.now()-hamtat<9e5)return;hamtat=Date.now();if(!data){lage='Hämtar vädret...';andrad()}
   try{const r=await fetch(URLEN,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;const c=(await r.json()).current,k=KOD[c.weather_code]||KOD[3],[ord,regn=0,sno=0,dis=0]=k;
     if(!Number.isFinite(c.temperature_2m)||!Number.isFinite(c.cloud_cover))throw 0;
     data={moln:Math.max(c.cloud_cover/100,regn||sno||dis?.8:0),regn,sno,dis,vind:Number.isFinite(c.wind_speed_10m)?c.wind_speed_10m:3,tacke:Math.max(steg(0,.08,c.snow_depth||0)*.95,sno*.25)};

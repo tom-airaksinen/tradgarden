@@ -37,5 +37,5 @@ export function arstabron(man){const G=new T.Group(),mat=(color,q={})=>dis(new T
   // Träffar ett tryck på skärmen bron? Banan, bågen och en bit under räknas.
   const p3=new T.Vector3(),pa=(K,a,y)=>{p3.set(a,y,0).applyMatrix4(G.matrixWorld).project(K);return p3.z<1?[(p3.x+1)/2*innerWidth,(1-p3.y)/2*innerHeight]:null};
   // Tåget börjar strax utanför skärmens kant, annars dröjer det innan något händer
-  G.userData.kor=K=>{G.updateMatrixWorld();return tag.kor(r=>{const ute=a=>{const q=pa(K,a,BANA);return!q||q[0]<-6||q[0]>innerWidth+6};let a=r>0?-L:BAGE+3;while(ute(a+r*.5)&&(r>0?a<0:a>BAGE))a+=r*.5;return a})};
-  G.userData.traff=(K,x,y)=>{G.updateMatrixWorld();for(let a=-L;a<BAGE+8;a+=1.5){const t=a/BAGE,u=pa(K,a,-.3),o1=pa(K,a,Math.max(BANA+1.2,t>0&&t<1?o(t):0));if(u&&o1&&Math.abs(u[0]-x)<20&&y<u[1]+8&&y>o1[1]-12)return true}return false};return G}
+  G.userData.kor=K=>{G.updateMatrixWorld();return tag.kor(r=>{const ute=a=>{const q=pa(K,a,BANA);return!q||q[0]<-6||q[0]>innerWidth+6};let a=r>0?-L:BAGE+3;while(ute(a+r*.5)&&(r>0?a<BAGE:a>-L))a+=r*.5;return a})};
+  G.userData.traff=(K,x,y)=>{G.updateMatrixWorld();for(let a=-L;a<BAGE+8;a+=.5){const t=a/BAGE,u=pa(K,a,-.3),o1=pa(K,a,Math.max(BANA+1.2,t>0&&t<1?o(t):0));if(u&&o1&&Math.abs(u[0]-x)<20&&y<u[1]+8&&y>o1[1]-12)return true}return false};return G}
