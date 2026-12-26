@@ -66,7 +66,7 @@ export class Vaxter{
     // Lönnen får flera krökta stammar från roten.
     if(art==='lonn'){const a0=s()*6;for(let i=0;i<(stor?3:2);i++){const a=a0+i*2.1;this.gren(V(x+Math.cos(a)*h*.02,y-.08,z+Math.sin(a)*h*.02),V(Math.cos(a)*.62,1,Math.sin(a)*.5).normalize(),h*.4,h*(stor?.024:.016),stor?3:2,o,s,spets)}}
     else this.gren(V(x,y-.08,z),V((s()-.5)*.5,1,(s()-.5)*.3).normalize(),h*.36,h*(stor?.034:.02),stor?4:3,o,s,spets);
-    const del=lage==='n'?kvar(fro):0;if(lage==='k'||lage==='n'&&!del)return;
+    const del=lage==='n'?kvar(fro):0;if(lage==='k'||lage==='n'&&!del)return spets;
     const mitt=V(0,0,0);spets.forEach(p=>mitt.add(p));mitt.multiplyScalar(1/spets.length);
     const typ=lage==='b'?'blom':art==='lonn'?'lonn':'lov',f=new T.Color(),st=stor?.3:.2,spr=h*.075;
     const n=lage==='u'?antal*.35:antal,topp=Math.max(...spets.map(p=>p.y)),bot=Math.min(...spets.map(p=>p.y));
@@ -80,7 +80,8 @@ export class Vaxter{
       else if(u==='h')art==='lonn'?f.setHSL(mix(.068,.005,Math.min(1,Math.max(0,(q.y-bot)/(topp-bot)+(s()-.5)*.5)))+s()*.015,.88,.38+s()*.15):art==='korsbar'?f.setHSL(.05+s()*.06,.8,.42+s()*.14):f.setHSL(.12+s()*.03,.8,.45+s()*.12);
       else f.setHSL(art==='lonn'?.26+s()*.03:.27+s()*.04,.45,.3+s()*.16);
       this.l(typ,q,N,st*(.75+s()*.55)*(lage==='u'?.7:1),f)}
-    if(lage==='b'||lage==='h')for(let i=0;i<antal*(art==='lonn'&&stor?.42:.1);i++){const a=s()*6.3,r=Math.sqrt(s())*h*.62,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(this.hojd){const Y=this.hojd(X,Z);if(Y>-.1){lage==='b'?f.setHSL(.95,.6,.9):art==='lonn'?f.setHSL(.985+s()*.045,.7,.2+s()*.18):f.setHSL(.05+s()*.06,.65,.38);this.l(typ,V(X,Y+.025,Z),V(0,1,0),.15,f,1)}}}}
+    if(lage==='b'||lage==='h')for(let i=0;i<antal*(art==='lonn'&&stor?.42:.1);i++){const a=s()*6.3,r=Math.sqrt(s())*h*.62,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(this.hojd){const Y=this.hojd(X,Z);if(Y>-.1){lage==='b'?f.setHSL(.95,.6,.9):art==='lonn'?f.setHSL(.985+s()*.045,.7,.2+s()*.18):f.setHSL(.05+s()*.06,.65,.38);this.l(typ,V(X,Y+.025,Z),V(0,1,0),.15,f,1)}}}
+    return spets}
   furu(x,y,z,h,fro){const s=slump(fro),pt=[],f=new T.Color(),lx=(s()-.5)*1.1;for(let i=0;i<=8;i++){const t=i/8;pt.push(V(x+lx*t*t+Math.sin(i*1.3+lx*9)*.07,y+h*t,z))}
     this.ved.dra(pt.slice(0,5),t=>h*.021*(1-.25*t),0x6f5b4c,7);this.ved.dra(pt.slice(4),t=>h*.016*(1-.8*t),0xb5744a,7);
     for(let i=0;i<9;i++){const t=.56+.44*i/8,j=Math.min(7,Math.floor(t*8)),p=pt[j].clone().lerp(pt[j+1],t*8-j),a=i*2.4+s(),L=h*.2*(1.35-t)*(.7+s()*.6),e=p.clone().add(V(Math.cos(a)*L,L*.3,Math.sin(a)*L));this.ved.dra([p,e],q=>.028*(1-.6*q),0x9a6646,4);
