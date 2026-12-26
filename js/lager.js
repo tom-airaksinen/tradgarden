@@ -3,7 +3,7 @@
 // Den som var inloggad sist börjar i hamtar, och ser aldrig påhittade dagar medan de egna är på väg.
 import {KONFIG} from './firebase-config.js';
 import {VANOR} from './dagar.js';
-const SDK='https://www.gstatic.com/firebasejs/10.12.2/',NL='tradgarden.lage',ND='tradgarden.dagar';
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/',NL='tradgarden.lage',ND='tradgarden.dagar',NS='tradgarden.sett';
 const lokalt=['localhost','127.0.0.1'].includes(location.hostname),EMU=lokalt&&new URLSearchParams(location.search).has('emulator');
 const konf=EMU?{apiKey:'demo',projectId:'demo-tradgarden',authDomain:'localhost'}:lokalt&&new URLSearchParams(location.search).has('utanmoln')?null:KONFIG;
 const las=k=>{try{return localStorage.getItem(k)}catch{return null}},skriv=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}};
@@ -20,7 +20,7 @@ async function hamtaTumme(id){const t=await dok(fb.tumme(id));if(t)return url(jp
   const d=dagMed(id);if(d)sparaBild(fb.tumme(id),d,liten).catch(()=>{});return url(liten)}
 function beta(){while(igang<3&&ko.length){igang++;lager.tumme(ko.shift()).catch(()=>{}).finally(()=>{igang--;beta()})}}
 let dagar=new Map(),lyssna=()=>{},fb=null,avsluta=null;
-export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,
+export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,inlast:false, // inlast: de egna dagarna är framme
   // Släpper bara igenom det som ser ut som en dag, vad som än ligger i lagringen.
   dag(d){const q=dagar.get(d)||{},h={};for(const v in VANOR){const n=q.habits?.[v];if(typeof n==='number'&&n>0)h[v]=n}return{date:d,habits:h,tack:typeof q.tack==='string'&&q.tack.trim()?q.tack:null,foton:Array.isArray(q.foton)?q.foton.filter(x=>typeof x==='string'):[]}},
   alla(){return[...dagar.keys()].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().map(d=>this.dag(d)).filter(q=>q.tack||q.foton.length||Object.keys(q.habits).length)},
@@ -53,16 +53,16 @@ export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,
   async glomt(e){await anslut();await fb.a.sendPasswordResetEmail(fb.auth,e)},
   // Utloggning tömmer enheten. Därför får inget osparat ligga kvar i kön.
   async loggaUt(){if(this.lage==='moln'){const ok=await Promise.race([fb.f.waitForPendingWrites(fb.db).then(()=>1),new Promise(r=>setTimeout(r,5000))]);if(!ok)throw Error('Allt är inte uppladdat än. Försök igen när du har nät.');
-      avsluta?.();avsluta=null;skriv(NL,null);await fb.a.signOut(fb.auth);await fb.f.terminate(fb.db);await fb.f.clearIndexedDbPersistence(fb.db);location.reload();return}
-    skriv(NL,null);location.reload()},
+      avsluta?.();avsluta=null;skriv(NL,null);skriv(NS,null);await fb.a.signOut(fb.auth);await fb.f.terminate(fb.db);await fb.f.clearIndexedDbPersistence(fb.db);location.reload();return}
+    skriv(NL,null);skriv(NS,null);location.reload()},
   export(){return JSON.stringify({app:'Trädgården',exporterad:new Date().toISOString(),dagar:this.alla()},null,2)},
-  async raderaAllt(){if(this.lage==='moln'){ko.length=0;tummar.clear();await fb.radera()}else skriv(ND,null);dagar=new Map();lyssna()},
+  async raderaAllt(){if(this.lage==='moln'){ko.length=0;tummar.clear();await fb.radera()}else skriv(ND,null);skriv(NS,null);dagar=new Map();lyssna()},
 };
 // Ändringen i minnet, innan den sparas
 function andra(d,andring){const q=dagar.get(d)||{habits:{},tack:null},n={habits:{...q.habits},tack:q.tack??null,foton:q.foton||[],halsa:{...q.halsa}};
     for(const k in andring)if(k==='tack')n.tack=andring[k];else if(k==='halsa')Object.assign(n.halsa,andring[k]);else if(k==='foton')n.foton=[...new Set([...n.foton,...andring[k]])];else if(andring[k]==null)delete n.habits[k];else n.habits[k]=andring[k];
     dagar.set(d,n)}
-function lasLokalt(){try{dagar=new Map(Object.entries(JSON.parse(las(ND)||'{}')))}catch{dagar=new Map()}}
+function lasLokalt(){try{dagar=new Map(Object.entries(JSON.parse(las(ND)||'{}')))}catch{dagar=new Map()}lager.inlast=true}
 async function anslut(){if(fb)return;
   const[app,a,f]=await Promise.all(['app','auth','firestore'].map(m=>import(`${SDK}firebase-${m}.js`)));
   const p=app.initializeApp(konf),auth=a.getAuth(p),db=f.initializeFirestore(p,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})});
@@ -73,11 +73,11 @@ async function anslut(){if(fb)return;
     taBortFoto:(d,id)=>Promise.all([f.setDoc(f.doc(mapp(),d),{foton:f.arrayRemove(id),andrad:f.serverTimestamp()},{merge:true}),f.deleteDoc(fb.foto(id)),f.deleteDoc(fb.tumme(id))]),
     async radera(){for(const m of[f.collection(db,'tradgarden',auth.currentUser.uid,'foton'),f.collection(db,'tradgarden',auth.currentUser.uid,'tumnaglar'),mapp()]){let s;do{s=await f.getDocsFromServer(f.query(m,f.limit(m.id==='foton'?25:400)));if(s.empty)break;const b=f.writeBatch(db);s.docs.forEach(x=>b.delete(x.ref));await b.commit()}while(!s.empty)}}};
   fb.klar=new Promise(klar=>a.onAuthStateChanged(auth,u=>{avsluta?.();avsluta=null;
-    if(!u){if(lager.lage==='moln'||lager.lage==='hamtar'){lager.lage='demo';lager.epost=null;dagar=new Map();lyssna()}klar();return}
+    if(!u){if(lager.lage==='moln'||lager.lage==='hamtar'){lager.lage='demo';lager.inlast=false;skriv(NS,null);lager.epost=null;dagar=new Map();lyssna()}klar();return}
     fb.data=new Promise((ok,nej)=>{let flyttat=false;avsluta=f.onSnapshot(mapp(),{includeMetadataChanges:true},s=>{
         dagar=new Map(s.docs.map(x=>[x.id,x.data()]));lager.lage='moln';lager.epost=u.email;lager.fel=null;skriv(NL,'moln');
         if(!s.metadata.fromCache&&!flyttat){flyttat=true;flytta().catch(e=>{lager.fel='Dagarna från enheten kunde inte laddas upp än.';console.error(e)})}
-        if(!s.empty||!s.metadata.fromCache){ok();lyssna()}},
+        if(!s.empty||!s.metadata.fromCache){lager.inlast=true;ok();lyssna()}},
       e=>{lager.fel=e.code==='permission-denied'?'Kontot får inte läsa trädgården. Kontrollera reglerna i Firebase.':'Kunde inte hämta dagarna.';nej(Error(lager.fel));lyssna()})});
     fb.data.then(klar,klar)}));
 }

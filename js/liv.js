@@ -7,7 +7,7 @@ const ut=t=>1-(1-t)**3;
 export const ringgeo=()=>{const g=new T.RingGeometry(.86,1,72,4),p=g.attributes.position,c=[],a=new T.Color(0x24373c),b=new T.Color(0xf4fafa),f=new T.Color();for(let i=0;i<p.count;i++){f.copy(a).lerp(b,steg(.9,.96,Math.hypot(p.getX(i),p.getY(i))));c.push(f.r,f.g,f.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g};
 const RG=ringgeo(),platt=()=>{const m=new T.Mesh(RG,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;return m};
 // Varje sort: tid i sekunder, och en funktion från 0 till 1
-function vaxa({g}){return t=>{const e=ut(t);g.visible=t>0;const b=e+Math.sin(t*Math.PI)*.05;g.scale.set(Math.max(.001,e**1.4),Math.max(.001,b),Math.max(.001,e**1.4))}}
+function vaxa({g,hog}){return t=>{const e=ut(t);g.visible=t>0;const b=e+Math.sin(t*Math.PI)*.05;const w=hog?1:Math.max(.001,e**1.4);g.scale.set(w,Math.max(.001,b),w)}}
 function plask({x,z,is}){const G=new T.Group(),n=80,v=[],p=new Float32Array(n*3),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
   for(let i=0;i<n;i++){const a=Math.random()*6.3,r=.25+Math.random()*(is?.5:1);v.push([Math.cos(a)*r,1.5+Math.random()*2.1,Math.sin(a)*r])}
   const d=new T.Points(g,new T.PointsMaterial({color:0xeef7f8,size:.11,transparent:true,opacity:.9,depthWrite:false}));d.frustumCulled=false;const R=[0,1,2,3].map(platt);G.add(d,...R);G.position.set(x,-.09,z);G.visible=false;
@@ -19,10 +19,11 @@ function kratta({x,z,a,b}){const m=new T.Mesh(new T.RingGeometry(.955,1,90),new 
 // Remsan kommer singlande uppifrån och svänger ut på repet
 function landa({r}){const h=r.position.clone(),q=r.rotation.clone();return t=>{const e=1-(1-Math.min(1,t/.72))**2,k=1-e,eft=t>.72?Math.exp(-(t-.72)*13)*Math.sin((t-.72)*46)*.55:0;r.visible=t>0;
   r.position.set(h.x+k*1.5+Math.sin(t*13)*.28*k,h.y+k*1.35,h.z+k*.8);r.rotation.y=q.y+k*Math.sin(t*9)*1.6;r.rotation.z=q.z+k*Math.sin(t*11)*.9+eft*.35;r.userData.extra=k*1.1*Math.sin(t*15)+eft;if(t>=1){r.position.copy(h);r.rotation.copy(q);r.userData.extra=0}}}
-// Tar det nya i en månad och visar det, plats för plats från vänster till höger. Ett tryck avbryter turen och låter allt växa klart.
+// Tar det nya i en månad och visar det. Det med tur visas plats för plats från vänster till höger, resten växer där det står utan att vyn rör sig. Ett tryck avbryter turen och låter allt växa klart.
 export function byggVisning({rot,saker,till,skugga,smal}){
-  const l=saker.map(q=>{const s=q.v==='tack'?{f:landa(q),tid:2.6}:q.g?{f:vaxa(q),tid:q.v==='traning'?2.5:1.8}:q.v==='dopp'?{...plask(q),tid:3.4,lang:.6}:{...kratta(q),tid:2.4};if(s.g)rot.add(s.g);s.f(0);return{...s,x:q.x,z:q.z,t:0,ska:Infinity}}).sort((a,b)=>a.x-b.x),stopp=[];
-  for(const q of l){const s=stopp.at(-1);if(s&&q.x-s[0].x<(!smal?4.5:q.z>0||s.some(k=>k.z>0)?1:2.4))s.push(q);else stopp.push([q])}
+  const l=saker.map(q=>{const s=q.v==='tack'?{f:landa(q),tid:2.6}:q.g?{f:vaxa(q),tid:q.v==='traning'?2.5:1.8}:q.v==='dopp'?{...plask(q),tid:3.4,lang:.6}:{...kratta(q),tid:2.4};if(s.g)rot.add(s.g);s.f(0);return{...s,tur:q.tur,x:q.x,z:q.z,t:0,ska:Infinity}}).sort((a,b)=>a.x-b.x),stopp=[];
+  l.filter(q=>!q.tur).forEach((q,k,a)=>q.ska=.3+k*Math.min(.15,1.2/a.length));
+  for(const q of l.filter(q=>q.tur)){const s=stopp.at(-1);if(s&&q.x-s[0].x<(!smal?4.5:q.z>0||s.some(k=>k.z>0)?1:2.4))s.push(q);else stopp.push([q])}
   // Många stopp går lite raskare, och nästa börjar innan det förra är helt klart
   const fart=Math.min(1.5,Math.max(1,.8+stopp.length*.12));let i=-1,nu=0,nasta=0,bild=0;const mitt=(s,k)=>s.reduce((a,q)=>a+q[k],0)/s.length;
   return{avbryt(){i=stopp.length;for(const q of l)q.ska=Math.min(q.ska,nu)},
