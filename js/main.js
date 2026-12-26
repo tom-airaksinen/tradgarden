@@ -43,6 +43,8 @@ const pStrand=platser('strand',s=>{const z=mix(-9,1.2,s());return Math.abs(z-M.B
 const pSmatt=platser('smatt',s=>{const i=Math.floor(s()*M.STIG.length),q=M.STIG[i],a=s()*6.3,r=.42+s()*.2,p={x:q[0]+Math.cos(a)*r,z:q[1]+Math.sin(a)*r};return M.STIG.every(k=>Math.hypot(p.x-k[0],p.z-k[1])>.38)?p:null},.2);
 const pDopp=platser('dopp',s=>{const x=mix(-16,-9.9,s()),z=mix(-1.6,1.4,s());return{x,z:z-(x+9.9)*.12}},.7);
 const utanDopp=q=>Math.hypot(q.x+13.2,q.z+5.7)>2;pDopp.forEach(q=>{if(!utanDopp(q))q.z+=1.6});
+// Det som hamnat så nära verandan att golvet skymmer det flyttas längre in, dit där det är som glesast
+{const s=slump('smatt in'),NARA=1.6,inne=M.STIG.filter(q=>q[1]<1.2);pSmatt.forEach((q,i)=>{if(q.z<=NARA)return;let bast=q,bd=-1;for(let k=0;k<60;k++){const v=inne[Math.floor(s()*inne.length)],a=s()*6.3,r=.42+s()*.2,p={x:v[0]+Math.cos(a)*r,z:v[1]+Math.sin(a)*r};if(p.z>NARA||M.STIG.some(w=>Math.hypot(p.x-w[0],p.z-w[1])<.38))continue;let d=9;pSmatt.forEach((w,j)=>{if(j!==i&&w.z<=NARA)d=Math.min(d,Math.hypot(p.x-w.x,p.z-w.z))});if(d>bd){bd=d;bast=p}}pSmatt[i]=bast});for(const q of pDopp)q.z=Math.min(q.z,1.5)}
 const REP={x0:-1.9,x1:1.9,z:.9,y:1.42};
 
 const DEMOSTART=url.get('start')||'2026-01',manStr=(a,m)=>`${a}-${String(m).padStart(2,'0')}`;
@@ -260,7 +262,7 @@ const medPlats=()=>val.filter(q=>!q.gammal).map(q=>({d:+q.dag.slice(8),v:q.v,m:q
 // Vad som växte i en månad som inte är byggd än. Bara kartan behöver veta var.
 const utanPlats=()=>hamta(ar,man).flatMap(q=>[...Object.keys(VANOR).filter(v=>niva(v,q.habits[v])).map(v=>({d:+q.date.slice(8),v,m:q.habits[v]})),...(q.tack||q.foton?.length?[{d:+q.date.slice(8),v:'tack'}]:[])]);
 byggOversikt(()=>({ar,man,demo:demo(),sas:SASONG[man-1],dagar:hamta(ar,man),val:vantarBygge?utanPlats():medPlats(),plats(){fardig();return medPlats()}}),byt,visaI,{hamta,start,ga(a,m){if(a!==ar||m!==man)bytTill(a,m)}});$('oversikt').onclose=()=>vantarBygge?bytTill(ar,man):uppdatera();
-byggProva({nu:()=>({ar,man}),bygg(){vantaHamt=false;bytTill(ar,man)},vaxten:(v,q,d)=>vaxten(v,q,d,SASONG[man-1])});
+byggProva({demo,nu:()=>({ar,man}),bygg(){vantaHamt=false;bytTill(ar,man)},vaxten:(v,q,d)=>vaxten(v,q,d,SASONG[man-1])});
 byggLogg((d,fore)=>{if(!d){uppdatera();halsa();return}egna=nyheter(fore);vantaHamt=false;bytTill(+d.slice(0,4),+d.slice(5,7))});
 for(const h of['pointerdown','wheel','keydown'])addEventListener(h,()=>{rort=true;narma=null;if(!visning||vilar)return;if(avbryts){visning.avbryt();if(!vantaHamt)sedd()}else if(visning.vila()){vilar=true;lapp()}},{capture:true,passive:true});
 S.add(nederbord);await lager.starta(snart);bygg();vader.starta(ljusna);startaNotiser();{const slut=()=>{vantaHamt=false;lapp()};halsa().finally(()=>setTimeout(slut,700));setTimeout(slut,6e3)}

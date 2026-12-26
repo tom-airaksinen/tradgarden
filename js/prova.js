@@ -13,7 +13,7 @@ export function medProv(dagar,ar,man){if(!extra.size)return dagar;const p=str(ar
   return[...ut.values()].sort((a,b)=>a.date<b.date?-1:1)}
 export function slutaProva(){extra.clear();vaxer=null}
 // nu() ger månaden som visas, bygg() ritar om den, vaxten(v,m,dag) ger bild och namn
-export function byggProva({nu,bygg,vaxten}){const D=$('prova'),I=$('p-inne');let dag=1,sist=1,man='';
+export function byggProva({nu,bygg,vaxten,demo}){const D=$('prova'),I=$('p-inne');let dag=1,sist=1,man='';
   const datum=()=>{const{ar,man}=nu();return str(ar,man,dag)};
   function rita(){const h=el('h2',{textContent:new Date(datum()+'T12:00').toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'})}),steg=(n,t,l)=>{const b=el('button',{type:'button',textContent:t,ariaLabel:l,disabled:dag+n<1||dag+n>sist});b.onclick=()=>{dag+=n;rita()};return b};
     const g=el('div',{id:'p-val'});VAL.forEach(([v,m,t],i)=>{const x=v==='tack'?{bild:vaxten('tack',1,dag).bild,namn:'En remsa'}:vaxten(v,m,dag),b=el('button',{type:'button',className:'val',innerHTML:x.bild});b.append(el('span',{},t,el('small',{textContent:v==='somn'&&m>=8?'En större mosstuva':x.namn})));b.setAttribute('aria-pressed',valda.has(i));
@@ -21,7 +21,7 @@ export function byggProva({nu,bygg,vaxten}){const D=$('prova'),I=$('p-inne');let
     const knapp=(t,f,k='')=>{const b=el('button',{type:'button',className:'knapp '+k,textContent:t});b.onclick=f;return b};
     const vax=knapp('Låt det växa',()=>{const q={},d=datum();for(const i of valda){const[v,m]=VAL[i];q[v]=v==='tack'?TEXT:m}extra.set(d,q);vaxer={egna:new Set(Object.keys(q).map(v=>d+v)),alla:new Set()};D.close();bygg()},'fylld');vax.disabled=!valda.size;
     const allt=knapp('Fyll hela månaden på en gång',()=>{const{ar,man}=nu(),alla=new Set();for(const q of pahittadManad(ar,man)){extra.set(q.date,{...q.habits,...q.tack?{tack:q.tack}:{}});for(const v in q.habits)alla.add(q.date+v);if(q.tack)alla.add(q.date+'tack')}vaxer={egna:new Set(),alla};D.close();bygg()});
-    I.replaceChildren(el('p',{className:'p-om',textContent:'Prova hur det växer. Inget sparas, och dina riktiga dagar rörs inte.'}),el('div',{className:'dagval'},steg(-1,'‹','Dagen före'),h,steg(1,'›','Dagen efter')),g,vax,allt,...provas()?[knapp('Nollställ provet',()=>{slutaProva();D.close();bygg()})]:[],knapp('Stäng',()=>D.close()))}
+    I.replaceChildren(el('p',{className:'p-om',textContent:'Prova hur det växer. Inget sparas'+(demo()?'.':', och dina riktiga dagar rörs inte.')}),el('div',{className:'dagval'},steg(-1,'‹','Dagen före'),h,steg(1,'›','Dagen efter')),g,vax,allt,...provas()?[knapp('Nollställ provet',()=>{slutaProva();D.close();bygg()})]:[],...demo()?[knapp('Logga in',()=>{D.close();document.dispatchEvent(new Event('loggain'))})]:[],knapp('Stäng',()=>D.close()))}
   const oppna=()=>{const{ar,man:m}=nu(),n=new Date(),k=ar+'-'+m;sist=ar===n.getFullYear()&&m===n.getMonth()+1?n.getDate():new Date(ar,m,0).getDate();if(man!==k)dag=sist;man=k;rita();D.showModal();D.scrollTop=0;oppnad=Date.now()};
   // Långt tryck på Skriv i dagen. Klicket som kommer när fingret lyfts ska varken öppna dagen eller träffa något i rutan.
   const B=$('logga');let t=0,start=null,oppnad=0,slappt=0;const av=()=>{clearTimeout(t);start=null};

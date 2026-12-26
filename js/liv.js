@@ -36,7 +36,8 @@ function landa({r}){const h=r.position.clone(),q=r.rotation.clone();return t=>{c
 export function byggVisning({rot,saker,till,skugga,smal}){
   const l=saker.map(q=>{const s=q.v==='tack'?{f:landa(q),tid:2.6}:q.g?q.tur?utpekad(q,q.v==='traning'?3.4:2.9):{f:vaxa(q),tid:q.v==='traning'?2.5:1.8}:q.v==='dopp'?{...plask(q),tid:3.4,lang:.6}:{...kratta(q),tid:3.4};if(s.g)rot.add(s.g);s.f(0);return{...s,tur:q.tur,v:q.v,x:q.x,y:q.y||0,z:q.z,t:0,ska:Infinity}}).sort((a,b)=>a.x-b.x),stopp=[];
   l.filter(q=>!q.tur).forEach((q,k,a)=>q.ska=.3+k*Math.min(.15,1.2/a.length));
-  for(const q of l.filter(q=>q.tur)){const s=stopp.at(-1);if(s&&q.x-s[0].x<(!smal?4.5:q.z>0||s.some(k=>k.z>0)?1:2.4))s.push(q);else stopp.push([q])}
+  // Träd och små växter får var sitt stopp, annars drunknar det lilla
+  for(const q of l.filter(q=>q.tur)){const s=stopp.at(-1);if(s&&(s[0].v==='traning')===(q.v==='traning')&&q.x-s[0].x<(!smal?4.5:q.z>0||s.some(k=>k.z>0)?1:2.4))s.push(q);else stopp.push([q])}
   // Många stopp går lite raskare, och nästa börjar innan det förra är helt klart
   let fart=Math.min(1.5,Math.max(1,.8+stopp.length*.12));let i=-1,nu=0,nasta=0,bild=0,paus=false;const mitt=(s,k)=>s.reduce((a,q)=>a+q[k],0)/s.length;
   return{

@@ -36,7 +36,7 @@ const flytta=n=>{const d=new Date(dag+'T12:00');d.setDate(d.getDate()+n);visa(is
 // Fältet är alltid lika högt som texten. Rutan ligger still medan man skriver och följer med nedåt när texten når kanten.
 function vax(skriver){const t=$('l-tack'),L=$('logg');if(!L.open)return;const y=L.scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px';L.scrollTop=y;
   if(skriver&&t.selectionEnd===t.value.length){const v=window.visualViewport,ner=t.getBoundingClientRect().bottom+12-Math.min(L.getBoundingClientRect().bottom,v?v.offsetTop+v.height:innerHeight);if(ner>0)L.scrollTop+=ner}}
-export function oppnaLogg(d){if(lager.lage==='demo'||lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());visa(d||iso(new Date()));$('logg').showModal();vax()}
+export function oppnaLogg(d){if(lager.lage==='demo'){document.dispatchEvent(new Event('prova'));return}if(lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());visa(d||iso(new Date()));$('logg').showModal();vax()}
 export function byggLogg(klar){klarCb=klar;
   const rad=$('l-vanor');for(const v in VANOR){const V=VANOR[v];if(!V.enhet){const b=el('button',{type:'button',id:'l-'+v,className:'val',textContent:V.namn});b.setAttribute('aria-pressed','false');b.onclick=()=>{const p=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',p);spara({[v]:p?1:null})};$('l-gjort').append(b);continue}
     const i=el('input',{id:'l-'+v,type:'text',inputMode:v==='somn'?'decimal':'numeric',autocomplete:'off',placeholder:'–'});
@@ -54,7 +54,8 @@ export function byggLogg(klar){klarCb=klar;
   byggVisare();
   for(const d of[$('logg'),$('meny')])d.onclick=e=>{if(e.target===d)d.close()}}
 // Startas när dagarna är inlästa, annars öppnas inloggningen i stället för dagens kort.
-export const startaNotiser=()=>vidNotis(()=>{for(const d of[$('meny'),$('storbild'),$('oversikt')])if(d.open)d.close();if(!$('logg').open)oppnaLogg()});
+export const startaNotiser=()=>vidNotis(()=>{for(const d of[$('meny'),$('storbild'),$('oversikt')])if(d.open)d.close();if(lager.lage==='demo')oppnaMeny();else if(!$('logg').open)oppnaLogg()});
+document.addEventListener('loggain',oppnaMeny);
 const FEL={'auth/invalid-credential':'Fel e-post eller lösenord.','auth/wrong-password':'Fel e-post eller lösenord.','auth/user-not-found':'Fel e-post eller lösenord.','auth/invalid-email':'E-postadressen ser inte rätt ut.','auth/too-many-requests':'För många försök. Vänta en stund.','auth/network-request-failed':'Ingen kontakt. Är du uppkopplad?'};
 export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>el('p',{textContent:t}),knapp=(t,f,k='')=>{const b=el('button',{type:'button',className:'knapp '+k,textContent:t});b.onclick=()=>f(b);return b},fel=el('p',{className:'fel',role:'alert'});m.dataset.lage=lager.lage;
   if(lager.lage==='hamtar')m.append(el('h2',{textContent:lager.fel?'Dina dagar går inte att nå':'Hämtar dina dagar…'}),p(lager.fel||'Det brukar gå på ett par sekunder.'),knapp('Försök igen',()=>location.reload(),'fylld'),knapp('Logga in på nytt',()=>lager.loggaUt()));
