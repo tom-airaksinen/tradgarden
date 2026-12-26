@@ -31,8 +31,9 @@ function plask({x,z,is,vak}){const G=new T.Group(),n=80,v=[],p=new Float32Array(
   return{g:G,f:t=>{G.visible=t>0&&t<1;const s=t*3.4;v.forEach(([a,b,c],i)=>{const y=b*s-4.9*s*s;p[i*3]=a*s;p[i*3+1]=y;p[i*3+2]=c*s});g.attributes.position.needsUpdate=true;d.material.opacity=.9*(1-steg(.7,1.1,s));d.visible=s<1.1;
     R.forEach((m,k)=>{const q=Math.max(0,Math.min(1,(t-k*.13)/(1-k*.13)));m.scale.setScalar(.1+ut(q)*(is?1.5-k*.15:2.8-k*.35));m.material.opacity=.85*(1-q)*Math.min(1,q*9)})}}}
 // En kratta som drar en ny ring runt stenarna
-function kratta({x,z,a,b}){const m=new T.Mesh(new T.RingGeometry(.955,1,90),new T.MeshBasicMaterial({color:0xfffbe8,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.07,z);
-  return{g:m,f:t=>{const e=ut(t);m.scale.set(a*(.55+.45*e),b*(.55+.45*e),1);m.material.opacity=.85*Math.sin(Math.min(1,t*1.02)*Math.PI)}}}
+// (två varv, det yttre strax efter)
+function kratta({x,z,a,b}){const G=new T.Group(),R=[0,1].map(k=>{const m=new T.Mesh(new T.RingGeometry(.955,1,90),new T.MeshBasicMaterial({color:0xfffbe8,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.07,z);G.add(m);return m});
+  return{g:G,f:t=>R.forEach((m,k)=>{const q=Math.max(0,Math.min(1,(t-k*.22)/.78)),e=ut(q),i=k?0:.088;m.scale.set((a-i)*(.55+.45*e),(b-i)*(.55+.45*e),1);m.material.opacity=.85*Math.sin(Math.min(1,q*1.02)*Math.PI)})}}
 // Remsan kommer singlande uppifrån och svänger ut på repet
 function landa({r}){const h=r.position.clone(),q=r.rotation.clone();return t=>{const e=1-(1-Math.min(1,t/.72))**2,k=1-e,eft=t>.72?Math.exp(-(t-.72)*13)*Math.sin((t-.72)*46)*.55:0;r.visible=t>0;
   r.position.set(h.x+k*1.5+Math.sin(t*13)*.28*k,h.y+k*1.35,h.z+k*.8);r.rotation.y=q.y+k*Math.sin(t*9)*1.6;r.rotation.z=q.z+k*Math.sin(t*11)*.9+eft*.35;r.userData.extra=k*1.1*Math.sin(t*15)+eft;if(t>=1){r.position.copy(h);r.rotation.copy(q);r.userData.extra=0}}}

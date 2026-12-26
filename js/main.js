@@ -13,6 +13,7 @@ import {byggVisning,blasForbi,ringgeo} from './liv.js';
 import {byggLjus} from './ljus.js';
 import {hamtaHalsa} from './halsa.js';
 import {osedda,minnare} from './sett.js';
+import {fika,fikadags} from './fika.js';
 import {byggProva,provas,taProv,medProv,slutaProva,tomd} from './prova.js';
 import {radda} from './tryck.js';radda();
 import {byggOversikt,vaxten} from './oversikt.js';
@@ -117,12 +118,12 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
     if(n=nm(q,'flippa')){const p=pSmatt[i],y=M.hojd(p.x,p.z),X=eget(q,'flippa',p.x,y,p.z);X.smatt(p.x,y,p.z,sas.smatt,false,'f'+q.date);// Ett helt pass blir en tuva
       if(n===2)for(let k=0;k<3;k++){const a=k*2.1+q.n,x=p.x+Math.cos(a)*.15,z=p.z+Math.sin(a)*.15;X.smatt(x,M.hojd(x,z),z,sas.smatt,false,'f'+k+q.date)}pa(q,'flippa',p.x,y+.1,p.z)}
     if(n=nm(q,'somn')){const p=pMoss[i];{const X1=eget(q,'somn',p.x,M.hojd(p.x,p.z),p.z);natter.push({...p,r:n===2?2:1.3,X:X1===X?null:X1})}pa(q,'somn',p.x,M.hojd(p.x,p.z)+.1,p.z)}
-    if(nm(q,'andas')){const g=q.n%5;ring[g]++;const a=M.MOSSA[g];if(nya.has(q.date+'andas'))saker.push({v:'andas',tur:tur(q,'andas'),x:a.x,z:a.z,a:a.a+.088*ring[g]+.05,b:a.b+.088*ring[g]+.05});pa(q,'andas',a.x-.5+(q.n%4)*.35,.05,a.z+a.b+.088*ring[g])}
+    if(nm(q,'andas')){const g=q.n%5;ring[g]+=2;const a=M.MOSSA[g];/* två ringar per gång */if(nya.has(q.date+'andas'))saker.push({v:'andas',tur:tur(q,'andas'),x:a.x,z:a.z,a:a.a+.088*ring[g]+.05,b:a.b+.088*ring[g]+.05});pa(q,'andas',a.x-.5+(q.n%4)*.35,.05,a.z+a.b+.088*ring[g])}
     if(nm(q,'dopp')){const p=pDopp[i];vaten.push(p);if(sas.nack)eget(q,'dopp',p.x,-.1,p.z).nackros(p.x,-.1,p.z,'d'+q.date);if(nya.has(q.date+'dopp')&&!saker.some(k=>k.v==='dopp'))saker.push({v:'dopp',tur:tur(q,'dopp'),...steget(),is:sas.is});pa(q,'dopp',p.x,-.1,p.z)}
   }
   {const g=new T.Color();for(let i=0;i<(mobil?12000:30000);i++){const x=M.DX+mix(12.9,23,s()),z=mix(-9,2.4,s());if(M.damm(x,z)<.3)continue;let t=.18,X0=X;for(const q of natter){const d=Math.hypot(x-q.x,z-q.z);t+=steg(q.r,q.r*.25,d)*1.1;if(q.X&&d<q.r*.8)X0=q.X}const n=fbm(x*1.7+30,z*1.7+30),tat=t*.75+n*.45-.05>.56;if(!tat&&s()<.6)continue;
     f.setHSL(.19+s()*.06,.42,(tat?.06:.04)+s()*.06);X0.langblad(x,M.hojd(x,z)+(tat?.07+.1*brus(x*2.6,z*2.6):0),z,.018+s()*.025,.005,.02*s(),s()*6.3,f)}}
-  rot.add(M.mark(sas,natter),M.grus(ring),M.brygga(),M.bro(),M.sten(-9,-.22,-7.6,1.9,.5,'hall ett',0x8d8780),M.stig(),X.bygg());rot.add(rot.userData.golv=M.veranda(),rot.userData.runt=M.omgivning(sas,man));
+  rot.add(M.mark(sas,natter),M.grus(ring),M.brygga(),M.bro(),M.sten(-9,-.22,-7.6,1.9,.5,'hall ett',0x8d8780),M.stig(),X.bygg());rot.add(rot.userData.golv=M.veranda(),rot.userData.runt=M.omgivning(sas,man),rot.userData.fika=fika());
   for(const q of vx){const g=new T.Group(),i=q.N.bygg();i.position.set(-q.x,-q.y,-q.z);g.position.set(q.x,q.y,q.z);g.add(i);rot.add(g);saker.push({v:q.v,x:q.x,y:q.y,z:q.z,g,tur:q.tur,hog:q.hog})}
   const v=M.vatten(sas,mobil);rot.add(v);rot.userData.vatten=v.material.uniforms?.time?v:null;
   const ly=M.lykta();ly.position.set(-2.9,M.hojd(-2.9,-2.6),-2.6);rot.add(ly);rot.userData.glas=ly.userData.glas;
@@ -158,7 +159,7 @@ function ljusna(){const n=nu(),d=new Date(n),akt=ar===n.getFullYear()&&man===n.g
   tandStjarnor(d,s.hojd,w);u.a.value.copy(z);u.b.value.copy(h);u.s.value.set(s.x,Math.max(s.y,.01),s.z);S.fog.color.copy(h);
   hemi.intensity=hs*1.25;hemi.color.copy(z).lerp(new T.Color(1,1,1),.55);hemi.groundColor.set(0x6b6a4a);ljus.color.copy(g);ljus.intensity=st;ljus.castShadow=st>0;
   ljus.position.set(s.x,Math.max(s.y,.05),s.z).multiplyScalar(50).add(ljus.target.position);const natt=steg(1,-5,s.hojd);lampa.intensity=natt*9;rot.userData.glas.material.color.set(natt>.1?0xffc070:0x33302a);
-  rot.userData.stad(steg(4,-4,s.hojd));
+  rot.userData.stad(steg(4,-4,s.hojd));rot.userData.fika.visible=fikadags(n);
   const v=rot.userData.vatten;if(v){v.material.uniforms.sunDirection.value.set(s.x,s.y,s.z).normalize();v.material.uniforms.sunColor.value.copy(g).multiplyScalar(st*.12);v.material.uniforms.waterColor.value.set(0x1c3a3a).multiplyScalar(Math.min(1,.12+hs*.6));v.material.uniforms.natt.value=mix(1,.25,natt)}
   R.toneMappingExposure=1.02;R.shadowMap.needsUpdate=true}
 // Kameran sitter på verandan och glider i sidled
@@ -286,7 +287,8 @@ R.setAnimationLoop(()=>{const dt=Math.min(.05,kl.getDelta());if(!still)tid+=dt;c
   if(visning&&!latt&&!vantarBygge&&!vantaHamt&&!visning.steg(dt)){visning=null;sedd();lapp();tillbaka()}
   for(const r of remsor)r.rotation.x=Math.sin(tid*1.1+r.userData.fas)*.07+(r.userData.extra||0);
   for(const m of ringar){const t=(tid*.05+m.userData.k%1+1)%1;m.scale.setScalar(.12+t*.8);m.material.opacity=.62*(1-t)*Math.min(1,t*6)}
+  if(rot.userData.fika.visible)rot.userData.fika.userData.rok(tid,Math.min(1,.12+hemi.intensity*.5),K.position);
   simma();if(lyst>0){lyst-=dt;prick.visible=lyst>0;prick.material.opacity=Math.min(1,lyst/1.5)*(still?.9:.7+.3*Math.sin(tid*4))}
   let i=0;HORN.forEach((q,k)=>{if(Math.abs(q[1]-(fri?f.x:cx))<Math.abs(HORN[i][1]-(fri?f.x:cx)))i=k});if(i!==gron){gron=i;[...$('horn').children].forEach((b,k)=>b.setAttribute('aria-current',k===i))}
   foljKort();R.render(S,K);if(latt&&!--latt&&!vantarBygge)document.documentElement.classList.remove('bygger','startar');window.__bilder=++bilder});
-window.__vy=q=>{Object.assign(f,q);return Object.assign(m,q)};window.__info=()=>({byggen,mal,zm,vantaHamt,vilar,stjarnor:stjarnor.visible,visning:!!visning,runt:rot.userData.runt.visible,minne:R.info.memory,zoom:zn,hojd:hn,x:cx,sol:ljus.intensity,dis:S.fog.density,vind:vind.styrka.value,...R.info.render,val:val.map(q=>{const p=q.p.clone().project(K);return[q.v,q.gammal,(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})});
+window.__vy=q=>{Object.assign(f,q);return Object.assign(m,q)};window.__info=()=>({byggen,mal,zm,vantaHamt,vilar,stjarnor:stjarnor.visible,visning:!!visning,runt:rot.userData.runt.visible,fika:rot.userData.fika.visible,minne:R.info.memory,zoom:zn,hojd:hn,x:cx,sol:ljus.intensity,dis:S.fog.density,vind:vind.styrka.value,...R.info.render,val:val.map(q=>{const p=q.p.clone().project(K);return[q.v,q.gammal,(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})});
