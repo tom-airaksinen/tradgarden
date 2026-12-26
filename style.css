@@ -133,6 +133,8 @@ button,.knapp{transition:scale .16s}button:active:not(:disabled),label.knapp:act
 /* Första bilden: en ring och en rad text tills trädgården är ritad */
 .startar #dimma{opacity:1;z-index:8;transition:none}.startar #dimma svg{visibility:visible;animation:snurr 1.5s linear infinite}
 #start{position:fixed;top:calc(50% + 50px);left:0;right:0;margin:0;text-align:center;font-size:15px;z-index:9;opacity:0;pointer-events:none;transition:opacity .4s}.startar #start{opacity:.9}
+#logga{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#p-inne .p-om{font-size:15px;line-height:1.4;color:#4b4838}#p-inne .dagval{margin:4px 0 10px}#p-val{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}#p-val .val{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left;font-size:15px;line-height:1.25}#p-val svg{flex:none;width:38px}#p-val small{display:block;font-size:13px;opacity:.8}#p-inne>.knapp{display:block;width:100%;margin-bottom:10px}#p-inne .knapp:disabled{opacity:.45}
 /* Det nya: en rad medan appen tittar efter och under turen, en knapp när turen väntar */
 #nytt{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 44px);left:50%;translate:-50% 0;z-index:2;max-width:calc(100vw - 32px);min-height:0;padding:6px 14px;border:0;border-radius:99px;background:#20261f8c;color:#fbf8ef;font-size:13px;line-height:1.35;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;animation:nyttin .3s ease-out}#nytt[hidden]{display:none}
 #nytt.vilar{pointer-events:auto;cursor:pointer;background:#fbf8ef;color:#20261f;font-size:15px;padding:11px 18px;box-shadow:0 2px 12px #0006}#nytt b{color:#3d5a1f;margin-left:8px}@keyframes nyttin{from{opacity:0}}

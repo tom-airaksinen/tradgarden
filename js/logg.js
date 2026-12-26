@@ -11,7 +11,7 @@ const el=(t,a={},...b)=>{const e=document.createElement(t);for(const k in a)k in
 const MAX={traning:600,somn:24};
 let dag,sparar=null,innan='',klarCb=()=>{};
 let laddar=0;export const upptagen=()=>laddar>0||!!sparar;
-export const oppen=()=>$('logg').open||$('meny').open||$('storbild').open||$('oversikt').open;
+export const oppen=()=>$('logg').open||$('meny').open||$('storbild').open||$('oversikt').open||$('prova').open;
 const status=t=>$('sparat').textContent=t;
 function spara(q){status('Sparar…');const nr=spara.nr=(spara.nr||0)+1;
   const p=lager.satt(dag,q);meddela(lager.dag(dag));if(!navigator.onLine&&lager.lage==='moln'){p.catch(()=>{});status('Sparat här, laddas upp när du får nät');return}
@@ -71,6 +71,7 @@ export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>e
     if(moln)fler.append(knapp('Hämta från Journal',()=>journalVy(m,{el,p,knapp,stang:()=>$('meny').close()})));
     if(finns())m.append(paminnVy({el,p,knapp,fler,idag:()=>lager.dag(iso(new Date()))}));
     if(moln)m.append(halsaVy({el,p,knapp,fler}));
+    fler.append(knapp('Prova hur det växer',()=>{$('meny').close();document.dispatchEvent(new Event('prova'))}));
     fler.append(knapp('Spara en kopia av texterna',()=>{const u=URL.createObjectURL(new Blob([lager.export()],{type:'application/json'})),a=el('a',{href:u,download:`tradgarden-${iso(new Date())}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)}),
       p(`${moln?`Inloggad som ${lager.epost}.`:'Sparas bara på den här enheten.'} ${n===1?'1 dag finns sparad.':`${n} dagar finns sparade.`}`),
       knapp(moln?'Logga ut':'Visa påhittade dagar',async b=>{b.disabled=true;try{await sluta();await lager.loggaUt()}catch(q){fel.textContent=q.message;b.disabled=false}}),

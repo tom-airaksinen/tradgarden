@@ -13,6 +13,7 @@ import {byggVisning,blasForbi,ringgeo} from './liv.js';
 import {byggLjus} from './ljus.js';
 import {hamtaHalsa} from './halsa.js';
 import {osedda,minnare} from './sett.js';
+import {byggProva,provas,taProv,medProv,slutaProva} from './prova.js';
 import {radda} from './tryck.js';radda();
 import {byggOversikt,vaxten} from './oversikt.js';
 import {SASONG} from './sasong.js';
@@ -45,7 +46,7 @@ const utanDopp=q=>Math.hypot(q.x+13.2,q.z+5.7)>2;pDopp.forEach(q=>{if(!utanDopp(
 const REP={x0:-1.9,x1:1.9,z:.9,y:1.42};
 
 const DEMOSTART=url.get('start')||'2026-01',manStr=(a,m)=>`${a}-${String(m).padStart(2,'0')}`;
-const demo=()=>lager.lage==='demo',start=()=>demo()?DEMOSTART:lager.forsta()||manStr(new Date().getFullYear(),new Date().getMonth()+1),hamta=(a,m)=>demo()?pahittadManad(a,m,new Date(),DEMOSTART):lager.manad(a,m);
+const demo=()=>lager.lage==='demo',start=()=>demo()?DEMOSTART:lager.forsta()||manStr(new Date().getFullYear(),new Date().getMonth()+1),hamta=(a,m)=>medProv(demo()?pahittadManad(a,m,new Date(),DEMOSTART):lager.manad(a,m),a,m);
 let sign='';// Bara det som syns: månadens dagar, och texterna från andra månader som kan komma tillbaka som minnen
 const signatur=()=>JSON.stringify([lager.lage,ar,man,start(),demo()?0:[lager.manad(ar,man),lager.alla().filter(q=>q.tack||q.foton.length).map(q=>[q.date,q.tack,q.foton])]]);
 let rot=null,val=[],ar,man,gron=null;
@@ -61,7 +62,7 @@ const remsor=[],ringar=[];
 // rort: man har rört något sedan appen öppnades. Då flyttas inte vyn, utan turen vilar bakom en knapp (vilar). vantaHamt: i starten väntar allt nytt på hämtningen, så att det blir en enda tur.
 let egna=new Set(),nya=egna,visning=null,sedd=null,rort=false,vantaHamt=true,vilar=false,avbryts=false,nyheten='',tittar=false;const TUR=6;
 // Raden under månaden: tittar efter nytt, visar det nya, eller väntar på ett tryck
-const lapp=()=>{const b=$('nytt'),tur=visning&&nyheten&&!vantaHamt,t=visning&&vilar?nyheten:tur?nyheten:tittar?'Tittar efter nytt …':'';b.hidden=!t;b.classList.toggle('vilar',!!(visning&&vilar));b.tabIndex=vilar?0:-1;if(b.dataset.t!==t+vilar){b.dataset.t=t+vilar;b.textContent=t;if(visning&&vilar)b.append(Object.assign(document.createElement('b'),{textContent:'Visa'}))}};
+const lapp=()=>{const b=$('nytt'),tur=visning&&nyheten&&!vantaHamt,prov=provas(),t=visning&&vilar?nyheten:prov?'Bara på prov':tur?nyheten:tittar?'Tittar efter nytt …':'';b.hidden=!t;b.classList.toggle('vilar',!!(prov||visning&&vilar));b.tabIndex=prov||vilar?0:-1;if(b.dataset.t!==t+vilar){b.dataset.t=t+vilar;b.textContent=t;if(prov||visning&&vilar)b.append(Object.assign(document.createElement('b'),{textContent:prov?'Nollställ':'Visa'}))}};
 const uppraknat=l=>l.length>1?l.slice(0,-1).join(', ')+' och '+l.at(-1):l[0]||'';const steget=()=>{const b=M.BRYGGA;return{x:b.x+b.dx*5.375+b.dz*1.6,z:b.z+b.dz*5.375-b.dx*1.6}};
 const nyheter=fore=>{const F=new Map(fore.map(q=>[q.date,q])),ut=new Set();for(const q of lager.alla()){const f=F.get(q.date);for(const v in VANOR)if(niva(v,q.habits[v])>niva(v,f?.habits[v]))ut.add(q.date+v);if((q.tack||q.foton.length)&&(q.tack!==(f?.tack??null)||q.foton.length>(f?.foton.length||0)))ut.add(q.date+'tack')}return ut};
 let byggen=0;
@@ -75,9 +76,11 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
   if(rot){S.remove(rot);rensa(rot)}rot=new T.Group();val=[];remsor.length=ringar.length=0;sign=signatur();lagesrad();$('kort').hidden=true;
   const sas=SASONG[man-1],dagar=hamta(ar,man),START=start(),X=new Vaxter(),vinter=man<4||man>9;X.hojd=M.hojd;
   const d=dagar.map(q=>({...q,n:+q.date.slice(8)})),nm=(q,v)=>niva(v,q.habits[v]);
-  const vx=[],saker=[],hogar=new Map();sedd=minnare(manStr(ar,man),dagar);const fram=osedda(dagar);for(const k of egna)fram.delete(k);nya=new Set([...egna,...fram]);
+  const vx=[],saker=[],hogar=new Map();const prov=taProv(),riktiga=lager.manad(ar,man);sedd=provas()?()=>{}:minnare(manStr(ar,man),riktiga);if(prov)egna=prov.egna;
+  // Under ett prov väntar det riktiga nya tills provet är nollställt
+  const fram=prov?prov.alla:provas()?new Set():osedda(riktiga);for(const k of egna)fram.delete(k);nya=new Set([...egna,...fram]);
   // Kommer det mycket på en gång växer allt samtidigt, hopslaget i några få högar så att telefonen orkar
-  const mycket=fram.size>TUR,turen=!mycket&&!still,tur=(q,v)=>egna.has(q.date+v)||turen;
+  const mycket=fram.size>TUR||!!prov?.alla.size,turen=!mycket&&!still,tur=(q,v)=>egna.has(q.date+v)||turen;
   const eget=(q,v,x,y,z)=>{const k=q.date+v;if(!nya.has(k))return X;const hog=mycket&&!egna.has(k),plats=Math.floor(x/4);if(hog&&hogar.has(plats))return hogar.get(plats);const N=new Vaxter();N.hojd=M.hojd;if(hog)hogar.set(plats,N);vx.push(hog?{N,v,x:plats*4+2,y:0,z:0,hog}:{N,v,x,y,z,tur:tur(q,v)});return N};
   const pa=(q,v,x,y,z)=>val.push({p:new T.Vector3(x,y,z),dag:q.date,v,m:q.habits[v],text:q.text,foton:q.foton,gammal:q.gammal});
   // Det som alltid står
@@ -232,7 +235,7 @@ addEventListener('keydown',e=>/^(Tab|Arrow)/.test(e.key)&&document.documentEleme
 addEventListener('resize',storlek);setInterval(ljusna,6e4);
 // Klockan börjar alltid om på nu när man kommer tillbaka. Vädret är ihågkommet.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rot)ljuset.nollstall();return}rort=false;if(vilar&&!oppen())visaNytt();vader.farsk();halsa();if(rot)ljusna()});
-const visaNytt=()=>{if(!visning)return;vilar=vantaHamt=false;$('kort').hidden=true;visning.vidare();lapp()};$('nytt').onclick=()=>{if(vilar)visaNytt()};
+const visaNytt=()=>{if(!visning)return;vilar=vantaHamt=false;$('kort').hidden=true;visning.vidare();lapp()};$('nytt').onclick=()=>{if(provas()){slutaProva();bytTill(ar,man)}else if(vilar)visaNytt()};
 // Raden syns bara om hämtningen tar en stund, och då så länge att man hinner läsa den
 const halsa=()=>{let fran=0;const t=setTimeout(()=>{if(lager.lage==='moln'){fran=Date.now();tittar=true;lapp()}},250);return hamtaHalsa().then(n=>n&&snart(),()=>{}).finally(()=>{clearTimeout(t);if(fran)setTimeout(()=>{tittar=false;lapp()},Math.max(300,900-Date.now()+fran))})};
 const D=new Date();[ar,man]=(url.get('m')||`${D.getFullYear()}-${D.getMonth()+1}`).split('-').map(Number);
@@ -257,6 +260,7 @@ const medPlats=()=>val.filter(q=>!q.gammal).map(q=>({d:+q.dag.slice(8),v:q.v,m:q
 // Vad som växte i en månad som inte är byggd än. Bara kartan behöver veta var.
 const utanPlats=()=>hamta(ar,man).flatMap(q=>[...Object.keys(VANOR).filter(v=>niva(v,q.habits[v])).map(v=>({d:+q.date.slice(8),v,m:q.habits[v]})),...(q.tack||q.foton?.length?[{d:+q.date.slice(8),v:'tack'}]:[])]);
 byggOversikt(()=>({ar,man,demo:demo(),sas:SASONG[man-1],dagar:hamta(ar,man),val:vantarBygge?utanPlats():medPlats(),plats(){fardig();return medPlats()}}),byt,visaI,{hamta,start,ga(a,m){if(a!==ar||m!==man)bytTill(a,m)}});$('oversikt').onclose=()=>vantarBygge?bytTill(ar,man):uppdatera();
+byggProva({nu:()=>({ar,man}),bygg(){vantaHamt=false;bytTill(ar,man)},vaxten:(v,q,d)=>vaxten(v,q,d,SASONG[man-1])});
 byggLogg((d,fore)=>{if(!d){uppdatera();halsa();return}egna=nyheter(fore);vantaHamt=false;bytTill(+d.slice(0,4),+d.slice(5,7))});
 for(const h of['pointerdown','wheel','keydown'])addEventListener(h,()=>{rort=true;narma=null;if(!visning||vilar)return;if(avbryts){visning.avbryt();if(!vantaHamt)sedd()}else if(visning.vila()){vilar=true;lapp()}},{capture:true,passive:true});
 S.add(nederbord);await lager.starta(snart);bygg();vader.starta(ljusna);startaNotiser();{const slut=()=>{vantaHamt=false;lapp()};halsa().finally(()=>setTimeout(slut,700));setTimeout(slut,6e3)}
