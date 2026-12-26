@@ -2,6 +2,7 @@
 // iPhone tror ibland att ett finger ligger kvar, till exempel när man byter app mitt i ett svep. Då räknas varje tryck som det andra fingret och knapparna får inget klick.
 // Här räddas trycket: kom det inget klick strax efter att fingret lyftes, så klickar vi själva.
 const ner=new Map(),klick=new WeakMap(),K='tradgarden.raddade';let raddad=null;
+export const forstorad=()=>(globalThis.visualViewport?.scale||1)>1.02;
 export const raddade=()=>{try{return+localStorage.getItem(K)||0}catch{return 0}};
 export function radda(){
   addEventListener('touchstart',e=>{for(const t of e.changedTouches)ner.set(t.identifier,{b:t.target.closest?.('button,summary'),x:t.clientX,y:t.clientY,tid:Date.now(),spok:e.touches.length>1})},{capture:true,passive:true});
@@ -12,14 +13,18 @@ export function radda(){
   // Kommer det riktiga klicket ändå, fast sent, ska det inte räknas två gånger
   addEventListener('click',e=>{const b=e.target.closest?.('button,summary');if(e.isTrusted&&raddad&&raddad.b===b&&Date.now()-raddad.tid<1000){e.stopImmediatePropagation();e.preventDefault();return}if(b)klick.set(b,Date.now())},true)}
 
-// Två tryck tätt efter varandra: iPhone rullar då upp hela sidan, fast den inte går att rulla. Därför stoppas det andra trycket och klicket görs här i stället.
+// Två tryck tätt efter varandra: iPhone rullar eller förstorar då hela sidan, i vissa webbläsare även fast sidan säger nej. Därför stoppas telefonens egen tolkning och klicket görs här i stället.
+// Utanför rutorna gäller det varje tryck, i rutorna bara det andra. Tiden tas från händelsen själv, för sidan kan vara upptagen när den kommer fram.
 export function dubbeltryck(){let forra=null,nu=null;
-  addEventListener('touchstart',e=>{const t=e.changedTouches[0];nu=e.changedTouches.length===1?{x:t.clientX,y:t.clientY,tid:Date.now(),id:t.identifier}:null},{capture:true,passive:true});
-  addEventListener('touchend',e=>{const t=e.changedTouches[0],mal=t.target,trad=mal.id==='scen',q=nu;nu=null;if(trad&&e.cancelable)e.preventDefault(); // trädgården lyssnar på fingret själv och behöver inget klick
-    if(!q||t.identifier!==q.id||Date.now()-q.tid>350||Math.hypot(t.clientX-q.x,t.clientY-q.y)>12){forra=null;return}
-    const andra=forra&&q.tid-forra.tid<400&&Math.hypot(q.x-forra.x,q.y-forra.y)<60;forra={x:q.x,y:q.y,tid:Date.now()};
-    if(!andra||trad||!e.cancelable||mal.closest?.('input,textarea,select,label,a'))return;e.preventDefault();
-    if(mal.isConnected&&!mal.closest?.('button:disabled'))mal.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:t.clientX,clientY:t.clientY}))},{capture:true,passive:false});
+  addEventListener('touchstart',e=>{const t=e.changedTouches[0];nu=e.touches.length===1?{x:t.clientX,y:t.clientY,tid:e.timeStamp,id:t.identifier}:null},{capture:true,passive:true});
+  addEventListener('touchend',e=>{const t=e.changedTouches[0],mal=t.target,trad=mal.id==='scen',q=nu;nu=null;if(forstorad())return;if(trad&&e.cancelable)e.preventDefault(); // trädgården lyssnar på fingret själv och behöver inget klick
+    if(!q||t.identifier!==q.id||e.timeStamp-q.tid>350||Math.hypot(t.clientX-q.x,t.clientY-q.y)>12){forra=null;return}
+    const andra=forra&&q.tid-forra.tid<450&&Math.hypot(q.x-forra.x,q.y-forra.y)<60;forra={x:q.x,y:q.y,tid:e.timeStamp};
+    if(trad||!e.cancelable||mal.closest?.('dialog')&&!andra||mal.closest?.('input,textarea,select,label,a'))return;e.preventDefault();
+    if(mal.isConnected&&!mal.closest?.('button:disabled'))mal.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:t.clientX,clientY:t.clientY}))},{capture:true,passive:false});
+  // Har webbläsaren ändå förstorat sidan: be den gå tillbaka, och släpp fram dess eget nyp så att det alltid går att ta sig ut
+  const vv=globalThis.visualViewport,meta=document.querySelector('meta[name=viewport]'),text=meta?.content;let bad=0;
+  vv?.addEventListener('resize',()=>{const f=forstorad();document.documentElement.classList.toggle('forstorad',f);if(!f||bad||!meta)return;bad=1;setTimeout(()=>{meta.content=text.replace('initial-scale=1','initial-scale=1.0001');setTimeout(()=>{meta.content=text;setTimeout(()=>bad=0,600)},60)},120)});
   // Skulle sidan ändå ha glidit iväg åker den tillbaka. Tangentbordet får flytta den medan man skriver.
   const hem=()=>{if(!document.activeElement?.matches?.('input,textarea')&&(scrollY||scrollX||document.body.scrollTop||visualViewport?.offsetTop>1&&visualViewport.scale<1.01)){scrollTo(0,0);document.body.scrollTop=0}};
   addEventListener('scroll',hem,{passive:true});globalThis.visualViewport?.addEventListener('scroll',hem,{passive:true});addEventListener('focusout',()=>setTimeout(hem,300))}

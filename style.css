@@ -141,3 +141,6 @@ button,.knapp{transition:scale .16s}button:active:not(:disabled),label.knapp:act
 @media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,#tid:not([hidden]),#kort:not([hidden]){animation:none}button:active:not(:disabled),label.knapp:active{scale:none}#dimma,.bygger #dimma,button,.knapp,.val{transition:none}.bygger #dimma svg{animation-duration:4s}}
 /* Löv, kronblad och snö som blåser förbi när månaden byts */
 #virvel{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}#virvel i{position:absolute;left:0;top:0;will-change:transform}#virvel svg{display:block;filter:drop-shadow(0 1px 2px #0003)}
+
+/* Bara om webbläsaren själv förstorat sidan: då måste det gå att nypa tillbaka den */
+html.forstorad *{touch-action:manipulation!important}
