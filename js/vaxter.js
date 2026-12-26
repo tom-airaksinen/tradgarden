@@ -37,7 +37,7 @@ function svaj(m,kraft){m.onBeforeCompile=s=>{
 // Sensommar: hösten kommer gren för gren, tidigast i lönnarnas toppar. Ger 'h' eller 'l' för ett enskilt löv.
 const tidig=(q,s,grans,topp=0)=>fbm(q.x*.8+q.z*.6+7,q.y*.8+q.z*.3+3)+topp+(s()-.5)*.22>grans?'h':'l';
 // November: de flesta träd är kala, men en del har kvar löv på några grenar. Ger hur mycket just det trädet har kvar.
-const kvar=fro=>{const v=slump('kvar '+fro)();return v<.4?0:.31+v*.19};
+const kvar=fro=>{const v=slump('kvar '+fro)();return v<.4?0:fro==='bakom muren'?.36:.31+v*.19};
 const sitter=(q,s,del)=>del>0&&fbm(q.x*1.1+q.z*.7+3,q.y*1.2+q.z*.4+11)+(s()-.5)*.16<del;
 const novlov=(f,s)=>{const v=s();return v<.45?f.setHSL(.025+s()*.03,.82,.5+s()*.12):v<.85?f.setHSL(.065+s()*.045,.85,.48+s()*.1):f.setHSL(.13+s()*.04,.5,.42+s()*.1)};
 export class Vaxter{
@@ -107,7 +107,7 @@ export class Vaxter{
       for(let i=4;i<=12;i++)for(let k=0;k<(i>9?7:i>7?5:2);k++){const p=pt[i],a=s()*6.3,ut=.12+s()*.4,n=.45+s()*.75*l*(i/12),q=[];for(let j=0;j<=6;j++){const t=j/6;q.push(V(p.x+Math.cos(a)*ut*Math.sqrt(t),p.y+.1*Math.sin(t*3)-n*t*t,p.z+Math.sin(a)*ut*Math.sqrt(t)))}
         // Inget kvistverk genom murens tak
         if(q.some(v=>v.z<-4.75&&v.y<1.86))continue;this.ved.dra(q,t=>.0075*(1-.7*t)+.002,bark,4);if(lage==='k')continue;
-        const m=lage==='u'?6:lage==='b'?15:10;for(let j=0;j<m;j++){const t=.12+s()*.9,v=q[Math.min(6,Math.floor(t*6))].clone().add(V((s()-.5)*.13,(s()-.5)*.12,(s()-.5)*.13));if(lage==='n'&&!sitter(v,s,.42))continue;
+        const m=lage==='u'?6:lage==='b'?15:10;for(let j=0;j<m;j++){const t=.12+s()*.9,v=q[Math.min(6,Math.floor(t*6))].clone().add(V((s()-.5)*.13,(s()-.5)*.12,(s()-.5)*.13));if(lage==='n'&&!sitter(v,s,.33))continue;
           lage==='n'?novlov(f,s):lage==='b'?f.setHSL(.94,.6,.85+s()*.1):lage==='u'?f.setHSL(.22,.5,.42+s()*.12):(lage==='s'?tidig(v,s,.64):lage)==='h'?f.setHSL(.05+s()*.06,.8,.42+s()*.14):f.setHSL(.27+s()*.04,.45,.3+s()*.16);
           this.l(lage==='b'?'blom':'lov',v,V((s()-.5),.4,.6),(lage==='b'?.17:.15)*(.8+s()*.5),f)}}}}
   bambu(x,y,z,fro){const s=slump(fro),h=2.1+s()*1.3,l=V((s()-.5)*.35,0,(s()-.5)*.25),pt=[],f=new T.Color();for(let i=0;i<=12;i++){const t=i/12;pt.push(V(x+l.x*t*t,y+h*t,z+l.z*t*t))}

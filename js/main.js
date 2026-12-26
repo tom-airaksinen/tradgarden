@@ -13,6 +13,7 @@ import {byggVisning,blasForbi,ringgeo} from './liv.js';
 import {byggLjus} from './ljus.js';
 import {hamtaHalsa} from './halsa.js';
 import {osedda,minnare} from './sett.js';
+import {arstabron} from './arstabron.js';
 import {fika,fikadags} from './fika.js';
 import {byggProva,provas,taProv,medProv,slutaProva,tomd} from './prova.js';
 import {radda,dubbeltryck} from './tryck.js';radda();dubbeltryck();
@@ -136,7 +137,7 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
     yta(1.09,-.11,new T.MeshStandardMaterial({color:0xe9f2f4,roughness:.7}));yta(1,-.1,new T.MeshStandardMaterial({color:0x0d1d22,roughness:.1,userData:{tork:1}}))}
   else{const RINGG=ringgeo();for(const p of vaten)for(let k=0;k<3;k++){const m=new T.Mesh(RINGG,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,-.105,p.z);m.scale.setScalar(.25+k*.26);m.userData.k=k/3+p.x;ringar.push(m);rot.add(m)}}
   {const sh=new T.Shape();sh.moveTo(-7,-1);for(let x=-7;x<=42;x+=.2)sh.lineTo(x,(1.3+1.6*fbm(x*.8+40,4))*(sas.bjork==='k'?.7:1)*steg(-7,-4,x));sh.lineTo(42,-1);const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:man>10||man<4?0x2c3024:0x24341e}));m.position.z=-18.5;rot.add(m);rot.userData.kuliss=m}
-  {const st=M.stad();rot.add(st);rot.userData.stad=st.userData.tand}
+  {const st=M.stad();rot.add(st);rot.userData.stad=st.userData.tand;const bron=arstabron(man);rot.add(bron);rot.userData.bron=bron.userData.tand}
   // Andra stranden av viken
   {const sh=new T.Shape();sh.moveTo(-150,-2);for(let x=-150;x<=60;x+=.25)sh.lineTo(x,2+5.5*fbm(x*.035+30,2)+1.1*fbm(x*.55+90,7)+.9*fbm(x*1.7+190,9));sh.lineTo(60,-2);const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:man>10||man<4?0x3d4238:0x3c5232}));m.position.z=-72;rot.add(m)}
   // Tacksamhet: remsor på ett rep, och minnen från samma månad tidigare år
@@ -160,7 +161,7 @@ function ljusna(){const n=nu(),d=new Date(n),akt=ar===n.getFullYear()&&man===n.g
   tandStjarnor(d,s.hojd,w);u.a.value.copy(z);u.b.value.copy(h);u.s.value.set(s.x,Math.max(s.y,.01),s.z);S.fog.color.copy(h);
   hemi.intensity=hs*1.25;hemi.color.copy(z).lerp(new T.Color(1,1,1),.55);hemi.groundColor.set(0x6b6a4a);ljus.color.copy(g);ljus.intensity=st;ljus.castShadow=st>0;
   ljus.position.set(s.x,Math.max(s.y,.05),s.z).multiplyScalar(50).add(ljus.target.position);const natt=steg(1,-5,s.hojd);lampa.intensity=natt*9;rot.userData.glas.material.color.set(natt>.1?0xffc070:0x33302a);
-  rot.userData.stad(steg(4,-4,s.hojd));rot.userData.fika.visible=fikadags(n);
+  rot.userData.stad(steg(4,-4,s.hojd));rot.userData.bron(steg(4,-4,s.hojd));rot.userData.fika.visible=fikadags(n);
   const v=rot.userData.vatten;if(v){v.material.uniforms.sunDirection.value.set(s.x,s.y,s.z).normalize();v.material.uniforms.sunColor.value.copy(g).multiplyScalar(st*.12);v.material.uniforms.waterColor.value.set(0x1c3a3a).multiplyScalar(Math.min(1,.12+hs*.6));v.material.uniforms.natt.value=mix(1,.25,natt)}
   R.toneMappingExposure=1.02;R.shadowMap.needsUpdate=true}
 // Kameran sitter på verandan och glider i sidled
