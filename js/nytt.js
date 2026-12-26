@@ -7,7 +7,7 @@ const minns=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===nu
 async function nyare(){const r=await fetch('index.html?cb='+Date.now(),{method:'HEAD',cache:'no-store'}),t=r.ok?Date.parse(r.headers.get('last-modified')):NaN;if(!t)throw Error('ingen tid');return t>min+3e4?t:0}
 // Raden längst ner i Fler val: när versionen publicerades, och en knapp när det finns en nyare
 export function versionsrad({el,p,knapp}){const ut=el('div',{id:'version'}),v=new Date(min).toLocaleString('sv-SE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).replace(' kl. ',' '),rad=p('Version '+v);ut.append(rad);
-  nyare().then(t=>{if(t)ut.append(knapp('Hämta nya versionen',()=>location.reload()));else rad.textContent+=' · senaste'},()=>{});return ut}
+  nyare().then(t=>{if(t)ut.append(knapp('Hämta nya versionen',()=>{minns('tradgarden.uppdaterar','1');location.reload()}));else rad.textContent+=' · senaste'},()=>{});return ut}
 // Var man stod före omladdningen. Läses en gång.
 export function platsen(){try{const p=JSON.parse(minns(P));minns(P,null);return p}catch{return null}}
 // ledig: inget är öppet eller på väg att sparas. Får veta om man just kom tillbaka. plats: det som ska vara likadant efteråt.
@@ -18,7 +18,7 @@ export function vaktaNytt({ledig,plats}){let ny=0,rort=0,kom=0;
   const byt=()=>{if(!ny||document.hidden||!navigator.onLine||!lugnt()||!ledig(nyss()))return;
     // En gång per version: en seg server ska inte kunna ge en slinga
     if(minns(K)===String(ny))return;minns(K,String(ny));if(minns(K)!==String(ny))return;
-    minns(P,JSON.stringify(plats()));location.reload()};
+    minns(P,JSON.stringify(plats()));minns('tradgarden.uppdaterar','1');location.reload()};
   const kolla=async om=>{if(document.hidden)return;try{ny=await nyare()||ny}catch{if(!om)setTimeout(()=>kolla(1),1500)}byt()}; // nätet kan dröja när telefonen vaknar
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){kom=Date.now();kolla()}});
   setInterval(()=>kolla(),3e5);setInterval(byt,1e4);kolla()}

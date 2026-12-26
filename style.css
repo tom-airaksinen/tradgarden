@@ -130,6 +130,12 @@ dialog[open]{animation:upp .32s cubic-bezier(.2,.8,.25,1)}dialog[open]::backdrop
 #tid:not([hidden]){animation:ner .26s cubic-bezier(.2,.8,.25,1)}#kort:not([hidden]){animation:vaxfram .2s cubic-bezier(.2,.8,.25,1)}
 @media(min-width:700px) and (min-height:501px){#meny[open]{animation-name:ner}}
 button,.knapp{transition:scale .16s}button:active:not(:disabled),label.knapp:active{scale:.95}.val{transition:scale .16s,background-color .18s,border-color .18s}
+/* Första bilden: en ring och en rad text tills trädgården är ritad */
+.startar #dimma{opacity:1;z-index:8;transition:none}.startar #dimma svg{visibility:visible;animation:snurr 1.5s linear infinite}
+#start{position:fixed;top:calc(50% + 50px);left:0;right:0;margin:0;text-align:center;font-size:15px;z-index:9;opacity:0;pointer-events:none;transition:opacity .4s}.startar #start{opacity:.9}
+/* Det nya: en rad medan appen tittar efter och under turen, en knapp när turen väntar */
+#nytt{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 44px);left:50%;translate:-50% 0;z-index:2;max-width:calc(100vw - 32px);min-height:0;padding:6px 14px;border:0;border-radius:99px;background:#20261f8c;color:#fbf8ef;font-size:13px;line-height:1.35;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;animation:nyttin .3s ease-out}#nytt[hidden]{display:none}
+#nytt.vilar{pointer-events:auto;cursor:pointer;background:#fbf8ef;color:#20261f;font-size:15px;padding:11px 18px;box-shadow:0 2px 12px #0006}#nytt b{color:#3d5a1f;margin-left:8px}@keyframes nyttin{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,#tid:not([hidden]),#kort:not([hidden]){animation:none}button:active:not(:disabled),label.knapp:active{scale:none}#dimma,.bygger #dimma,button,.knapp,.val{transition:none}.bygger #dimma svg{animation-duration:4s}}
 /* Löv, kronblad och snö som blåser förbi när månaden byts */
 #virvel{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}#virvel i{position:absolute;left:0;top:0;will-change:transform}#virvel svg{display:block;filter:drop-shadow(0 1px 2px #0003)}

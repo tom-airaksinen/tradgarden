@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden -->
-<html lang="sv">
+<html lang="sv" class="startar">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -20,12 +20,15 @@
 <canvas id="scen" aria-label="En japansk trädgård som växer av dagarna"></canvas>
 <div id="dimma" aria-hidden="true"><svg viewBox="0 0 80 80" width="72" height="72" fill="none" stroke="#fbf8ef" stroke-linecap="round"><path d="M52 11.5A31 31 0 1 0 68 28" stroke-width="5"/><path d="M52 11.5A31 31 0 0 0 12 27" stroke-width="7.5"/></svg></div>
 <div id="virvel" aria-hidden="true"></div>
+<p id="start" role="status"></p>
+<script>try{document.getElementById('start').textContent=sessionStorage.getItem('tradgarden.uppdaterar')?'Uppdaterar trädgården …':'Öppnar trädgården …';sessionStorage.removeItem('tradgarden.uppdaterar')}catch(e){}</script>
 <header>
   <button id="forra" aria-label="Föregående månad">‹</button>
   <h1><button id="manad" aria-haspopup="dialog" aria-live="polite"></button></h1>
   <button id="nasta" aria-label="Nästa månad">›</button>
 </header>
 <p id="pahittat" hidden></p>
+<button id="nytt" hidden aria-live="polite"></button>
 <nav id="horn" aria-label="Trädgårdens hörn"></nav>
 <button id="mer" aria-label="Inställningar">⋯</button>
 <button id="sol" aria-label="Ändra ljuset" aria-expanded="false" aria-controls="tid"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><span id="sol-t"></span></button>

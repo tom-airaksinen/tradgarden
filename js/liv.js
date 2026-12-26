@@ -25,12 +25,15 @@ export function byggVisning({rot,saker,till,skugga,smal}){
   l.filter(q=>!q.tur).forEach((q,k,a)=>q.ska=.3+k*Math.min(.15,1.2/a.length));
   for(const q of l.filter(q=>q.tur)){const s=stopp.at(-1);if(s&&q.x-s[0].x<(!smal?4.5:q.z>0||s.some(k=>k.z>0)?1:2.4))s.push(q);else stopp.push([q])}
   // Många stopp går lite raskare, och nästa börjar innan det förra är helt klart
-  const fart=Math.min(1.5,Math.max(1,.8+stopp.length*.12));let i=-1,nu=0,nasta=0,bild=0;const mitt=(s,k)=>s.reduce((a,q)=>a+q[k],0)/s.length;
-  return{avbryt(){i=stopp.length;for(const q of l)q.ska=Math.min(q.ska,nu)},
+  const fart=Math.min(1.5,Math.max(1,.8+stopp.length*.12));let i=-1,nu=0,nasta=0,bild=0,paus=false;const mitt=(s,k)=>s.reduce((a,q)=>a+q[k],0)/s.length;
+  return{
+    // Vyn stannar. Det som inte hunnit börja väntar på vidare(). Ger falskt om inget väntar.
+    vila(){const s=stopp[i];if(s&&s.every(q=>!q.t)){for(const q of s)q.ska=Infinity;i--}return paus=i<stopp.length-1},vidare(){paus=false;nasta=nu},
+    avbryt(){i=stopp.length;for(const q of l)q.ska=Math.min(q.ska,nu)},
     // Ger falskt när allt har vuxit klart
-    steg(dt){nu+=dt*fart;if(nu>=nasta&&i<stopp.length-1){const s=stopp[++i];till(mitt(s,'x'),mitt(s,'z'));s.forEach((q,k)=>q.ska=nu+.6+k*.25);nasta=nu+.6+Math.max(...s.map((q,k)=>k*.25+q.tid*(q.lang||.85)))}
-      let kvar=0;for(const q of l){if(q.t>=1)continue;kvar=1;if(nu<q.ska)continue;q.t=Math.min(1,(nu-q.ska)/q.tid);q.f(q.t)}
-      if(!kvar||bild++%4===0)skugga();return!!kvar}}}
+    steg(dt){nu+=dt*fart;if(!paus&&nu>=nasta&&i<stopp.length-1){const s=stopp[++i];till(mitt(s,'x'),mitt(s,'z'));s.forEach((q,k)=>q.ska=nu+.6+k*.25);nasta=nu+.6+Math.max(...s.map((q,k)=>k*.25+q.tid*(q.lang||.85)))}
+      let kvar=0,ror=0;for(const q of l){if(q.t>=1)continue;kvar=1;if(nu<q.ska)continue;ror=1;q.t=Math.min(1,(nu-q.ska)/q.tid);q.f(q.t)}
+      if(!kvar||ror&&bild++%4===0)skugga();return!!kvar}}}
 
 // Årstiden blåser förbi. Vanliga element med färdiga banor, så att de rör sig även medan trädgården byggs.
 const LOV='M2 10C6 3 15 1 22 9 15 17 7 17 2 10Z',LONN='M12 1l2.4 5 4.8-2-1.4 5.2L23 11l-5 2.4 1.6 4.6-5-1.2L12.4 23l-1.6-6.2-5.4 1.4L7 13.4 1 11l5.4-1.8L5 4l4.8 2z',BLAD='M12 3C18 5 20 13 12 21 4 13 6 5 12 3Z',SNO='M12 5a7 7 0 1 0 .01 0Z';

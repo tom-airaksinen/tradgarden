@@ -36,9 +36,10 @@ S=lambda s:[('somnStart',detalj(s,'Start Date',1)),('somnSlut',detalj(s,'End Dat
 s=hitta('Sleep')
 if FRAN:skicka(S(s));s=None # långa listor skickas var för sig
 m=hitta('Exercise Time')
-skicka((S(s) if s else [])+[('motionStart',detalj(m,'Start Date',1)),('motionVarde',detalj(m,'Value'))])
-# Andas för sig och sist: skulle Apple ha döpt om typen har resten ändå kommit fram.
-a=hitta('Mindful Session');skicka([('andasStart',detalj(a,'Start Date',1)),('andasKalla',detalj(a,'Source'))])
+M=[('motionStart',detalj(m,'Start Date',1)),('motionVarde',detalj(m,'Value'))]
+if FRAN:skicka(M)
+a=hitta('Mindful Session');N=[('andasStart',detalj(a,'Start Date',1)),('andasKalla',detalj(a,'Source'))]
+skicka(N if FRAN else S(s)+M+N) # till vardags allt på en gång, så att det blir en enda notis
 plistlib.dump({'WFWorkflowActions':A,'WFWorkflowClientVersion':'4046.0.2','WFWorkflowHasOutputFallback':False,'WFWorkflowHasShortcutInputVariables':False,'WFWorkflowIcon':{'WFWorkflowIconGlyphNumber':59511,'WFWorkflowIconStartColor':4292093695},
  'WFWorkflowImportQuestions':[{'ActionIndex':fraga,'Category':'Parameter','DefaultValue':'','ParameterKey':'WFTextActionText','Text':'Klistra in nyckeln från Trädgården'}],
  'WFWorkflowInputContentItemClasses':[],'WFWorkflowMinimumClientVersion':900,'WFWorkflowMinimumClientVersionString':'900','WFWorkflowName':'Trädgården historik' if FRAN else 'Trädgården','WFWorkflowOutputContentItemClasses':[],'WFWorkflowTypes':[]},open(sys.argv[1],'wb'),fmt=plistlib.FMT_BINARY)

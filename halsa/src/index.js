@@ -46,10 +46,10 @@ export function rakna(b) {
   }
   if ('andasStart' in b) {
     const A = rader(b.andasStart), k = rader(b.andasKalla);
-    // iPhone lämnar ibland ut posterna utan källa. Då går Andas inte att skilja från Journal, och inget räknas.
-    if (k.length) { kolla('Andas', A, k);
+    // iPhone lämnar ofta ut posterna utan källa. Till vardags räknas de ändå som Andas. I historiken kan de vara från Journal och hoppas över.
     // Apples Journal loggar också medveten närvaro, men att skriva dagbok är inte Andas
-    tider('Andas', A).forEach((s, i) => { const d = dag(s); if (ut[d] && !/journal|dagbok/i.test(k[i])) ut[d].andas = 1; }); }
+    const vet = k.length === A.length;
+    if (vet || b.fran === undefined) tider('Andas', A).forEach((s, i) => { const d = dag(s); if (ut[d] && !(vet && /journal|dagbok/i.test(k[i]))) ut[d].andas = 1; });
   }
   return ut;
 }
@@ -98,7 +98,8 @@ export default { async fetch(req, env) {
     if (hist) { const k = v => Object.values(nya).filter(d => d[v]).length; const l = []; // bara det som den här omgången gällde
       if ('somnStart' in b) l.push(`sömn ${k('somn')} nätter`); if ('motionStart' in b) l.push(`motion ${k('traning')} dagar`); if ('andasStart' in b) l.push(b.andasStart && !b.andasKalla ? 'Andas hoppades över, iPhone sa inte vilken app det var' : `Andas ${k('andas')} dagar`); return svar('Historik till trädgården: ' + l.join(', ')); }
     const n = nya[idag], l = []; if (n.somn) l.push(`sömn ${String(n.somn).replace('.', ',')} tim`); if (n.traning) l.push(`motion ${n.traning} min`); if (n.andas) l.push('Andas');
-    return svar(l.length ? 'Till trädgården i dag: ' + l.join(', ') : 'Inget nytt i Hälsa i dag.');
+    // Äldre genvägar skickar Andas för sig, i en egen notis efter sömnen och motionen
+    return svar(l.length ? 'Till trädgården i dag: ' + l.join(', ') : 'andasStart' in b && !('somnStart' in b) ? 'Ingen Andas i dag.' : 'Inget nytt i Hälsa i dag.');
   }
   if (vag === '/flippa') {
     const ratt = await env.KV.get('nyckel-flippa');
