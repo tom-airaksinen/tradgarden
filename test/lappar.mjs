@@ -1,0 +1,29 @@
+// Lapparna på repet: svep, pilar och piltangenter till nästa. Kör mot http://localhost:8137: node test/lappar.mjs [mapp för bilder]
+import {chromium} from 'playwright-core';
+const ut=process.argv[2];let fel=0;const ok=(n,v,x='')=>{console.log(v?'OK  ':'FEL ',n,v?'':JSON.stringify(x));if(!v)fel++};
+const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--use-angle=metal','--enable-gpu']});
+const T={3:'- Bra resa på tåget\n- Gick fint hemma',5:'Kort.',9:'En längre text om en fin dag med mycket att minnas. '.repeat(6),16:'Sol på isen',24:'Julafton med alla',30:'Sista lappen'};
+const D=Object.fromEntries(Object.entries(T).map(([d,t])=>[`2026-11-${d.padStart(2,'0')}`,{habits:{situps:1},tack:t}]));
+const ny=async o=>{const c=await b.newContext(o),p=await c.newPage();p.on('pageerror',e=>{console.log('sidfel',e.message);fel++});await p.addInitScript(d=>{localStorage['tradgarden.lage']='lokal';localStorage['tradgarden.dagar']=JSON.stringify(d)},D);await p.goto('http://localhost:8137/?utanmoln&m=2026-11&t=12:00');await p.waitForFunction('window.__bilder>20&&!__info().visning',null,{timeout:60000});return{c,p}};
+const kort=p=>p.evaluate(()=>{const k=document.getElementById('kort'),r=k.getBoundingClientRect();return{syns:!k.hidden,t:k.innerText,b:Math.round(r.bottom),x:Math.round(r.left),topp:r.top-document.getElementById('manad').getBoundingClientRect().bottom}});
+const lappar=p=>p.evaluate(()=>__info().val.filter(q=>q[0]==='tack').sort((a,b)=>a[2]-b[2]));
+const oppna=async(p,i,tap)=>{const q=(await lappar(p))[i];await(tap?p.touchscreen.tap(q[2],q[3]):p.mouse.click(q[2],q[3]));await p.waitForTimeout(350)};
+{const{c,p}=await ny({viewport:{width:393,height:852},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ const s=await c.newCDPSession(p),E=(type,...q)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:q.map(([x,y])=>({x,y,id:0}))});
+ const svep=async(dx,dy=0,st=8)=>{const r=await p.locator('#kort').boundingBox(),x=r.x+r.width/2-dx/2,y=r.y+22;await E('touchStart',[x,y]);for(let i=1;i<=st;i++){await E('touchMove',[x+dx*i/st,y+dy*i/st]);await p.waitForTimeout(16)}await E('touchEnd');await p.waitForTimeout(400)};
+ for(let i=0;i<2;i++){await p.mouse.move(330,600);await p.mouse.down();await p.mouse.move(200,600,{steps:6});await p.waitForTimeout(150);await p.mouse.up()}await p.waitForTimeout(1500);
+ const n=(await lappar(p)).length;let i0=(await lappar(p)).findIndex(q=>q[2]>40&&q[2]<350);await oppna(p,i0,true);let k=await kort(p);ok('ett tryck på lappen visar den',k.syns,k);if(ut)await p.screenshot({path:ut+'/lapp1.png'});
+ // Till första lappen
+ for(let i=0;i<n;i++)await svep(200);k=await kort(p);const forst=k;ok('svep åt höger till den första, sedan stopp',k.syns&&k.t.includes('3 november')&&await p.locator('.bladd button').first().isDisabled(),k);
+ const sett=[k.t];const plats=new Set();for(let i=1;i<n;i++){await svep(-180);k=await kort(p);sett.push(k.t);plats.add(k.x);if(i===2&&ut)await p.screenshot({path:ut+'/lapp2.png'})}ok('svep åt vänster går igenom alla lappar',new Set(sett).size===n&&k.syns&&/30 november/.test(k.t),sett);ok('kortet ligger mitt på skärmen hela tiden',plats.size===1,[...plats]);
+ await p.waitForTimeout(1800);k=await kort(p);ok('vyn har följt med: kortet är kvar och lappen syns',k.syns&&(q=>q[2]>0&&q[2]<393)((await lappar(p)).at(-1)),k);if(ut)await p.screenshot({path:ut+'/lapp3.png'});
+ await svep(-180);ok('förbi den sista: stannar kvar',(await kort(p)).t===k.t);await svep(15,0,4);ok('ett litet svep fjädrar tillbaka',(await kort(p)).t===k.t&&(await kort(p)).syns);
+ // Pilarna, snabbt
+ const pil=p.locator('.bladd button').first();for(let i=0;i<3;i++){const r=await p.locator('.bladd button').first().boundingBox();await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);await p.waitForTimeout(90)}await p.waitForTimeout(600);ok('tre snabba tryck på pilen går tre lappar',(await kort(p)).t===sett[n-4],[(await kort(p)).t,sett[n-4]]);
+ const r=await p.locator('#kort').boundingBox();await p.touchscreen.tap(r.x+r.width/2,r.y+20);await p.waitForTimeout(500);ok('ett tryck på kortet stänger det',!(await kort(p)).syns);
+ // Uppifrån
+ await p.tap('#vy');await p.waitForTimeout(2500);await p.evaluate(()=>{document.getElementById('kort').hidden=true});let v=(await lappar(p)).findIndex(q=>q[2]>10&&q[2]<380&&q[3]>120&&q[3]<700);if(v>=0){await oppna(p,v,true);const a=await kort(p);await svep(v?180:-180);await p.waitForTimeout(1800);k=await kort(p);ok('uppifrån går det också',k.syns&&k.t!==a.t,[a,k])}else ok('uppifrån: ingen lapp i bild',false);await c.close()}
+{const{c,p}=await ny({viewport:{width:1200,height:720}});await oppna(p,1);let k=await kort(p);const pil=await p.locator('.bladd button').last().boundingBox();ok('dator: kortet visas',k.syns,k);const T=[k.t];for(let i=0;i<3;i++){await p.mouse.click(pil.x+pil.width/2,pil.y+pil.height/2);await p.waitForTimeout(350);T.push((await kort(p)).t)}ok('dator: pilen ligger kvar under pekaren',new Set(T).size===4,T);if(ut)await p.screenshot({path:ut+'/lapp4.png'});
+ await p.keyboard.press('ArrowLeft');await p.waitForTimeout(300);ok('dator: piltangent',(await kort(p)).t===T[2]);const r=await p.locator('#kort').boundingBox();await p.mouse.move(r.x+200,r.y+20);await p.mouse.down();await p.mouse.move(r.x+90,r.y+22,{steps:5});await p.mouse.up();await p.waitForTimeout(400);k=await kort(p);ok('dator: dra med musen, och kortet är kvar',k.syns&&k.t===T[3],[k,T[3]]);
+ await p.keyboard.press('Escape');const u=(await p.evaluate(()=>__info().val)).find(q=>q[0]==='situps'&&q[2]>50&&q[2]<1150);if(u){await p.mouse.click(u[2],u[3]);await p.waitForTimeout(300);ok('växternas kort har inga pilar',await p.locator('.bladd').count()===0||!(await kort(p)).syns)}await c.close()}
+await b.close();console.log(fel?fel+' FEL':'ALLT GRÖNT');process.exit(fel?1:0);

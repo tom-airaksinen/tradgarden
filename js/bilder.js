@@ -28,7 +28,8 @@ function skala(k,p,f){const r=$('b-yta').getBoundingClientRect(),x=p.x-r.left-r.
 export function byggVisare(){const D=$('storbild'),Y=$('b-yta'),fingrar=new Map();let drag=null,nyp=null,tapp=null;
   const stang=()=>D.close();D.addEventListener('close',()=>{for(const u of adress)URL.revokeObjectURL(u);adress=[];spar().replaceChildren();D.style.opacity='';fingrar.clear();drag=nyp=null});
   $('b-stang').onclick=stang;$('b-forra').onclick=()=>ga(nr-1);$('b-nasta').onclick=()=>ga(nr+1);
-  D.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')ga(nr-1);else if(e.key==='ArrowRight')ga(nr+1);else return;e.preventDefault()});
+  // På hela sidan: en pil som just stängts av tappar markeringen, och då når tangenterna inte rutan
+  document.addEventListener('keydown',e=>{if(!D.open)return;if(e.key==='ArrowLeft')ga(nr-1);else if(e.key==='ArrowRight')ga(nr+1);else return;e.preventDefault()});
   $('b-bort').onclick=()=>{const t=$('b-bort');if(!t.dataset.saker){t.dataset.saker=1;t.textContent='Tryck igen för att ta bort';return}const[id]=ids.splice(nr,1);radera(id);if(ids.length)rita();else stang()};
   const mitt=()=>{const[a,b]=[...fingrar.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,l:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))}};
   Y.onpointerdown=e=>{if(e.button)return;if(e.isPrimary){fingrar.clear();nyp=null}Y.setPointerCapture(e.pointerId);fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY});
