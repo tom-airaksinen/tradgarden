@@ -75,10 +75,12 @@ const lapp=()=>{const b=$('nytt'),tur=visning&&nyheten&&!vantaHamt,prov=provas()
 const uppraknat=l=>l.length>1?l.slice(0,-1).join(', ')+' och '+l.at(-1):l[0]||'';const steget=()=>{const b=M.BRYGGA;return{x:b.x+b.dx*5.375+b.dz*1.6,z:b.z+b.dz*5.375-b.dx*1.6}};
 const nyheter=fore=>{const F=new Map(fore.map(q=>[q.date,q])),ut=new Set();for(const q of lager.alla()){const f=F.get(q.date);for(const v in VANOR)if(niva(v,q.habits[v])>niva(v,f?.habits[v]))ut.add(q.date+v);if((q.tack||q.foton.length)&&(q.tack!==(f?.tack??null)||q.foton.length>(f?.foton.length||0)))ut.add(q.date+'tack')}return ut};
 let byggen=0;
+// Byter man månad växer allt i den upp på nytt. Byggs den om strax efteråt, när något hämtats, får det börja om, men sedan står det.
+let spela=null;
 // Månadens namn byts direkt. Trädgården sveps in i dimma och byggs när man slutat bläddra, så att man kan hoppa förbi månader.
 let bytT=0,vantarBygge=false,latt=0,hall=0;
 function rubrik(){$('manad').textContent=`${MANAD[man-1]} ${ar}`;const n=new Date();$('forra').disabled=manStr(ar,man)<=start();$('nasta').disabled=ar===n.getFullYear()&&man===n.getMonth()+1}
-function bytTill(a,m){hall=Math.sign(a*12+m-ar*12-man)||hall;[ar,man]=[a,m];vantarBygge=true;rubrik();$('kort').hidden=true;clearTimeout(bytT);if($('oversikt').open)return; // i översikten räcker det att bygga när man stänger
+function bytTill(a,m){if(rot&&(a!==ar||m!==man)){spela={m:manStr(a,m),till:Infinity};vantaHamt=false}hall=Math.sign(a*12+m-ar*12-man)||hall;[ar,man]=[a,m];vantarBygge=true;rubrik();$('kort').hidden=true;clearTimeout(bytT);if($('oversikt').open)return; // i översikten räcker det att bygga när man stänger
   const h=document.documentElement;h.style.setProperty('--dimma','#'+S.fog.color.clone().multiplyScalar(.7).getHexString());h.classList.add('bygger');if(hall&&!still)blasForbi(man,hall);hall=0;bytT=setTimeout(bygg,mobil?430:280)} // telefonen hinner då se ett andra tryck innan bygget tar all kraft
 const fardig=()=>{if(vantarBygge)bygg()};
 function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
@@ -87,10 +89,11 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
   const d=dagar.map(q=>({...q,n:+q.date.slice(8)})),nm=(q,v)=>niva(v,q.habits[v]);
   const vx=[],saker=[],hogar=new Map();const prov=taProv(),riktiga=lager.manad(ar,man);sedd=provas()?()=>{}:minnare(manStr(ar,man),riktiga);if(prov)egna=prov.egna;
   // Under ett prov väntar det riktiga nya tills provet är nollställt
-  const fram=prov?prov.alla:provas()?new Set():osedda(riktiga);for(const k of egna)fram.delete(k);nya=new Set([...egna,...fram]);
+  const fram=prov?prov.alla:provas()?new Set():osedda(riktiga);for(const k of egna)fram.delete(k);
+  const om=new Set();if(spela?.m===manStr(ar,man)&&performance.now()<spela.till&&!egna.size){spela.till=Math.min(spela.till,performance.now()+6000);for(const q of dagar){for(const v in VANOR)if(niva(v,q.habits[v]))om.add(q.date+v);if(q.tack||q.foton?.length)om.add(q.date+'tack')}for(const k of fram)om.delete(k)}else spela=null;nya=new Set([...egna,...fram,...om]);
   // Kommer det mycket på en gång växer allt samtidigt, hopslaget i några få högar så att telefonen orkar
-  const mycket=fram.size>TUR||!!prov?.alla.size,turen=!mycket&&!still,tur=(q,v)=>egna.has(q.date+v)||turen;
-  const eget=(q,v,x,y,z)=>{const k=q.date+v;if(!nya.has(k))return X;const hog=mycket&&!egna.has(k),plats=Math.floor(x/4);if(hog&&hogar.has(plats))return hogar.get(plats);const N=new Vaxter();N.hojd=M.hojd;if(hog)hogar.set(plats,N);vx.push(hog?{N,v,x:plats*4+2,y:0,z:0,hog}:{N,v,x,y,z,tur:tur(q,v)});return N};
+  const mycket=fram.size>TUR||!!prov?.alla.size,turen=!mycket&&!still,tur=(q,v)=>egna.has(q.date+v)||turen&&!om.has(q.date+v);
+  const eget=(q,v,x,y,z)=>{const k=q.date+v;if(!nya.has(k))return X;const hog=om.has(k)||mycket&&!egna.has(k),plats=Math.floor(x/4);if(hog&&hogar.has(plats))return hogar.get(plats);const N=new Vaxter();N.hojd=M.hojd;if(hog)hogar.set(plats,N);vx.push(hog?{N,v,x:plats*4+2,y:0,z:0,hog}:{N,v,x,y,z,tur:tur(q,v)});return N};
   const pa=(q,v,x,y,z)=>val.push({p:new T.Vector3(x,y,z),dag:q.date,v,m:q.habits[v],sprak:v==='flippa'?q.sprak:null,text:q.text,foton:q.foton,gammal:q.gammal});
   // Det som alltid står
   const lage=a=>sas.kvar?'n':sas[a];
@@ -124,7 +127,7 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
       if(n===2)for(let k=0;k<3;k++){const a=k*2.1+q.n,x=p.x+Math.cos(a)*.15,z=p.z+Math.sin(a)*.15;X.smatt(x,M.hojd(x,z),z,sas.smatt,false,'f'+k+q.date)}pa(q,'flippa',p.x,y+.1,p.z)}
     if(n=nm(q,'somn')){const p=pMoss[i];{const X1=eget(q,'somn',p.x,M.hojd(p.x,p.z),p.z);natter.push({...p,r:n===2?2:1.3,X:X1===X?null:X1})}pa(q,'somn',p.x,M.hojd(p.x,p.z)+.1,p.z)}
     if(nm(q,'andas')){const g=q.n%5;ring[g]+=2;const a=M.MOSSA[g];/* två ringar per gång */if(nya.has(q.date+'andas'))saker.push({v:'andas',tur:tur(q,'andas'),x:a.x,z:a.z,a:a.a+.088*ring[g]+.05,b:a.b+.088*ring[g]+.05});pa(q,'andas',a.x-.5+(q.n%4)*.35,.05,a.z+a.b+.088*ring[g]);val.at(-1).grupp=g}
-    if(nm(q,'dopp')){const p=pDopp[i];vaten.push(p);if(sas.nack)eget(q,'dopp',p.x,-.1,p.z).nackros(p.x,-.1,p.z,'d'+q.date);if(nya.has(q.date+'dopp')&&!saker.some(k=>k.v==='dopp'))saker.push({v:'dopp',tur:tur(q,'dopp'),...steget(),is:sas.is});pa(q,'dopp',p.x,-.1,p.z)}
+    if(nm(q,'dopp')){const p=pDopp[i];vaten.push(p);if(sas.nack)eget(q,'dopp',p.x,-.1,p.z).nackros(p.x,-.1,p.z,'d'+q.date);if(nya.has(q.date+'dopp')){const k=saker.find(k=>k.v==='dopp');if(k)k.tur||=tur(q,'dopp');else saker.push({v:'dopp',tur:tur(q,'dopp'),...steget(),is:sas.is})}pa(q,'dopp',p.x,-.1,p.z)}
   }
   {const g=new T.Color();for(let i=0;i<(mobil?12000:30000);i++){const x=M.DX+mix(12.9,23,s()),z=mix(-9,2.4,s());if(M.damm(x,z)<.3)continue;let t=.18,X0=X;for(const q of natter){const d=Math.hypot(x-q.x,z-q.z);t+=steg(q.r,q.r*.25,d)*1.1;if(q.X&&d<q.r*.8)X0=q.X}const n=fbm(x*1.7+30,z*1.7+30),tat=t*.75+n*.45-.05>.56;if(!tat&&s()<.6)continue;
     f.setHSL(.19+s()*.06,.42,(tat?.06:.04)+s()*.06);X0.langblad(x,M.hojd(x,z)+(tat?.07+.1*brus(x*2.6,z*2.6):0),z,.018+s()*.025,.005,.02*s(),s()*6.3,f)}}
@@ -155,7 +158,7 @@ for(const q of minnen(ar,man,START,mi,hamta).slice(0,2)){const l=[...Array(31)].
     const fram=l=>l.filter(p=>p.y>1.6&&p.y<3.6).sort((a,b)=>b.z-a.z).slice(0,2),i=new Date(),nuet=ar===i.getFullYear()&&man===i.getMonth()+1;
     djur.manad({rot,man,is:sas.is,blommor:ut,grenar:[...fram(gamla),...fram(gamla2)],idag:nuet,dag:nuet?i.toLocaleDateString('sv-SE'):`${ar}-${man}`})}
   rot.userData.golv.traverse(o=>{if(o.material)o.material.userData.tork=1}); // verandan ligger under tak
-  lager.hamtaTummar(val.flatMap(q=>q.foton||[]));vadra(rot);S.add(rot);rubrik();avbryts=mycket||egna.size>0;nyheten=avbryts||!fram.size?'':'Nytt: '+uppraknat([...new Set([...fram].map(k=>k.slice(10)))].map(v=>v==='tack'?'tacksamhet':['flippa','andas'].includes(v)?VANOR[v].namn:VANOR[v].namn.toLowerCase()));const forst=saker.find(q=>q.tur);egna=new Set();visning=!still&&saker.length?byggVisning({rot,saker,till:narmare,smal:K.aspect<1,skugga:()=>{R.shadowMap.needsUpdate=true}}):null;if(!visning)sedd();narma=null;vilar=!!visning&&!avbryts&&(rort||oppen())&&visning.vila();lapp();
+  lager.hamtaTummar(val.flatMap(q=>q.foton||[]));vadra(rot);S.add(rot);rubrik();avbryts=mycket||egna.size>0||!fram.size;nyheten=avbryts?'':'Nytt: '+uppraknat([...new Set([...fram].map(k=>k.slice(10)))].map(v=>v==='tack'?'tacksamhet':['flippa','andas'].includes(v)?VANOR[v].namn:VANOR[v].namn.toLowerCase()));const forst=saker.find(q=>q.tur);egna=new Set();visning=!still&&saker.length?byggVisning({rot,saker,till:narmare,smal:K.aspect<1,skugga:()=>{R.shadowMap.needsUpdate=true}}):null;if(!visning)sedd();narma=null;vilar=!!visning&&!avbryts&&(rort||oppen())&&visning.vila();lapp();
   if(still&&forst)till(forst.x,forst.z);ljusna()}
 const F=(...a)=>a.map(x=>new T.Color(x)),lerpa=(st,h)=>{let i=0;while(i<st.length-2&&h>st[i+1][0])i++;const t=steg(0,1,(h-st[i][0])/(st[i+1][0]-st[i][0]));return st[i].slice(1).map((v,k)=>v.isColor?v.clone().lerp(st[i+1][k+1],t):mix(v,st[i+1][k+1],t))};
 // solhöjd, zenit, horisont, solens färg, solstyrka, himmelsljus
@@ -296,7 +299,7 @@ const utanPlats=()=>hamta(ar,man).flatMap(q=>[...Object.keys(VANOR).filter(v=>ni
 byggOversikt(()=>({ar,man,demo:demo(),sas:SASONG[man-1],dagar:hamta(ar,man),val:vantarBygge?utanPlats():medPlats(),plats(){fardig();return medPlats()}}),byt,visaI,{hamta,start,ga(a,m){if(a!==ar||m!==man)bytTill(a,m)}});$('oversikt').onclose=()=>vantarBygge?bytTill(ar,man):uppdatera();
 byggProva({demo,nu:()=>({ar,man}),bygg(){vantaHamt=false;bytTill(ar,man)},vaxten:(v,q,d)=>vaxten(v,q,d,SASONG[man-1])});
 byggLogg((d,fore)=>{if(!d){uppdatera();halsa();return}egna=nyheter(fore);vantaHamt=false;bytTill(+d.slice(0,4),+d.slice(5,7))});
-for(const h of['pointerdown','wheel','keydown'])addEventListener(h,()=>{rort=true;narma=null;if(!visning||vilar)return;if(avbryts){visning.avbryt();if(!vantaHamt)sedd()}else if(visning.vila()){vilar=true;lapp()}},{capture:true,passive:true});
+for(const h of['pointerdown','wheel','keydown'])addEventListener(h,()=>{rort=true;narma=null;if(!visning||vilar)return;if(avbryts){if(!vantarBygge)spela=null;visning.avbryt();if(!vantaHamt)sedd()}else if(visning.vila()){vilar=true;lapp()}},{capture:true,passive:true});
 S.add(nederbord);await lager.starta(snart);bygg();vader.starta(ljusna);startaNotiser();{const slut=()=>{vantaHamt=false;lapp()};halsa().finally(()=>setTimeout(slut,700));setTimeout(slut,6e3)}
 // På en dator görs tumnaglarna till alla äldre bilder i bakgrunden. Telefonen tar bara månaden som visas.
 if(matchMedia('(pointer:fine)').matches)setInterval(()=>lager.hamtaTummar(lager.alla().flatMap(q=>q.foton)),2e4);
