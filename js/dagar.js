@@ -16,11 +16,10 @@ export const niva=(v,m)=>m==null?0:VANOR[v].niva.filter(n=>m>=n).length;
 export const flaggor=l=>[...new Set((l||[]).map(k=>/^fr\b/.test(k)?'FR':k==='sv'?'SE':k.split('-').slice(1).find(x=>/^[a-z]{2}$/i.test(x))?.toUpperCase()).filter(Boolean))].map(r=>String.fromCodePoint(...[...r].map(c=>127397+c.charCodeAt(0)))).join(' ');
 // Alla texter är påhittade.
 const TACK=['Kaffet på bryggan innan någon annan var vaken.','Att regnet slutade lagom till promenaden.','Ett långt samtal i telefon med en gammal vän.','Att vi skrattade så mycket vid middagen.','Ljuset över viken i morse.','En bok som jag inte ville skulle ta slut.','Att benen orkade hela vägen hem.','Nybakat bröd och ingen brådska.','Att någon frågade hur jag mådde och väntade på svaret.','En ledig förmiddag utan planer.','Koltrasten utanför fönstret.','Soppan som blev bättre än receptet.'];
-const MAN=(ar,m)=>`${ar}-${String(m).padStart(2,'0')}`,TAL=['','en månad','två månader','tre månader','fyra månader','fem månader','sex månader','sju månader','åtta månader','nio månader','tio månader','elva månader'];
-// Samma månad tidigare år går först. Finns inget sådant får tre, sex och nio månader gamla texter hänga med.
+const MAN=(ar,m)=>`${ar}-${String(m).padStart(2,'0')}`;
+// Alltid samma månad, ett tidigare år. Finns inget sådant hänger inget minne.
 export function minnen(ar,m,start,s,hamta=pahittadManad){const ut=[],ta=(a,k,sedan)=>{if(MAN(a,k)<start)return;const l=hamta(a,k).filter(q=>q.tack||q.foton?.length);if(l.length)ut.push({...l[Math.floor(s()*l.length)],sedan})};
   for(let i=1;ar-i>=+start.slice(0,4);i++)ta(ar-i,m,i===1?'för ett år sedan':`för ${i} år sedan`);
-  if(!ut.length)for(const n of[3,6,9]){const d=new Date(ar,m-1-n,1);ta(d.getFullYear(),d.getMonth()+1,`för ${TAL[n]} sedan`)}
   return ut}
 export function pahittadManad(ar,m,idag=new Date(),start='0'){
   if(MAN(ar,m)<start)return[];

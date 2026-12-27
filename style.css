@@ -7,6 +7,8 @@ header{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:
 h1{font-size:19px;font-weight:500;letter-spacing:.04em;min-width:9.5em;text-align:center}
 button{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-height:44px;cursor:pointer;text-shadow:0 1px 10px #000a}
 header button{font-size:28px}
+/* Pilarna för månaden tar emot tryck i en större yta än de syns: ner, upp till kanten och in mot namnet, och i bredd utåt där det finns plats */
+#forra,#nasta{position:relative;z-index:1}#forra::before,#nasta::before{content:'';position:absolute;top:-14px;bottom:-24px;left:var(--ut,0px);right:-16px}#nasta::before{left:-16px;right:var(--ut,0px)}@media(min-width:500px){header{--ut:-28px}}
 button:disabled{opacity:.25}
 button:focus-visible{outline:2px solid #fbf8ef;border-radius:6px}
 #pahittat{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 42px);left:0;right:0;text-align:center;font-size:12px;opacity:.8;text-shadow:0 1px 8px #000b;pointer-events:none}

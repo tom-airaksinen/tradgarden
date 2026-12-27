@@ -11,13 +11,18 @@ export const BRYGGA={x:-8,z:-2.6,dx:-.86,dz:-.51,l:7.4,y:.24};
 export const DAMM=[[17,-1.5,2.1],[19.8,-2.4,1.9],[15.9,-3.9,1.1],[18.3,-5.7,1.4]].map(q=>[q[0]+DX,q[1],q[2]]);
 export const BRO={x:18.6+DX,z:-4.35,l:3.4};
 export function damm(x,z){let d=9;for(const q of DAMM){const e=Math.hypot(x-q[0],(z-q[1])*1.15)-q[2],k=Math.max(0,.9-Math.abs(d-e))/.9;d=Math.min(d,e)-k*k*.225}return d+(fbm((x-DX)*1.3+60,z*1.3)-.5)*.5}
+// Bron står med ändarna på land: en udde i väster, och öppet vatten under valvet. Skilt från damm() så att nätternas mossa behåller sina platser.
+const kapsel=(x,z,a,b,c,d)=>{const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));return Math.hypot(x-a-u*t,z-b-v*t)};
+export function strandkant(x,z){let d=damm(x,z);if(Math.abs(x-BRO.x)>5||Math.abs(z-BRO.z)>3)return d;const n=(fbm(x*1.7+31,z*1.7)-.5)*.5;
+  d=Math.min(d,kapsel(x,z,BRO.x-.05,BRO.z+1.1,BRO.x-.1,BRO.z-1.1)-.8+n);return Math.max(d,.95-kapsel(x,z,BRO.x-2.05,BRO.z+.2,BRO.x-3.1,BRO.z-1)+n,.8-kapsel(x,z,BRO.x+2.1,BRO.z-.2,BRO.x+2.9,BRO.z-.4)+n)}
+const FASTE=[-1,1].map(q=>[BRO.x+q*2*Math.cos(.12),BRO.z-q*2*Math.sin(.12)]);
 export function hojd(x,z){
   const s=strandX(z),land=steg(s-1.5,s+.7,x);
   let y=(fbm(x*.32,z*.32)-.35)*.55*steg(-7.6,-5.5,x);
   const kant=Math.max(GRUS.x0-x,x-GRUS.x1,GRUS.z0-z,z-GRUS.z1);
   y*=steg(0,1.8,kant);
   y+=steg(12.6+DX,15+DX,x)*fbm(x*.6+4,z*.6)*.5;
-  if(x>12.6+DX){const k=steg(12.6+DX,13.6+DX,x);y=mix(y,Math.max(y,.1),k)*mix(1,steg(3.1,.8,z)*.9+.1,k);y=mix(y,mix(-.7,y,steg(-.55,.6,damm(x,z))),k)}
+  if(x>12.6+DX){const k=steg(12.6+DX,13.6+DX,x);y=mix(y,Math.max(y,.1),k)*mix(1,steg(3.1,.8,z)*.9+.1,k);y=mix(y,mix(-.7,y,steg(-.55,.6,strandkant(x,z))),k);for(const[a,b]of FASTE)y=mix(y,.2,steg(.95,.3,Math.hypot(x-a,z-b)))}
   else y*=steg(2.6,.6,z);
   return mix(-1,y,land);
 }
