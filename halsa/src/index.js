@@ -23,12 +23,18 @@ const rader = s => typeof s === 'string' ? s.split('\n').map(r => r.trim()).filt
 const VAKEN = /awake|in ?bed|vaken|i sängen|^0$|^2$/i;
 
 // Räknar om proverna till summor för i dag och i går. Äldre dagar kan vara ofullständiga och hoppas över.
-// Med fran (från historikgenvägen) räknas alla dagar från det datumet, högst 400 dagar bakåt.
+// Med manad (från historikgenvägen) räknas alla dagar i den månaden. Äldre historikgenvägar skickar fran, första dagen, högst 400 dagar bakåt.
 export function rakna(b) {
   const nu = tid(b.nu || ''); if (nu == null) throw Error('Datumet gick inte att läsa: ' + String(b.nu).slice(0, 40));
+  const hist = b.manad !== undefined || b.fran !== undefined; let dagar;
+  if (b.manad !== undefined) {
+    const m = tid(b.manad || ''); if (m == null) throw Error('Månaden gick inte att läsa: ' + String(b.manad).slice(0, 40));
+    const M = dag(m).slice(0, 7), sist = dag(nu); dagar = Array.from({ length: 31 }, (_, i) => dag(Date.parse(M + '-01') / 6e4 + i * 1440)).filter(d => d.startsWith(M) && d <= sist);
+    if (!dagar.length) throw Error('Den månaden har inte börjat än.');
+  }
   const bak = b.fran === undefined ? 1 : /^\d{4}-\d\d-\d\d$/.test(b.fran) ? Math.min(400, Math.floor((nu - Date.parse(b.fran) / 6e4) / 1440)) : -1;
   if (bak < 0) throw Error('Startdatumet gick inte att läsa: ' + String(b.fran).slice(0, 40));
-  const dagar = Array.from({ length: bak + 1 }, (_, i) => dag(nu - i * 1440)), ut = Object.fromEntries(dagar.map(d => [d, {}]));
+  dagar ??= Array.from({ length: bak + 1 }, (_, i) => dag(nu - i * 1440)); const ut = Object.fromEntries(dagar.map(d => [d, {}]));
   const kolla = (n, ...l) => { if (l.some(x => x.length !== l[0].length)) throw Error(`${n}: listorna är olika långa (${l.map(x => x.length).join(', ')})`); };
   const tider = (n, l) => l.map(s => { const t = tid(s); if (t == null) throw Error(`${n}: tiden gick inte att läsa: ${s.slice(0, 40)}`); return t; });
   if ('somnStart' in b) {
@@ -49,7 +55,7 @@ export function rakna(b) {
     // iPhone lämnar ofta ut posterna utan källa. Till vardags räknas de ändå som Andas. I historiken kan de vara från Journal och hoppas över.
     // Apples Journal loggar också medveten närvaro, men att skriva dagbok är inte Andas
     const vet = k.length === A.length;
-    if (vet || b.fran === undefined) tider('Andas', A).forEach((s, i) => { const d = dag(s); if (ut[d] && !(vet && /journal|dagbok/i.test(k[i]))) ut[d].andas = 1; });
+    if (vet || !hist) tider('Andas', A).forEach((s, i) => { const d = dag(s); if (ut[d] && !(vet && /journal|dagbok/i.test(k[i]))) ut[d].andas = 1; });
   }
   return ut;
 }
@@ -89,14 +95,17 @@ export default { async fetch(req, env) {
     const ratt = await env.KV.get('nyckel');
     if (!ratt || !bevis || await hash(bevis) !== ratt) return svar('Nyckeln stämmer inte. Skapa en ny i Trädgården.', 403);
     const t = await req.text(); if (t.length > 3e6) return svar('För mycket data', 413);
-    let nya, hist, b; try { b = JSON.parse(t); hist = b.fran !== undefined; nya = rakna(b); } catch (e) { return svar('Trädgården kunde inte läsa det. ' + (e instanceof SyntaxError ? 'Ogiltig JSON.' : e.message), 400); }
+    let nya, hist, b; try { b = JSON.parse(t); hist = b.fran !== undefined || b.manad !== undefined; nya = rakna(b); } catch (e) { return svar('Trädgården kunde inte läsa det. ' + (e instanceof SyntaxError ? 'Ogiltig JSON.' : e.message), 400); }
     const idag = Object.keys(nya)[0];
-    if (hist) { // allt i en post, som Flippa: en skrivning i stället för en per dag
+    // En egen post per månad och sort: KV kan ge ett gammalt svar i en minut, så en gemensam post skulle kunna tappa det förra som skickades
+    if (b.manad !== undefined) { const h = Object.fromEntries(Object.entries(nya).filter(([, q]) => Object.keys(q).length)), sort = ['somnStart', 'motionStart', 'andasStart'].filter(k => k in b).join('+');
+      if (Object.keys(h).length) await env.KV.put(`hist:${idag.slice(0, 7)}:${sort}`, JSON.stringify(h), { expirationTtl: TTL });
+    } else if (hist) { // allt i en post, som Flippa: en skrivning i stället för en per dag
       const h = await env.KV.get('historik', 'json') || {}; for (const d in nya) if (Object.keys(nya[d]).length) h[d] = { ...h[d], ...nya[d] };
       await env.KV.put('historik', JSON.stringify(h), { expirationTtl: TTL });
     } else for (const d in nya) if (Object.keys(nya[d]).length) { const f = await env.KV.get('dag:' + d, 'json') || {}, n = { ...f, ...nya[d] }; if (JSON.stringify(n) !== JSON.stringify(f)) await env.KV.put('dag:' + d, JSON.stringify(n), { expirationTtl: TTL }); }
     if (hist) { const k = v => Object.values(nya).filter(d => d[v]).length; const l = []; // bara det som den här omgången gällde
-      if ('somnStart' in b) l.push(`sömn ${k('somn')} nätter`); if ('motionStart' in b) l.push(`motion ${k('traning')} dagar`); if ('andasStart' in b) l.push(b.andasStart && !b.andasKalla ? 'Andas hoppades över, iPhone sa inte vilken app det var' : `Andas ${k('andas')} dagar`); return svar('Historik till trädgården: ' + l.join(', ')); }
+      if ('somnStart' in b) l.push(`sömn ${k('somn')} nätter`); if ('motionStart' in b) l.push(`motion ${k('traning')} dagar`); if ('andasStart' in b) l.push(b.andasStart && !b.andasKalla ? 'Andas hoppades över, iPhone sa inte vilken app det var' : `Andas ${k('andas')} dagar`); return svar((b.manad === undefined ? 'Historik' : new Date(idag).toLocaleDateString('sv-SE', { month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(/^./, c => c.toUpperCase())) + ' till trädgården: ' + l.join(', ')); }
     const n = nya[idag], l = []; if (n.somn) l.push(`sömn ${String(n.somn).replace('.', ',')} tim`); if (n.traning) l.push(`motion ${n.traning} min`); if (n.andas) l.push('Andas');
     // Äldre genvägar skickar Andas för sig, i en egen notis efter sömnen och motionen
     return svar(l.length ? 'Till trädgården i dag: ' + l.join(', ') : 'andasStart' in b && !('somnStart' in b) ? 'Ingen Andas i dag.' : 'Inget nytt i Hälsa i dag.');
@@ -122,7 +131,9 @@ export default { async fetch(req, env) {
   // Resten är bara för den som är inloggad i trädgården
   if (req.headers.get('Origin') !== env.TILLATEN_ORIGIN || !env.UID || await vem(bevis) !== env.UID) return svar({ fel: 'inte behörig' }, 403);
   if (vag === '/nyckel' || vag === '/flippa-nyckel') { const n = [...crypto.getRandomValues(new Uint8Array(20))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); await env.KV.put(vag === '/nyckel' ? 'nyckel' : 'nyckel-flippa', await hash(n)); return svar({ nyckel: n }); }
-  if (vag === '/hamta') { const l = (await env.KV.list({ prefix: 'dag:' })).keys, ut = await env.KV.get('historik', 'json') || {}; await Promise.all(l.map(async k => { const d = k.name.slice(4); ut[d] = { ...ut[d], ...await env.KV.get(k.name, 'json') }; }));
+  if (vag === '/hamta') { const l = (await env.KV.list({ prefix: 'dag:' })).keys, ut = await env.KV.get('historik', 'json') || {};
+    for (const h of await Promise.all((await env.KV.list({ prefix: 'hist:' })).keys.map(k => env.KV.get(k.name, 'json')))) for (const d in h) ut[d] = { ...ut[d], ...h[d] };
+    await Promise.all(l.map(async k => { const d = k.name.slice(4); ut[d] = { ...ut[d], ...await env.KV.get(k.name, 'json') }; }));
     const f = await flippan(env); for (const d in f) (ut[d] ??= {}).flippa = f[d];
     const s = await env.KV.get('flippan-sprak', 'json') || {}; for (const d in s) if (ut[d]?.flippa) ut[d].sprak = s[d]; return svar({ dagar: ut }); }
   return svar({ fel: 'okänd väg' }, 404);
