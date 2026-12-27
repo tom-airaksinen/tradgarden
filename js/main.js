@@ -45,6 +45,8 @@ const pBambu=platser('bambu',s=>({x:mix(M.GRUS.x1+.75,M.GRUS.x1+2.5,s()),z:mix(-
 const pStrand=platser('strand',s=>{const z=mix(-9,1.2,s());return Math.abs(z-M.BRYGGA.z)<1.1?null:{x:M.strandX(z)-.35+s()*.6,z}},.25);
 // Bryggan och klippan skymmer en stor del av stranden. Det som hamnat där flyttas närmare verandan, dit där det är som glesast.
 {const s=slump('strand fram'),syns=z=>z>-2.05||z>-5.6&&z<-5.1;pStrand.forEach((q,i)=>{if(syns(q.z))return;let bast=q,bd=-1;for(let k=0;k<90;k++){const z=mix(-2.05,1.2,s()),p={x:M.strandX(z)-.95+s()*1.2,z};let d=9;pStrand.forEach((w,j)=>{if(j!==i&&syns(w.z))d=Math.min(d,Math.hypot(p.x-w.x,p.z-w.z))});if(d>bd){bd=d;bast=p}}pStrand[i]=bast})}
+// Vassen vandrar ut från land: den första står i strandkanten, nästa tätt intill, och beståndet växer längs kanten och utåt. Platsen följer ordningen i månaden, inte datumet.
+const pVass=(()=>{const s=slump('vass'),l=[];for(let u=-.08;u<1.5;u+=.25)for(let z=-1.95;z<1.05;z+=.27){const q={z:z+(s()-.5)*.17+(Math.round(u/.25)%2)*.13,u:u+(s()-.5)*.14};q.x=M.strandX(q.z)+.2-q.u;q.v=Math.max(0,q.u)+Math.min(Math.abs(q.z+1.15),Math.abs(q.z-.3)+.22)*.62+s()*.16;l.push(q)}return l.sort((a,b)=>a.v-b.v).slice(0,31)})();
 const pSmatt=platser('smatt',s=>{const i=Math.floor(s()*M.STIG.length),q=M.STIG[i],a=s()*6.3,r=.42+s()*.2,p={x:q[0]+Math.cos(a)*r,z:q[1]+Math.sin(a)*r};return M.STIG.every(k=>Math.hypot(p.x-k[0],p.z-k[1])>.38)?p:null},.2);
 const pDopp=platser('dopp',s=>{const x=mix(-16,-9.9,s()),z=mix(-1.6,1.4,s());return{x,z:z-(x+9.9)*.12}},.7);
 const utanDopp=q=>Math.hypot(q.x+13.2,q.z+5.7)>2;pDopp.forEach(q=>{if(!utanDopp(q))q.z+=1.6});
@@ -113,11 +115,11 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
     const g=new T.Color(sas.gras);for(let i=0;i<(mobil?21000:44000);i++){const x=mix(-8,17.6,s()),z=mix(2.6,-9.8,Math.pow(s(),1.25));if((x>M.GRUS.x0-.12&&z<M.GRUS.z1+.86&&z>M.GRUS.z0-.75)||M.STIG.some(q=>Math.hypot(x-q[0],z-q[1])<.4)||x<M.strandX(z)+.35||iKanten(x,z)||fbm(x*1.2+9,z*1.2)<.27)continue;f.copy(g).offsetHSL((s()-.5)*.03,.04,(s()-.4)*.13);X.langblad(x,M.hojd(x,z)-.01,z,.03+s()*.065,.005,.04*s(),s()*6.3,f)}}
   // Dagarna
   const ring=[0,0,0,0,0],natter=[],vaten=[];
-  for(const q of d){const i=q.n-1;let n;
+  let vass=0;for(const q of d){const i=q.n-1;let n;
     if(n=nm(q,'traning')){if(n===2){const p=pTrad[i],y=M.hojd(p.x,p.z),h=1.7+slump(q.date)()*.8,a=['korsbar','lonn','tall'][q.n%3],X=eget(q,'traning',p.x,y,p.z);a==='tall'?X.tall(p.x,y,p.z,h,'t'+q.date):X.trad(p.x,y,p.z,h,a,lage(a),a==='korsbar'?620:480,'t'+q.date);pa(q,'traning',p.x,y+h*.6,p.z)}
       else{const p=pBusk[i],y=M.hojd(p.x,p.z);eget(q,'traning',p.x,y-.03,p.z).buske(p.x,y-.03,p.z,.3+slump(q.date)()*.13,sas,man,'b'+q.date);pa(q,'traning',p.x,y+.2,p.z)}}
     if(nm(q,'lasning')){const p=pBambu[i];eget(q,'lasning',p.x,M.hojd(p.x,p.z),p.z).bambu(p.x,M.hojd(p.x,p.z),p.z,'s'+q.date);pa(q,'lasning',p.x,1.6,p.z)}
-    if(nm(q,'situps')){const p=pStrand[i],y=Math.max(-.13,M.hojd(p.x,p.z));eget(q,'situps',p.x,y,p.z).strand(p.x,y,p.z,sas.strand,false,'l'+q.date,vinter);pa(q,'situps',p.x,y+.4,p.z)}
+    if(nm(q,'situps')){const p=sas.strand[1]==='kaveldun'?pVass[vass++]:pStrand[i],y=Math.max(-.13,M.hojd(p.x,p.z));eget(q,'situps',p.x,y,p.z).strand(p.x,y,p.z,sas.strand,false,'l'+q.date,vinter);pa(q,'situps',p.x,y+.4,p.z)}
     if(n=nm(q,'flippa')){const p=pSmatt[i],y=M.hojd(p.x,p.z),X=eget(q,'flippa',p.x,y,p.z);X.smatt(p.x,y,p.z,sas.smatt,false,'f'+q.date);// Ett helt pass blir en tuva
       if(n===2)for(let k=0;k<3;k++){const a=k*2.1+q.n,x=p.x+Math.cos(a)*.15,z=p.z+Math.sin(a)*.15;X.smatt(x,M.hojd(x,z),z,sas.smatt,false,'f'+k+q.date)}pa(q,'flippa',p.x,y+.1,p.z)}
     if(n=nm(q,'somn')){const p=pMoss[i];{const X1=eget(q,'somn',p.x,M.hojd(p.x,p.z),p.z);natter.push({...p,r:n===2?2:1.3,X:X1===X?null:X1})}pa(q,'somn',p.x,M.hojd(p.x,p.z)+.1,p.z)}
