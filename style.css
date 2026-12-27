@@ -149,3 +149,5 @@ button,.knapp{transition:scale .16s}button:active:not(:disabled),label.knapp:act
 
 /* Bara om webbläsaren själv förstorat sidan: då måste det gå att nypa tillbaka den */
 html.forstorad *{touch-action:manipulation!important}
+/* Fler bilder åt sidan: kanten tonar ut */
+.bilder{--v:0px;--h:0px;-webkit-mask-image:linear-gradient(90deg,#0000,#000 var(--v),#000 calc(100% - var(--h)),#0000);mask-image:linear-gradient(90deg,#0000,#000 var(--v),#000 calc(100% - var(--h)),#0000)}.bilder.fler-v{--v:56px}.bilder.fler-h{--h:56px}

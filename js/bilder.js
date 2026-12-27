@@ -4,7 +4,10 @@ import {lager} from './lager.js';
 const $=i=>document.getElementById(i),lugnt=matchMedia('(prefers-reduced-motion:reduce)');
 const el=(t,a={},...b)=>{const e=Object.assign(document.createElement(t),a);e.append(...b);return e},klam=(a,b,x)=>Math.min(b,Math.max(a,x));
 export function bildrad(ids,taBort,pa){const r=el('div',{className:'bilder'});ids.forEach((id,i)=>{const b=el('button',{type:'button',ariaLabel:ids.length>1?`Visa bild ${i+1} av ${ids.length}`:'Visa bilden större'});b.onclick=()=>oppnaBild(ids,i,taBort);b.dataset.id=id;if(pa?.upp.has(id))b.classList.add('laddar');r.append(b);
-  lager.tumme(id).then(u=>u?b.append(el('img',{src:u,alt:''})):b.remove(),()=>b.classList.add('borta'))});for(let k=0;k<(pa?.ko||0);k++)r.append(el('span',{className:'laddar'}));return r}
+  lager.tumme(id).then(u=>u?b.append(el('img',{src:u,alt:''})):b.remove(),()=>b.classList.add('borta'))});for(let k=0;k<(pa?.ko||0);k++)r.append(el('span',{className:'laddar'}));
+  // Raden tonar ut åt det håll där det finns fler bilder
+  const tona=()=>{const x=r.scrollLeft,kvar=r.scrollWidth-r.clientWidth-x;r.classList.toggle('fler-v',x>4);r.classList.toggle('fler-h',kvar>4)};
+  r.addEventListener('scroll',tona,{passive:true});r.addEventListener('load',tona,true);new ResizeObserver(tona).observe(r);new MutationObserver(tona).observe(r,{childList:true,subtree:true});return r}
 
 let ids=[],nr=0,radera=null,adress=[],z={k:1,x:0,y:0};
 const spar=()=>$('b-spar'),bild=()=>spar().children[nr]?.querySelector('img');
