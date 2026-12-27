@@ -13,13 +13,14 @@ button:focus-visible{outline:2px solid #fbf8ef;border-radius:6px}
 #horn{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:4px}
 #horn button{font-size:14px;padding:0 11px;opacity:.72}
 #horn button[aria-current=true]{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
-#kort{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 106px);transform:translateX(-50%);width:max-content;max-width:min(88vw,380px);background:#f6f0df;color:#2b2a24;padding:13px 18px;border-radius:3px;box-shadow:0 6px 30px #0006;font-size:16px;line-height:1.45}
-#kort.vid{left:0;top:0;bottom:auto!important}
-#kort.lapp{width:min(88vw,380px);touch-action:pan-y;user-select:none;-webkit-user-select:none;padding-bottom:3px}#kort.lapp .bilder:not(.fler-v,.fler-h){touch-action:pan-y}
-#kort .bladd{display:flex;justify-content:space-between;margin:0 -14px;white-space:normal}#kort .bladd button{font-size:26px;line-height:1;text-shadow:none;color:#6b6655;min-width:60px}
-#kort small{display:block;font-size:13px;color:#6b6655;margin-bottom:2px}
+:is(#kort,#kort2){position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 106px);transform:translateX(-50%);width:max-content;max-width:min(88vw,380px);background:#f6f0df;color:#2b2a24;padding:13px 18px;border-radius:3px;box-shadow:0 6px 30px #0006;font-size:16px;line-height:1.45}
+:is(#kort,#kort2).vid{left:0;top:0;bottom:auto!important}
+:is(#kort,#kort2).lapp{width:min(88vw,380px);touch-action:pan-y;user-select:none;-webkit-user-select:none;padding-bottom:3px}:is(#kort,#kort2).lapp .bilder:not(.fler-v,.fler-h){touch-action:pan-y}
+#kort2{animation:none!important}.stilla .bilder *{animation:none!important}
+:is(#kort,#kort2) .bladd{display:flex;justify-content:space-between;margin:0 -14px;white-space:normal}:is(#kort,#kort2) .bladd button{font-size:26px;line-height:1;text-shadow:none;color:#6b6655;min-width:60px}
+:is(#kort,#kort2) small{display:block;font-size:13px;color:#6b6655;margin-bottom:2px}
 body::before{content:'';position:fixed;inset:0 0 auto;height:120px;background:linear-gradient(#0f1812a6,#0f181200);pointer-events:none;z-index:1}
-header,#pahittat,#horn,#kort{z-index:2}
+header,#pahittat,#horn,:is(#kort,#kort2){z-index:2}
 #logga{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 50px);z-index:2;background:#f6f0df;color:#2b2a24;text-shadow:none;border-radius:3px;padding:0 18px;box-shadow:0 3px 14px #0005}
 #vy{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 50px);z-index:2;background:#20261f99;border-radius:3px;padding:0 16px}
 #sol{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:2;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:15px}#sol-t:empty,#sol.andrad svg{display:none}#sol[aria-expanded=true] svg{color:#ffe2a3}
@@ -60,9 +61,9 @@ textarea{display:block;min-height:112px;resize:none;overflow:hidden;line-height:
 #m-inne>*{margin-bottom:10px}#m-inne .knapp{display:block;width:100%}
 #m-inne form label{display:block;margin:8px 0 4px}#m-inne form .knapp{margin-top:14px}
 .fel{color:#8c2f22;font-size:15px}.fel:empty{display:none}.fara{color:#8c2f22;border-color:#c9a096}
-#kort{white-space:pre-wrap;max-height:40vh;overflow:auto}
-#kort .bilder{display:flex;gap:8px;overflow-x:auto;margin-top:10px;white-space:normal}
-#kort .bilder button{flex:none;padding:0;height:130px;min-width:98px;background:#e2dac3;border-radius:2px;overflow:hidden}#kort .bilder img{height:130px;display:block}
+:is(#kort,#kort2){white-space:pre-wrap;max-height:40vh;overflow:auto}
+:is(#kort,#kort2) .bilder{display:flex;gap:8px;overflow-x:auto;margin-top:10px;white-space:normal}
+:is(#kort,#kort2) .bilder button{flex:none;padding:0;height:130px;min-width:98px;background:#e2dac3;border-radius:2px;overflow:hidden}:is(#kort,#kort2) .bilder img{height:130px;display:block}
 #l-bilder .bilder{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}#l-bilder .bilder button{flex:none;height:96px;min-width:44px;padding:0;background:#e2dac3;border-radius:2px;overflow:hidden}#l-bilder img{height:96px;display:block}
 #l-fotoknapp{display:flex;align-items:center;justify-content:center;min-height:44px;margin-bottom:12px;position:relative;cursor:pointer;overflow:hidden}#l-fotoknapp[hidden]{display:none}#l-foto{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}#l-fotoknapp:focus-within{outline:2px solid #4a6628}
 .bilder button{animation:andas 1.8s ease-in-out infinite}.bilder button:has(img),.bilder .borta{animation:none}.bilder img{animation:fram .25s}@keyframes andas{50%{opacity:.55}}@keyframes fram{from{opacity:0}}
@@ -70,7 +71,7 @@ textarea{display:block;min-height:112px;resize:none;overflow:hidden;line-height:
 .b-topp,.b-fot{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 10px 0 18px}#b-stang{font-size:28px}#b-yta{flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab}#b-spar{display:flex;height:100%}
 .b-ruta{flex:0 0 100%;min-width:0;padding:0 6px;position:relative;overflow:hidden}.b-ruta img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}.b-ruta img:not([src]){visibility:hidden}.b-ruta[data-fel]::after{content:attr(data-fel);position:absolute;inset:0;display:grid;place-items:center}
 .b-fot{position:relative;justify-content:center;padding:6px 10px 10px}#b-pilar{display:flex;gap:28px}#b-pilar button{font-size:30px;width:52px;height:48px;background:#fbf8ef1c;border-radius:3px}#b-bort{position:absolute;right:12px;font-size:15px;padding:0 10px;color:#eeb0a2;background:#0e130f}
-@media(max-height:500px){#tid{left:max(16px,env(safe-area-inset-left));transform:none;width:340px}#t-bage{height:66px}#kort{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 48px)!important;max-height:calc(100dvh - 130px)!important}.b-topp{min-height:44px}#storbild{position:fixed}}
+@media(max-height:500px){#tid{left:max(16px,env(safe-area-inset-left));transform:none;width:340px}#t-bage{height:66px}:is(#kort,#kort2){bottom:calc(max(10px,env(safe-area-inset-bottom)) + 48px)!important;max-height:calc(100dvh - 130px)!important}.b-topp{min-height:44px}#storbild{position:fixed}}
 @media(prefers-reduced-motion:reduce){.bilder button,.bilder img{animation:none}}
 .filval label{display:block;margin-bottom:4px}.inlagg{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid #ddd4ba;line-height:1.4}
 .inlagg input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:#4a6628}.inlagg span{min-width:0;overflow-wrap:anywhere}.inlagg small{display:block;font-size:13px;color:#6b6655}
@@ -122,7 +123,7 @@ html:not(.tangent) :is(button,summary,svg,dialog,.vaxel):is(:focus-visible,:focu
 .ar{padding-bottom:12px}#oversikt.aret .o-topp{position:sticky;top:0;z-index:2;background:#f6f0df;margin:0 -16px;padding:6px 44px 0}#oversikt.aret #o-stang{right:4px}.ar{scroll-margin-top:50px}
 .ar h3{position:sticky;top:50px;z-index:1;background:#f6f0df;font-size:18px;font-weight:500;padding:9px 0 7px}.ar>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .ar .m{padding:0;min-width:0;overflow:hidden;border:1px solid #d9cfb0;border-radius:3px;background:#fbf7ea;text-shadow:none}.ar .m svg{width:100%;height:auto}.ar .m span{display:block;padding:3px 0 5px;font-size:15px}.ar .tom svg{opacity:.38}.ar [aria-current]{border-color:#2f4420;box-shadow:0 0 0 1.5px #2f4420}.ar [aria-current] span{background:#2f4420;color:#fdfaf0}
-#kort .vaxt{display:flex;align-items:center;gap:13px;white-space:normal}#kort .vaxt svg{flex:none;margin-left:-3px}#kort .vad{display:block;font-size:15px;color:#4b4838}
+:is(#kort,#kort2) .vaxt{display:flex;align-items:center;gap:13px;white-space:normal}:is(#kort,#kort2) .vaxt svg{flex:none;margin-left:-3px}:is(#kort,#kort2) .vad{display:block;font-size:15px;color:#4b4838}
 /* Dimman när månaden byts, med en penseldragen ring. Bara opacity och transform: de rör sig även medan trädgården byggs. */
 #dimma{position:fixed;inset:0;z-index:1;pointer-events:none;display:grid;place-items:center;background:var(--dimma,#20261f);opacity:0;transition:opacity .55s ease-out;will-change:opacity}.bygger #dimma{opacity:.8;transition:opacity .22s ease-out}
 #dimma svg{visibility:hidden;will-change:transform;filter:drop-shadow(0 1px 6px #0006)}.bygger #dimma svg{visibility:visible;animation:snurr 1.5s linear infinite}@keyframes snurr{to{transform:rotate(1turn)}}
@@ -134,7 +135,7 @@ html:not(.tangent) :is(button,summary,svg,dialog,.vaxel):is(:focus-visible,:focu
 /* Rutorna glider fram. translate och scale är egna egenskaper och krockar inte med transform. */
 @keyframes upp{from{opacity:0;translate:0 22px}}@keyframes ner{from{opacity:0;translate:0 -10px}}@keyframes vaxfram{from{opacity:0;scale:.94}}
 dialog[open]{animation:upp .32s cubic-bezier(.2,.8,.25,1)}dialog[open]::backdrop{animation:fram .3s}#storbild[open]{animation:fram .2s}#oversikt[open]{animation-duration:.38s}
-#tid:not([hidden]){animation:ner .26s cubic-bezier(.2,.8,.25,1)}#kort:not([hidden]){animation:vaxfram .2s cubic-bezier(.2,.8,.25,1)}
+#tid:not([hidden]){animation:ner .26s cubic-bezier(.2,.8,.25,1)}:is(#kort,#kort2):not([hidden]){animation:vaxfram .2s cubic-bezier(.2,.8,.25,1)}
 @media(min-width:700px) and (min-height:501px){#meny[open]{animation-name:ner}}
 button,.knapp{transition:scale .16s}button:active:not(:disabled),label.knapp:active{scale:.95}.val{transition:scale .16s,background-color .18s,border-color .18s}
 /* Första bilden: en ring och en rad text tills trädgården är ritad */
@@ -145,7 +146,7 @@ button,.knapp{transition:scale .16s}button:active:not(:disabled),label.knapp:act
 /* Det nya: en rad medan appen tittar efter och under turen, en knapp när turen väntar */
 #nytt{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 44px);left:50%;translate:-50% 0;z-index:2;max-width:calc(100vw - 32px);min-height:0;padding:6px 14px;border:0;border-radius:99px;background:#20261f8c;color:#fbf8ef;font-size:13px;line-height:1.35;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;animation:nyttin .3s ease-out}#nytt[hidden]{display:none}
 #nytt.vilar{pointer-events:auto;cursor:pointer;background:#fbf8ef;color:#20261f;font-size:15px;padding:11px 18px;box-shadow:0 2px 12px #0006}#nytt b{color:#3d5a1f;margin-left:8px}@keyframes nyttin{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,#tid:not([hidden]),#kort:not([hidden]){animation:none}button:active:not(:disabled),label.knapp:active{scale:none}#dimma,.bygger #dimma,button,.knapp,.val{transition:none}.bygger #dimma svg{animation-duration:4s}}
+@media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,#tid:not([hidden]),:is(#kort,#kort2):not([hidden]){animation:none}button:active:not(:disabled),label.knapp:active{scale:none}#dimma,.bygger #dimma,button,.knapp,.val{transition:none}.bygger #dimma svg{animation-duration:4s}}
 /* Löv, kronblad och snö som blåser förbi när månaden byts */
 #virvel{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}#virvel i{position:absolute;left:0;top:0;will-change:transform}#virvel svg{display:block;filter:drop-shadow(0 1px 2px #0003)}
 

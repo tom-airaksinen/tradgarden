@@ -66,25 +66,31 @@ export function sten(x,y,z,r,h,fro,farg=0x77756c){
   for(let i=0;i<p.count;i++){const k=ny(i),v=H.get(k)||[0,0,0];v[0]+=nm.getX(i);v[1]+=nm.getY(i);v[2]+=nm.getZ(i);H.set(k,v)}
   for(let i=0;i<p.count;i++){const v=H.get(ny(i)),l=Math.hypot(...v)||1;nm.setXYZ(i,v[0]/l,v[1]/l,v[2]/l)}
   const o=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));o.position.set(x,y,z);o.rotation.y=rot;o.castShadow=o.receiveShadow=true;return o}
-export function mark(sas,natter){
+// Nya nätter (med ny: numret i vaxt) breder ut sig från mitten. Varje punkt minns färg och höjd utan dem, och skuggaren blandar.
+const VAXT=32,mossvax=vaxt=>s=>{s.uniforms.vaxt=vaxt;s.vertexShader=`attribute vec4 fore;attribute vec2 nar;uniform float vaxt[${VAXT}];float hur(){return nar.x<0.?1.:smoothstep(nar.y*.75,nar.y*.75+.4,vaxt[int(nar.x+.5)]*1.15);}\n`+s.vertexShader
+  .replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb=mix(fore.rgb,vColor.rgb,hur());').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=normalize(mix(vec3(0.,1.,0.),objectNormal,hur()));').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y=mix(fore.a,transformed.y,hur());')};
+export function mark(sas,natter){const nya=natter.filter(q=>q.ny!=null),fore=nya.length?[]:null,nar=[],vaxt={value:new Array(VAXT).fill(1)};
   const g=new T.PlaneGeometry(74,32,520,300);g.rotateX(-Math.PI/2);g.translate(10,0,-10.5);
   const p=g.attributes.position,c=[],gr=new T.Color(sas.gras),jord=new T.Color(0x584a36),mo=new T.Color(0x4a6628),mo2=new T.Color(0x75893a),dy=new T.Color(0x3f4030),f=new T.Color();
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);let y=hojd(x,z);
     const n=fbm(x*1.7+30,z*1.7+30),fin=brus(x*9,z*9);
     f.copy(gr).multiplyScalar(.62+.6*n+.16*fin);
     const iM=steg(12.3+DX,13.4+DX,x+n*.6);
-    if(iM>0){let t=.18;for(const q of natter){const d=Math.hypot(x-q.x,z-q.z);t+=steg(q.r,q.r*.25,d)*1.1}
-      const m=steg(.42,.62,t*.75+n*.45-.05);const bas=jord.clone().lerp(mo,steg(.3,.6,n)*.62).multiplyScalar(.72+.4*n+.22*fin);
+    let innan=null,vilken=-1,langt=1;if(iM>0){let t=.18,t0=.18;for(const q of natter){const d=Math.hypot(x-q.x,z-q.z),a=steg(q.r,q.r*.25,d)*1.1;t+=a;if(q.ny==null)t0+=a;else if(d/q.r<langt){langt=d/q.r;vilken=q.ny}}
+      const tathet=t=>steg(.42,.62,t*.75+n*.45-.05),m=tathet(t);const bas=jord.clone().lerp(mo,steg(.3,.6,n)*.62).multiplyScalar(.72+.4*n+.22*fin);
       const mm=mo.clone().lerp(mo2,steg(.35,.7,fbm(x*.9,z*.9+50))).multiplyScalar(.72+.35*fin+.25*n);
-      f.lerp(bas.lerp(mm,m),iM);y+=m*iM*(.07+.1*brus(x*2.6,z*2.6)+.025*fin)}
-    if(x<strandX(z)+1||iM>0)f.lerp(dy,steg(.03,-.12,y));
+      const hog=iM*(.07+.1*brus(x*2.6,z*2.6)+.025*fin);if(vilken>=0){const m0=tathet(t0);innan={f:f.clone().lerp(bas.clone().lerp(mm,m0),iM),y:y+m0*hog}}
+      f.lerp(bas.lerp(mm,m),iM);y+=m*hog}
+    if(x<strandX(z)+1||iM>0){f.lerp(dy,steg(.03,-.12,y));innan?.f.lerp(dy,steg(.03,-.12,innan.y))}
+    if(fore){const q=innan?.f||f;fore.push(q.r,q.g,q.b,innan?innan.y:y);nar.push(vilken,langt)}
     p.setY(i,y);c.push(f.r,f.g,f.b)}
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();
   // Finkornig struktur som upprepas, annars ser marken suddig ut på nära håll.
   const N=512,cv=document.createElement('canvas');cv.width=cv.height=N;const k=cv.getContext('2d');k.fillStyle='#d6d6d6';k.fillRect(0,0,N,N);const s=slump('strå');
   for(let i=0;i<15000;i++){const X=s()*N,Y=s()*N,l=150+s()*105|0,a=s()*6.3,q=2+s()*5;k.strokeStyle=`rgba(${l},${l},${l},.55)`;k.lineWidth=1+s();for(const dx of[0,N,-N])for(const dy of[0,N,-N]){if(X+dx<-9||X+dx>N+9||Y+dy<-9||Y+dy>N+9)continue;k.beginPath();k.moveTo(X+dx,Y+dy);k.lineTo(X+dx+Math.cos(a)*q,Y+dy+Math.sin(a)*q);k.stroke()}}
   const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(74/1.7,32/1.7);t.anisotropy=8;
-  const o=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1,map:t,color:new T.Color(1.25,1.25,1.25)}));o.receiveShadow=true;return o}
+  const o=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1,map:t,color:new T.Color(1.25,1.25,1.25)}));o.receiveShadow=true;if(fore){g.setAttribute('fore',new T.Float32BufferAttribute(fore,4));g.setAttribute('nar',new T.Float32BufferAttribute(nar,2));o.material.onBeforeCompile=mossvax(vaxt)}
+  o.userData.vaxt=vaxt.value;return o}
 export function grus(ringar){ // ringar[g] = antal krattade ringar runt grupp g
   const G=new T.Group(),B=GRUS.x1-GRUS.x0,D=GRUS.z1-GRUS.z0,W=innerWidth<800?2048:3072,H=Math.round(W*D/B),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const bv=document.createElement('canvas');bv.width=W;bv.height=H;

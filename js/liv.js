@@ -7,7 +7,7 @@ const ut=t=>1-(1-t)**3;
 export const ringgeo=()=>{const g=new T.RingGeometry(.86,1,72,4),p=g.attributes.position,c=[],a=new T.Color(0x24373c),b=new T.Color(0xf4fafa),f=new T.Color();for(let i=0;i<p.count;i++){f.copy(a).lerp(b,steg(.9,.96,Math.hypot(p.getX(i),p.getY(i))));c.push(f.r,f.g,f.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g};
 const RG=ringgeo(),platt=()=>{const m=new T.Mesh(RG,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;return m};
 // Varje sort: tid i sekunder, och en funktion från 0 till 1
-function vaxa({g,hog}){return t=>{const e=ut(t);g.visible=t>0;const b=e+Math.sin(t*Math.PI)*.05;const w=hog?1:Math.max(.001,e**1.4);g.scale.set(w,Math.max(.001,b),w)}}
+function vaxa({g,hog,med}){return t=>{const e=ut(t);med?.(t*(2-t));g.visible=t>0;const b=e+Math.sin(t*Math.PI)*.05;const w=hog?1:Math.max(.001,e**1.4);g.scale.set(w,Math.max(.001,b),w)}}
 // Det nya pekas ut innan det växer: en ljusring på marken och små ljus som stiger
 const ljusbild=(()=>{let t;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d'),g=k.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'#fffdf0ff');g.addColorStop(.3,'#ffe9a0c0');g.addColorStop(1,'#ffd87000');k.fillStyle=g;k.fillRect(0,0,64,64);return t=new T.CanvasTexture(c)}})();
 // Räknas en halvmeter närmare än det är: gräs och ojämn mark skymmer inte ljuset, men det gör en klippa eller ett träd framför
@@ -39,7 +39,7 @@ function landa({r}){const h=r.position.clone(),q=r.rotation.clone();return t=>{c
   r.position.set(h.x+k*1.5+Math.sin(t*13)*.28*k,h.y+k*1.35,h.z+k*.8);r.rotation.y=q.y+k*Math.sin(t*9)*1.6;r.rotation.z=q.z+k*Math.sin(t*11)*.9+eft*.35;r.userData.extra=k*1.1*Math.sin(t*15)+eft;if(t>=1){r.position.copy(h);r.rotation.copy(q);r.userData.extra=0}}}
 // Tar det nya i en månad och visar det. Det med tur visas plats för plats från vänster till höger, resten växer där det står utan att vyn rör sig. Ett tryck avbryter turen och låter allt växa klart.
 export function byggVisning({rot,saker,till,skugga,smal}){
-  const l=saker.map(q=>{const s=q.v==='tack'?{f:landa(q),tid:2.6}:q.g?q.tur?utpekad(q,q.v==='traning'?3.4:2.9):{f:vaxa(q),tid:q.v==='traning'?2.5:1.8}:q.v==='dopp'?{...plask(q),tid:3.4,lang:.6}:{...kratta(q),tid:3.4};if(s.g)rot.add(s.g);s.f(0);return{...s,tur:q.tur,v:q.v,x:q.x,y:q.y||0,z:q.z,t:0,ska:Infinity}}).sort((a,b)=>a.x-b.x),stopp=[];
+  const l=saker.map(q=>{const s=q.v==='tack'?{f:landa(q),tid:2.6}:q.moss?{f:t=>q.moss(t*(2-t)),tid:2.8}:q.g?q.tur?utpekad(q,q.v==='traning'?3.4:2.9):{f:vaxa(q),tid:q.v==='traning'?2.5:1.8}:q.v==='dopp'?{...plask(q),tid:3.4,lang:.6}:{...kratta(q),tid:3.4};if(s.g)rot.add(s.g);s.f(0);return{...s,tur:q.tur,v:q.v,x:q.x,y:q.y||0,z:q.z,t:0,ska:Infinity}}).sort((a,b)=>a.x-b.x),stopp=[];
   l.filter(q=>!q.tur).forEach((q,k,a)=>q.ska=.3+k*Math.min(.15,1.2/a.length));
   // Träd och små växter får var sitt stopp, annars drunknar det lilla
   for(const q of l.filter(q=>q.tur)){const s=stopp.at(-1);if(s&&(s[0].v==='traning')===(q.v==='traning')&&q.x-s[0].x<(!smal?4.5:q.z>0||s.some(k=>k.z>0)?1:2.4))s.push(q);else stopp.push([q])}
