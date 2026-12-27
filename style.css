@@ -17,6 +17,7 @@ button:focus-visible{outline:2px solid #fbf8ef;border-radius:6px}
 :is(#kort,#kort2).vid{left:0;top:0;bottom:auto!important}
 :is(#kort,#kort2).lapp{width:min(88vw,380px);touch-action:pan-y;user-select:none;-webkit-user-select:none;padding-bottom:3px}:is(#kort,#kort2).lapp .bilder:not(.fler-v,.fler-h){touch-action:pan-y}
 #kort2{animation:none!important}.stilla .bilder *{animation:none!important}
+:is(#kort,#kort2).minne{background:#ecd8a9}:is(#kort,#kort2).minne :is(small,.bladd button){color:#5a4a22}
 :is(#kort,#kort2) .bladd{display:flex;justify-content:space-between;margin:0 -14px;white-space:normal}:is(#kort,#kort2) .bladd button{font-size:26px;line-height:1;text-shadow:none;color:#6b6655;min-width:60px}
 :is(#kort,#kort2) small{display:block;font-size:13px;color:#6b6655;margin-bottom:2px}
 body::before{content:'';position:fixed;inset:0 0 auto;height:120px;background:linear-gradient(#0f1812a6,#0f181200);pointer-events:none;z-index:1}

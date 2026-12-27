@@ -4,6 +4,7 @@ import {VANOR,niva} from './dagar.js';
 import {journalVy,krymp} from './journal.js';
 import {bildrad,byggVisare} from './bilder.js';
 import {halsaVy} from './halsa.js';
+import {ljud,ljudVy} from './ljud.js';
 import {versionsrad} from './nytt.js';
 import {finns,paminnVy,meddela,sluta,vidNotis} from './paminn.js';
 const $=i=>document.getElementById(i),iso=d=>d.toLocaleDateString('sv-SE');
@@ -81,9 +82,11 @@ export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>e
     if(moln)fler.append(knapp('Hämta från Journal',()=>journalVy(m,{el,p,knapp,stang:()=>$('meny').close()})));
     if(finns())m.append(paminnVy({el,p,knapp,fler,idag:()=>lager.dag(iso(new Date()))}));
     if(moln)m.append(halsaVy({el,p,knapp,fler}));
+    if(ljud.finns())m.append(ljudVy({el}));
     fler.append(knapp('Prova hur det växer',()=>{$('meny').close();document.dispatchEvent(new Event('prova'))}));
     fler.append(knapp('Spara en kopia av texterna',()=>{const u=URL.createObjectURL(new Blob([lager.export()],{type:'application/json'})),a=el('a',{href:u,download:`tradgarden-${iso(new Date())}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)}),
       p(`${moln?`Inloggad som ${lager.epost}.`:'Sparas bara på den här enheten.'} ${n===1?'1 dag finns sparad.':`${n} dagar finns sparade.`}`),
       knapp(moln?'Logga ut':'Visa påhittade dagar',async b=>{b.disabled=true;try{await sluta();await lager.loggaUt()}catch(q){fel.textContent=q.message;b.disabled=false}}),
       knapp('Radera alla dagar',async b=>{if(!b.dataset.saker){b.dataset.saker=1;b.textContent=`Tryck igen för att radera ${n===1?'dagen':`alla ${n} dagar`}. Det går inte att ångra.`;return}b.disabled=true;try{await lager.raderaAllt();$('meny').close()}catch(q){fel.textContent='Kunde inte radera. Är du uppkopplad?';b.disabled=false}},'fara'),fel,versionsrad({el,p,knapp}));m.append(f)}
+  if(lager.lage==='demo'&&ljud.finns())m.append(ljudVy({el}));
   if(!$('meny').open)$('meny').showModal()}
