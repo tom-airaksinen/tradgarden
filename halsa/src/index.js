@@ -1,6 +1,6 @@
 /*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
 // Brevlåda för Apple Hälsa. iPhonens genväg lämnar prover här med en egen nyckel, trädgården hämtar dagssummorna.
-// Flippa lämnar vilka dagar det flippats (1) och vilka ett pass blev klart (2), med en egen nyckel.
+// Flippa lämnar vilka dagar det flippats (1) och vilka ett pass blev klart (2), med en egen nyckel, och vilka språk det var.
 // Bara sömn i timmar, motion i minuter och om man gjort Andas sparas, i högst 60 dagar. Tider och källor kastas direkt.
 const PROJEKT = 'tradgarden-58857';
 const JWK = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -105,19 +105,25 @@ export default { async fetch(req, env) {
     const ratt = await env.KV.get('nyckel-flippa');
     if (!ratt || !bevis || await hash(bevis) !== ratt) return svar({ fel: 'nyckel' }, 403);
     const t = await req.text(); if (t.length > 1e5) return svar({ fel: 'för mycket data' }, 413);
-    let l; try { l = Object.entries(JSON.parse(t).dagar); } catch { return svar({ fel: 'ogiltig JSON' }, 400); }
+    let l, sp; try { const b = JSON.parse(t); l = Object.entries(b.dagar); sp = Object.entries(b.sprak || {}); } catch { return svar({ fel: 'ogiltig JSON' }, 400); }
     const sist = dag(Date.now() / 6e4 + 1440);
     if (l.length > 4000 || l.some(([d, n]) => !/^\d{4}-\d\d-\d\d$/.test(d) || (n !== 1 && n !== 2))) return svar({ fel: 'ogiltiga dagar' }, 400);
-    l = l.filter(([d]) => d >= '2020-01-01' && d <= sist);
+    if (sp.length > 4000 || sp.some(([d, a]) => !/^\d{4}-\d\d-\d\d$/.test(d) || !Array.isArray(a) || a.length > 20 || a.some(k => typeof k !== 'string' || !/^[a-z]{2,3}(-[A-Za-z]{2,4})*$/.test(k)))) return svar({ fel: 'ogiltiga språk' }, 400);
+    const rimlig = ([d]) => d >= '2020-01-01' && d <= sist; l = l.filter(rimlig); sp = sp.filter(rimlig);
     // Alla dagar ligger i en enda post. Ett klart pass blir aldrig oklart igen, även om flera enheter lämnar.
     const alla = await flippan(env); let nytt = 0; for (const [d, n] of l) if (n > (alla[d] || 0)) { alla[d] = n; nytt = 1; }
     if (nytt) await env.KV.put('flippan', JSON.stringify(alla), { expirationTtl: TTL });
+    if (sp.length) { // egen post, språken läggs ihop om flera enheter lämnar
+      const s = await env.KV.get('flippan-sprak', 'json') || {}; let mer = 0; for (const [d, a] of sp) { const n = [...new Set([...(s[d] || []), ...a])]; if (n.length > (s[d]?.length || 0)) { s[d] = n; mer = 1; } }
+      if (mer) await env.KV.put('flippan-sprak', JSON.stringify(s), { expirationTtl: TTL });
+    }
     return svar({ ok: l.length });
   }
   // Resten är bara för den som är inloggad i trädgården
   if (req.headers.get('Origin') !== env.TILLATEN_ORIGIN || !env.UID || await vem(bevis) !== env.UID) return svar({ fel: 'inte behörig' }, 403);
   if (vag === '/nyckel' || vag === '/flippa-nyckel') { const n = [...crypto.getRandomValues(new Uint8Array(20))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); await env.KV.put(vag === '/nyckel' ? 'nyckel' : 'nyckel-flippa', await hash(n)); return svar({ nyckel: n }); }
   if (vag === '/hamta') { const l = (await env.KV.list({ prefix: 'dag:' })).keys, ut = await env.KV.get('historik', 'json') || {}; await Promise.all(l.map(async k => { const d = k.name.slice(4); ut[d] = { ...ut[d], ...await env.KV.get(k.name, 'json') }; }));
-    const f = await flippan(env); for (const d in f) (ut[d] ??= {}).flippa = f[d]; return svar({ dagar: ut }); }
+    const f = await flippan(env); for (const d in f) (ut[d] ??= {}).flippa = f[d];
+    const s = await env.KV.get('flippan-sprak', 'json') || {}; for (const d in s) if (ut[d]?.flippa) ut[d].sprak = s[d]; return svar({ dagar: ut }); }
   return svar({ fel: 'okänd väg' }, 404);
 } };

@@ -12,6 +12,8 @@ export const VANOR={
   dopp:{namn:'Morgondopp',niva:[1]},
 };
 export const niva=(v,m)=>m==null?0:VANOR[v].niva.filter(n=>m>=n).length;
+// Språkkoder till flaggor, uk-UA blir 🇺🇦. Samma undantag som i Flippa: all franska får franska flaggan.
+export const flaggor=l=>[...new Set((l||[]).map(k=>/^fr\b/.test(k)?'FR':k==='sv'?'SE':k.split('-').slice(1).find(x=>/^[a-z]{2}$/i.test(x))?.toUpperCase()).filter(Boolean))].map(r=>String.fromCodePoint(...[...r].map(c=>127397+c.charCodeAt(0)))).join(' ');
 // Alla texter är påhittade.
 const TACK=['Kaffet på bryggan innan någon annan var vaken.','Att regnet slutade lagom till promenaden.','Ett långt samtal i telefon med en gammal vän.','Att vi skrattade så mycket vid middagen.','Ljuset över viken i morse.','En bok som jag inte ville skulle ta slut.','Att benen orkade hela vägen hem.','Nybakat bröd och ingen brådska.','Att någon frågade hur jag mådde och väntade på svaret.','En ledig förmiddag utan planer.','Koltrasten utanför fönstret.','Soppan som blev bättre än receptet.'];
 const MAN=(ar,m)=>`${ar}-${String(m).padStart(2,'0')}`,TAL=['','en månad','två månader','tre månader','fyra månader','fem månader','sex månader','sju månader','åtta månader','nio månader','tio månader','elva månader'];

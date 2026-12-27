@@ -6,7 +6,8 @@ async function fraga(vag){const r=await fetch(URLEN+vag,{method:'POST',headers:{
 // Det man själv har skrivit eller tagit bort rörs aldrig. Bara det som senast kom från Hälsa får ändras av Hälsa. Ett Flippa man kryssat i själv får växa till ett helt pass.
 export function andringar(dagar,hamta){const ut=[];for(const d in dagar){if(!/^\d{4}-\d\d-\d\d$/.test(d))continue;const{habits:h,halsa:f}=hamta(d),q={},s={};
   for(const v in GRANS){const n=dagar[d]?.[v];if(typeof n!=='number'||!(n>0)||n>GRANS[v]||f[v]===n)continue;if(f[v]==null?h[v]==null||v==='flippa'&&h[v]<n:h[v]===f[v]){q[v]=n;s[v]=n}}
-  if(Object.keys(q).length)ut.push([d,{...q,halsa:s}])}return ut}
+  const l=dagar[d]?.sprak;if(Array.isArray(l)&&l.length&&String(f.sprak||'')!==String(l))s.sprak=l; // vilka språk det flippats på
+  if(Object.keys(s).length)ut.push([d,{...q,halsa:s}])}return ut}
 let senast=0;
 export async function hamtaHalsa(tvinga){if(lager.lage!=='moln'||!navigator.onLine||!tvinga&&(document.hidden||Date.now()-senast<6e4))return 0;let pa;try{pa=localStorage.getItem(K)!=='av'}catch{pa=true}if(!pa&&!tvinga)return 0;senast=Date.now();
   const{dagar}=await fraga('/hamta'),l=andringar(dagar||{},d=>({habits:lager.dag(d).habits,halsa:lager.franHalsa(d)}));if(l.length)lager.sattFlera(l).catch(e=>console.error(e));return l.length}

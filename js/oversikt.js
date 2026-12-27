@@ -2,7 +2,7 @@
 // Översikten bakom månadens namn: vad som växte, när det hände och var det står. Räknar bara det som finns. Det som inte har hänt än visas som en möjlighet, aldrig som en nolla.
 import * as M from './mark.js';
 import {bildrad} from './bilder.js';
-import {VANOR,niva} from './dagar.js';
+import {VANOR,niva,flaggor} from './dagar.js';
 import {oppnaLogg} from './logg.js';
 import {aret} from './aret.js';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),MANAD=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'],K='tradgarden.oversikt';
@@ -54,7 +54,7 @@ function dagarna(){const n=new Date(D.ar,D.man,0).getDate(),nu=new Date(),sist=D
 const blevEtt=(v,g)=>v==='traning'?g.m>=TRAD?['ett körsbärsträd','en lönn','en tall'][g.d%3]:D.sas.azalea?'en azalea':'en buske':v==='dopp'&&D.sas.is?'en större vak':v==='flippa'&&g.m>=PASS?`en tuva ${V[v].ord(D.sas)[1]}`:({andas:'två ringar i gruset'})[v]||(o=>`${EN[o]||'en'} ${o}`)(V[v].ord(D.sas)[0]);
 // Till det lilla kortet i trädgården: symbolen och vad växten heter den månaden
 export function vaxten(v,m,d,sas){const fore=D;D={sas};try{return{bild:rita({v,m,d},44),namn:stor(blevEtt(v,{m,d}))}}finally{D=fore}}
-function ett(d){const q=D.dagar.find(x=>+x.date.slice(8)===d),h=D.val.filter(x=>x.d===d);const r=q?Object.keys(V).filter(v=>v!=='tack'&&har(q,v)).map(v=>{const g=h.find(x=>x.v===v)||{v,d,m:q.habits[v]};return`<li>${rita(g,30)}<span>${V[v].n}${enhet(v,q.habits[v])?', '+enhet(v,q.habits[v]):''} → ${blevEtt(v,g)}</span></li>`}):[];
+function ett(d){const q=D.dagar.find(x=>+x.date.slice(8)===d),h=D.val.filter(x=>x.d===d);const r=q?Object.keys(V).filter(v=>v!=='tack'&&har(q,v)).map(v=>{const g=h.find(x=>x.v===v)||{v,d,m:q.habits[v]};return`<li>${rita(g,30)}<span>${V[v].n}${enhet(v,q.habits[v])?', '+enhet(v,q.habits[v]):''}${v==='flippa'&&q.sprak?' '+flaggor(q.sprak):''} → ${blevEtt(v,g)}</span></li>`}):[];
  return`<h3>${new Date(D.ar,D.man-1,d).toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'})}</h3><ul>${r.join('')}</ul>${q?.tack?`<blockquote>${esc(q.tack)}</blockquote>`:''}${!q||!r.length&&!har(q,'tack')?'<p>Inget växte fram den här dagen.</p>':''}`}
 // 3: planen, med varje växt på sin riktiga plats
 const E=21,X=x=>r1((x+16.5)*E),Z=z=>r1((z+11.2)*E),BR=945,HO=342,ST={trad:46,buske:25,smatt:19,tuva:27,strand:24,bambu:30,nack:25,lapp:20};

@@ -22,7 +22,7 @@ function beta(){while(igang<3&&ko.length){igang++;lager.tumme(ko.shift()).catch(
 let dagar=new Map(),lyssna=()=>{},fb=null,avsluta=null;
 export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,inlast:false, // inlast: de egna dagarna är framme
   // Släpper bara igenom det som ser ut som en dag, vad som än ligger i lagringen.
-  dag(d){const q=dagar.get(d)||{},h={};for(const v in VANOR){const n=q.habits?.[v];if(typeof n==='number'&&n>0)h[v]=n}return{date:d,habits:h,tack:typeof q.tack==='string'&&q.tack.trim()?q.tack:null,foton:Array.isArray(q.foton)?q.foton.filter(x=>typeof x==='string'):[]}},
+  dag(d){const q=dagar.get(d)||{},h={};for(const v in VANOR){const n=q.habits?.[v];if(typeof n==='number'&&n>0)h[v]=n}return{date:d,habits:h,tack:typeof q.tack==='string'&&q.tack.trim()?q.tack:null,foton:Array.isArray(q.foton)?q.foton.filter(x=>typeof x==='string'):[],...(h.flippa&&Array.isArray(q.halsa?.sprak)?{sprak:q.halsa.sprak.filter(x=>typeof x==='string')}:{})}},
   alla(){return[...dagar.keys()].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().map(d=>this.dag(d)).filter(q=>q.tack||q.foton.length||Object.keys(q.habits).length)},
   manad(a,m){const p=`${a}-${String(m).padStart(2,'0')}-`;return this.alla().filter(q=>q.date.startsWith(p))},
   forsta(){return this.alla()[0]?.date.slice(0,7)||null},

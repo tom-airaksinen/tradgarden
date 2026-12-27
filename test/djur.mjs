@@ -6,7 +6,7 @@ let svar={};const ny=async(o={})=>{const c=await b.newContext({viewport:{width:3
   await c.route('https://api.open-meteo.com/**',r=>r.fulfill({json:{current:svar},headers:{'Access-Control-Allow-Origin':'*'}}));p.ga=async q=>{await p.goto('http://localhost:8137/?utanmoln&'+q);await p.waitForFunction('window.__bilder>20',null,{timeout:60000});await p.waitForTimeout(1500)};p.i=()=>p.evaluate(()=>__djur.info());return p};
 const p=await ny();
 // Fjärilar
-await p.ga('m=2026-06&t=13:00');const full=(await p.i()).fjarilar;ok('en junidag med många blommor: flera fjärilar, högst åtta',full>=4&&full<=8,full);{let n=0;for(let i=0;i<40;i++){n=Math.max(n,(await p.i()).flyger);await p.waitForTimeout(250)}ok('några flyger',n>0)}
+await p.ga('m=2026-06&t=13:00');const full=(await p.i()).fjarilar;ok('en junidag med många blommor: flera fjärilar, högst fyra',full>=2&&full<=4,full);{let n=0;for(let i=0;i<40;i++){n=Math.max(n,(await p.i()).flyger);await p.waitForTimeout(250)}ok('några flyger',n>0)}
 await p.ga('m=2026-06&t=23:30');ok('inga på natten',(await p.i()).fjarilar===0);await p.ga('m=2026-04&t=13:00');ok('april: någon enstaka',[1,2].includes((await p.i()).fjarilar),(await p.i()).fjarilar);
 for(const m of['2026-02','2026-10']){await p.ga(`m=${m}&t=13:00`);ok('inga i '+m,(await p.i()).fjarilar===0)}
 {const q=await ny(),en=await q.evaluate(()=>0);await q.addInitScript(()=>localStorage.setItem('tradgarden.dagar',JSON.stringify({'2026-07-02':{habits:{flippa:1}},'2026-06-01':{habits:{situps:1}},'2026-05-01':{habits:{somn:8}}})));await q.ga('m=2026-07&t=13:00');await q.tap('#mer');await q.tap('text=Börja med mina dagar');await q.tap('#l-klar');await q.waitForTimeout(3500);ok('en enda blomma ger en fjäril',(await q.i()).fjarilar===1,JSON.stringify(await q.i()));

@@ -3,7 +3,7 @@ import * as T from 'three';
 import {slump,brus,fbm,mix,steg} from './bas.js';
 import {sol} from './sol.js';
 import {stjarnor,tandStjarnor,blinka} from './stjarnor.js';
-import {VANOR,niva,pahittadManad,minnen} from './dagar.js';
+import {VANOR,niva,flaggor,pahittadManad,minnen} from './dagar.js';
 import {lager} from './lager.js';
 import {byggLogg,oppen,upptagen,startaNotiser} from './logg.js';
 import {kant,iKanten} from './kant.js';
@@ -89,7 +89,7 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
   // Kommer det mycket på en gång växer allt samtidigt, hopslaget i några få högar så att telefonen orkar
   const mycket=fram.size>TUR||!!prov?.alla.size,turen=!mycket&&!still,tur=(q,v)=>egna.has(q.date+v)||turen;
   const eget=(q,v,x,y,z)=>{const k=q.date+v;if(!nya.has(k))return X;const hog=mycket&&!egna.has(k),plats=Math.floor(x/4);if(hog&&hogar.has(plats))return hogar.get(plats);const N=new Vaxter();N.hojd=M.hojd;if(hog)hogar.set(plats,N);vx.push(hog?{N,v,x:plats*4+2,y:0,z:0,hog}:{N,v,x,y,z,tur:tur(q,v)});return N};
-  const pa=(q,v,x,y,z)=>val.push({p:new T.Vector3(x,y,z),dag:q.date,v,m:q.habits[v],text:q.text,foton:q.foton,gammal:q.gammal});
+  const pa=(q,v,x,y,z)=>val.push({p:new T.Vector3(x,y,z),dag:q.date,v,m:q.habits[v],sprak:v==='flippa'?q.sprak:null,text:q.text,foton:q.foton,gammal:q.gammal});
   // Det som alltid står
   const lage=a=>sas.kvar?'n':sas[a];
   const S1=(x,z,h,a,l,n,f)=>X.trad(x,M.hojd(x,z),z,h,a,l,n,f);
@@ -257,7 +257,7 @@ function tryck(x,y){if(djur.traff(K,x,y)){$('kort').hidden=true;valt=null;return
     sm.textContent=new Intl.ListFormat('sv').format(b.alla.map(q=>+q.dag.slice(8)+''))+new Date(q.dag+'T12:00').toLocaleDateString('sv-SE',{month:'long'}).replace(/^/,' ');vad.textContent=(['','','fyra','sex','åtta','tio','tolv'][n]||n*2)+' ringar i gruset';t.append(sm,'Andas',vad);h.append(t);k.scrollTop=0;k.replaceChildren(h);foljKort();return}
   const d=new Date(b.dag+'T12:00'),V=VANOR[b.v],sm=document.createElement('small');
   sm.textContent=(b.gammal?`Ett minne, ${b.gammal} · `:'')+d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',...(b.gammal?{year:'numeric'}:{})});
-  k.scrollTop=0;if(b.v==='tack')k.replaceChildren(sm,b.text||'');else{const x=vaxten(b.v,b.m,+b.dag.slice(8),SASONG[man-1]),t=document.createElement('div'),h=document.createElement('div'),vad=document.createElement('span');h.className='vaxt';h.innerHTML=x.bild;vad.className='vad';vad.textContent=x.namn;t.append(sm,V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn+(b.v==='flippa'&&b.m>=2?', helt pass':''),vad);h.append(t);k.replaceChildren(h)}if(b.foton?.length)k.append(bildrad(b.foton));foljKort()}
+  k.scrollTop=0;if(b.v==='tack')k.replaceChildren(sm,b.text||'');else{const x=vaxten(b.v,b.m,+b.dag.slice(8),SASONG[man-1]),t=document.createElement('div'),h=document.createElement('div'),vad=document.createElement('span');h.className='vaxt';h.innerHTML=x.bild;vad.className='vad';vad.textContent=x.namn;t.append(sm,V.enhet?`${V.namn}, ${String(b.m).replace('.',',')} ${b.m===1?'minut':V.enhet}`:V.namn+(b.v==='flippa'?(b.m>=2?', helt pass':'')+(b.sprak?.length?' '+flaggor(b.sprak):''):''),vad);h.append(t);k.replaceChildren(h)}if(b.foton?.length)k.append(bildrad(b.foton));foljKort()}
 function byt(d){const k=ar*12+man-1+d;bytTill(Math.floor(k/12),k%12+1)}
 $('forra').onclick=()=>byt(-1);$('nasta').onclick=()=>byt(1);
 addEventListener('keydown',e=>{if(oppen())return;if(e.key==='Escape')$('kort').hidden=true;if(!['BUTTON','INPUT'].includes(e.target.tagName)){const h=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,l=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;const k=e.key==='+'?1.2:e.key==='-'?1/1.2:1;if(!fri){mal+=h*2/zm;hm+=l*.2*vidd/zm;zooma(k,0,0)}else if(h||l)dra(-h*110,l*110);else if(k!==1)narm(k)}});

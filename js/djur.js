@@ -46,7 +46,7 @@ export function byggDjur({S,still,snabbt=false}){
   // --- Fjärilar
   const F=new T.Group();S.add(F);
   const pa=(b,i)=>V(b.x+Math.sin(i*2.4)*.07,b.y,b.z+Math.cos(i*2.4)*.07);
-  function nyaFjarilar(){F.clear();flygare=[];const vikt=blommor.reduce((a,b)=>a+b.n,0),n=!vikt?0:man===4?Math.min(2,Math.ceil(vikt/8)):man>4&&man<9?Math.min(8,Math.ceil(vikt/4)):0,s=slump('fjaril'+man),sort=man===4?['citron']:man===5?['citron','kal','nassel','pafagel']:['bla','kal','nassel','pafagel','citron'];
+  function nyaFjarilar(){F.clear();flygare=[];const vikt=blommor.reduce((a,b)=>a+b.n,0),n=!vikt?0:man===4?Math.min(2,Math.ceil(vikt/8)):man>4&&man<9?Math.min(4,Math.ceil(vikt/8)):0,s=slump('fjaril'+man),sort=man===4?['citron']:man===5?['citron','kal','nassel','pafagel']:['bla','kal','nassel','pafagel','citron'];
     for(let i=0;i<n;i++){const f=fjaril(sort[i%sort.length]),b=blommor[Math.floor(s()*blommor.length)];f.p=pa(b,i);f.i=i;f.t=still?1e9:s()*5;f.stor=0;f.fas=s()*6;f.G.position.copy(f.p);f.G.rotation.y=s()*6;f.v(.6);F.add(f.G);flygare.push(f)}}
   function fladdra(dt,tid){const ute=dag();F.visible=ute||flygare.some(f=>f.stor>.02);if(!F.visible)return;
     for(const f of flygare){f.stor=still?+ute:f.stor+((ute?1:0)-f.stor)*(1-Math.exp(-dt*2.5));f.G.scale.setScalar(Math.max(.001,f.stor*f.G.userData.st));if(still)continue;f.t-=dt;
