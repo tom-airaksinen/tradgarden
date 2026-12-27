@@ -17,7 +17,7 @@ import {arstabron} from './arstabron.js';
 import {byggDjur} from './djur.js';
 import {fika,fikadags} from './fika.js';
 import {byggProva,provas,taProv,medProv,slutaProva,tomd} from './prova.js';
-import {radda,dubbeltryck,forstorad} from './tryck.js';radda();dubbeltryck();
+import {radda,raddaFalt,dubbeltryck,forstorad} from './tryck.js';radda();raddaFalt();dubbeltryck();
 import {byggOversikt,vaxten} from './oversikt.js';
 import {SASONG} from './sasong.js';
 import * as M from './mark.js';

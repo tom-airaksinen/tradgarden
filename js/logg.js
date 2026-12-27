@@ -88,5 +88,4 @@ export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>e
       p(`${moln?`Inloggad som ${lager.epost}.`:'Sparas bara på den här enheten.'} ${n===1?'1 dag finns sparad.':`${n} dagar finns sparade.`}`),
       knapp(moln?'Logga ut':'Visa påhittade dagar',async b=>{b.disabled=true;try{await sluta();await lager.loggaUt()}catch(q){fel.textContent=q.message;b.disabled=false}}),
       knapp('Radera alla dagar',async b=>{if(!b.dataset.saker){b.dataset.saker=1;b.textContent=`Tryck igen för att radera ${n===1?'dagen':`alla ${n} dagar`}. Det går inte att ångra.`;return}b.disabled=true;try{await lager.raderaAllt();$('meny').close()}catch(q){fel.textContent='Kunde inte radera. Är du uppkopplad?';b.disabled=false}},'fara'),fel,versionsrad({el,p,knapp}));m.append(f)}
-  if(lager.lage==='demo'&&ljud.finns())m.append(ljudVy({el}));
   if(!$('meny').open)$('meny').showModal()}

@@ -1,5 +1,6 @@
 /*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
-// Ljuden: vatten vid bryggan, vind i lunden, porl och bamburöret vid mossan. Allt räknas fram här, inga filer hämtas. Avstängt tills man slår på det, och ihågkommet på enheten.
+import {lager} from './lager.js';
+// Ljuden: vatten vid bryggan, vind i lunden, porl och bamburöret vid mossan. Allt räknas fram här, inga filer hämtas. Avstängt tills man slår på det, och ihågkommet på enheten. Än så länge bara för den som är inloggad, aldrig bland de påhittade dagarna.
 const K='tradgarden.ljud',klam=(a,b,x)=>Math.max(a,Math.min(b,x)),steg=(a,b,x)=>{const t=klam(0,1,(x-a)/(b-a));return t*t*(3-2*t)},mellan=(a,b)=>a+Math.random()*(b-a);
 // Brus som går runt utan skarv
 function brus(c,rosa,sek){const n=Math.floor(sek*c.sampleRate),o=Math.floor(.5*c.sampleRate),r=new Float32Array(n+o),B=c.createBuffer(1,n,c.sampleRate),u=B.getChannelData(0);let a=0,b=0,d=0;
@@ -30,18 +31,18 @@ export function byggLjudbild(c){const ut=c.createGain(),tak=c.createDynamicsComp
     if(porl>.05)while(nastaDroppe<t+.12){nastaDroppe=Math.max(nastaDroppe,t)+mellan(.03,.17);const hz=mellan(520,1500);ton(nastaDroppe,hz,hz*mellan(1.15,1.5),mellan(.03,.075),porl*mellan(.004,.02),klam(-.9,.9,pan+mellan(-.25,.25)))}
     // Bamburöret: ett slag en stund efter att man kommit dit, sedan ungefär en gång i minuten. Fryser det är det tyst.
     if(porl<.3)nastaSlag=null;else if(nastaSlag==null)nastaSlag=t+mellan(4,8);else if(t>=nastaSlag){slag(t+.02,.2*porl,pan);slag(t+.2,.04*porl,pan);nastaSlag=t+mellan(40,75);slagen++}}}}
-let pa=false,c=null,bild=null,sist=0,sov=0;try{pa=localStorage.getItem(K)==='1'}catch{}
-const nyc=()=>globalThis.AudioContext||globalThis.webkitAudioContext;
+let pa=false,c=null,bild=null,sist=0,sov=0,stannar=false;try{pa=localStorage.getItem(K)==='1'}catch{}
+const egna=()=>lager.lage==='moln'||lager.lage==='lokal',nyc=()=>globalThis.AudioContext||globalThis.webkitAudioContext;
 // Telefonen släpper bara fram ljud efter ett tryck
-function vack(){if(!pa||document.hidden||!nyc())return;clearTimeout(sov);
+function vack(){if(!pa||!egna()||document.hidden||!nyc())return;clearTimeout(sov);
   if(!c){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{} // blandas med musik och följer ljudlöst läge
     c=new(nyc())();bild=byggLjudbild(c);bild.ut.gain.value=0}
   if(c.state!=='running')c.resume().catch(()=>{});bild.ut.gain.cancelScheduledValues(c.currentTime);bild.ut.gain.setTargetAtTime(1,c.currentTime,.7)}
 function tyst(tid=.35){if(!c)return;bild.ut.gain.cancelScheduledValues(c.currentTime);bild.ut.gain.setTargetAtTime(0,c.currentTime,tid);clearTimeout(sov);sov=setTimeout(()=>c.suspend().catch(()=>{}),tid*5000)}
-for(const h of['pointerup','touchend','click','keydown'])addEventListener(h,()=>{if(pa&&(!c||c.state!=='running'))vack()},{capture:true,passive:true});
+for(const h of['pointerup','touchend','click','keydown'])addEventListener(h,e=>{if(pa&&!e.target.closest?.('input:not([type=checkbox]),textarea')&&(!c||c.state!=='running'))vack()},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>document.hidden?tyst(.08):c&&vack());
 export const ljud={finns:()=>!!nyc(),get pa(){return pa},get lage(){return c?c.state:'inget'},satt(v){pa=v;try{v?localStorage.setItem(K,'1'):localStorage.removeItem(K)}catch{}v?vack():tyst()},
-  steg(q){if(!pa||!c||c.state!=='running'||c.currentTime-sist<.09&&c.currentTime>=sist)return;sist=c.currentTime;bild.steg(sist,q())}};
+  steg(q){if(!pa||!c||c.state!=='running')return;if(!egna()){if(!stannar){stannar=true;tyst()}return}stannar=false;if(c.currentTime-sist<.09&&c.currentTime>=sist)return;sist=c.currentTime;bild.steg(sist,q())}};
 // Raden i inställningarna
 export function ljudVy({el}){const b=el('input',{type:'checkbox',id:'m-ljud',className:'vaxel',checked:pa});b.setAttribute('role','switch');b.onchange=()=>ljud.satt(b.checked);
   return el('div',{},el('div',{className:'prad'},el('label',{htmlFor:'m-ljud'},b,'Ljud i trädgården')),el('p',{textContent:'Vatten vid bryggan, vind i lunden och bambu vid mossan.'}))}
