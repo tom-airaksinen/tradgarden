@@ -1,6 +1,7 @@
 /* manipulation: två snabba tryck på iPhone ska inte zooma knappar och rutor. Trädgården och bilderna har egen zoom. */
 *{box-sizing:border-box;margin:0;touch-action:pan-x pan-y}
 [hidden]{display:none!important}
+input,textarea{touch-action:auto}
 html,body{overscroll-behavior:none;height:100%;overflow:hidden;background:#20261f;color:#fbf8ef;font-family:"Hiragino Mincho ProN","Iowan Old Style",Georgia,serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 header{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;text-shadow:0 1px 10px #0009}
@@ -8,7 +9,7 @@ h1{font-size:19px;font-weight:500;letter-spacing:.04em;min-width:9.5em;text-alig
 button{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-height:44px;cursor:pointer;text-shadow:0 1px 10px #000a}
 header button{font-size:28px}
 /* Pilarna för månaden tar emot tryck i en större yta än de syns: ner, upp till kanten och in mot namnet, och i bredd utåt där det finns plats */
-#forra,#nasta{position:relative;z-index:1}#forra::before,#nasta::before{content:'';position:absolute;top:-14px;bottom:-24px;left:var(--ut,0px);right:-16px}#nasta::before{left:-16px;right:var(--ut,0px)}@media(min-width:500px){header{--ut:-28px}}
+#forra,#nasta{position:relative;z-index:1}#forra::before,#nasta::before{content:'';position:absolute;top:-14px;bottom:-32px;left:var(--ut,-10px);right:-28px}#nasta::before{left:-28px;right:var(--ut,-10px)}@media(min-width:500px){header{--ut:-28px}}
 button:disabled{opacity:.25}
 button:focus-visible{outline:2px solid #fbf8ef;border-radius:6px}
 #pahittat{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 42px);left:0;right:0;text-align:center;font-size:12px;opacity:.8;text-shadow:0 1px 8px #000b;pointer-events:none}
@@ -26,12 +27,13 @@ body::before{content:'';position:fixed;inset:0 0 auto;height:120px;background:li
 header,#pahittat,#horn,:is(#kort,#kort2){z-index:2}
 #logga{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 50px);z-index:2;background:#f6f0df;color:#2b2a24;text-shadow:none;border-radius:3px;padding:0 18px;box-shadow:0 3px 14px #0005}
 #vy{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 50px);z-index:2;background:#20261f99;border-radius:3px;padding:0 16px}
-#sol{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:2;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:15px}#sol-t:empty,#sol.andrad svg{display:none}#sol[aria-expanded=true] svg{color:#ffe2a3}
+#sol{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:1;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:15px}#sol-t:empty,#sol.andrad svg{display:none}#sol[aria-expanded=true] svg{color:#ffe2a3}
 #tid{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);z-index:2;width:min(92vw,380px);background:#20261fc7;border-radius:3px;padding:10px 16px 2px}
 .t-dag{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}#t-bage{display:block;width:100%;height:104px;touch-action:none;cursor:grab;overflow:visible}#t-bage:focus-visible{outline:2px solid #fbf8ef;border-radius:3px}
 .t-rad{display:flex;align-items:center}#t-klocka{font-weight:400;font-size:22px;font-variant-numeric:tabular-nums;min-width:3em}#t-ord{flex:1;font-size:15px}#t-stang{font-size:22px;margin-right:-14px}
 #t-vadret label{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer}#tid p{font-size:14px;line-height:1.4;padding-bottom:10px;opacity:.9}#tid p:not(:has(#t-lage:not(:empty))){display:none}#tid a{color:inherit;opacity:.75;white-space:nowrap}
-#mer{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:2;font-size:22px}
+#mer{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:1;font-size:22px}
+#sol.vader circle{fill:currentColor}@media(max-width:374px){#sol,#mer{z-index:2}}
 @media(max-width:420px){h1{min-width:8.2em}}
 dialog{margin:auto;width:min(94vw,430px);max-height:min(88dvh,720px);overflow:auto;border:0;border-radius:4px;background:#f6f0df;color:#2b2a24;padding:18px 20px 20px;box-shadow:0 12px 50px #0008}
 dialog::backdrop{background:#10181266}

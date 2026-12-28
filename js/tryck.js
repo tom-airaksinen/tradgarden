@@ -14,15 +14,20 @@ export function radda(){
   addEventListener('click',e=>{const b=e.target.closest?.('button,summary');if(e.isTrusted&&raddad&&raddad.b===b&&Date.now()-raddad.tid<1000){e.stopImmediatePropagation();e.preventDefault();return}if(b)klick.set(b,Date.now())},true)}
 
 // Samma sak för fälten man skriver i, men där måste det ske medan fingret lyfts: iPhone visar bara tangentbordet om markeringen kommer direkt ur ett tryck.
-// Är fältet redan markerat utan att tangentbordet syns hjälper inte ett nytt tryck, så då släpps det och markeras om. Ett vanligt tryck lämnas i fred.
-export function raddaFalt(){const F='textarea,input:not([type=checkbox],[type=file],[readonly])',missat=new WeakSet();let nu=null,sen=0;
-  addEventListener('focusin',()=>sen=Date.now(),true);
-  addEventListener('touchstart',e=>{const t=e.changedTouches[0];nu={f:t.target.closest?.(F),id:t.identifier,x:t.clientX,y:t.clientY,tid:Date.now(),spok:e.touches.length>1}},{capture:true,passive:true});
-  addEventListener('touchcancel',()=>nu=null,{capture:true,passive:true});
-  addEventListener('touchend',e=>{const q=nu,t=[...e.changedTouches].find(t=>t.identifier===q?.id);if(!t)return;nu=null;const f=q.f;if(!f||f.disabled||Date.now()-q.tid>700||Math.hypot(t.clientX-q.x,t.clientY-q.y)>12)return;
-    const pa=document.activeElement===f,vv=globalThis.visualViewport,utan=pa&&Date.now()-sen>450&&(!vv||innerHeight-vv.height*vv.scale<100);
-    if(utan||!pa&&(q.spok||missat.has(f))){const a=f.selectionStart,b=f.selectionEnd;if(pa)f.blur();f.focus({preventScroll:!q.spok&&pa});if(pa)try{f.setSelectionRange(a,b)}catch{}}
-    setTimeout(()=>document.activeElement===f?missat.delete(f):missat.add(f),400)},{capture:true,passive:true})}
+// Därför markeras fältet här vid varje tryck, utan att vänta på telefonens egen tolkning. Är det redan markerat men tangentbordet inte syns släpps det och markeras om.
+// Hur det gick skrivs upp, bara på enheten, och visas under Fler val: det går inte att återskapa felet på en dator.
+const FL='tradgarden.falt';export const faltlogg=()=>{try{return JSON.parse(localStorage.getItem(FL))||{n:0,fel:[]}}catch{return{n:0,fel:[]}}};
+export function raddaFalt(){const F='textarea,input:not([type=checkbox],[type=file],[readonly])',iphone=/iPhone/.test(navigator.userAgent),vv=globalThis.visualViewport,hogst={};let nu=null,sen=0,rullat=0,koll=0;
+  // Tangentbordet är uppe när ytan man ser är klart lägre än den varit som högst på samma bredd
+  const hojden=()=>vv?vv.height*vv.scale:innerHeight,mat=()=>{const b=Math.round(vv?vv.width*vv.scale:innerWidth);return hogst[b]=Math.max(hogst[b]||0,hojden(),innerHeight)},uppe=()=>mat()-hojden()>100;mat();
+  const skriv=(vad,q)=>{const l=faltlogg();l.n++;if(vad)l.fel=[...l.fel,`${new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})} ${vad}${q.spok?', extra finger':''}`].slice(-6);try{localStorage.setItem(FL,JSON.stringify(l))}catch{}};
+  addEventListener('focusin',()=>sen=Date.now(),true);addEventListener('scroll',()=>rullat=Date.now(),{capture:true,passive:true});
+  addEventListener('touchstart',e=>{const t=e.changedTouches[0];nu={f:t.target.closest?.(F),id:t.identifier,x:t.clientX,y:t.clientY,tid:Date.now(),spok:e.touches.length>1,rull:Date.now()-rullat<150}},{capture:true,passive:true});
+  addEventListener('touchcancel',()=>{if(nu?.f&&iphone)skriv('avbrutet av telefonen',nu);nu=null},{capture:true,passive:true});
+  addEventListener('touchend',e=>{const q=nu,t=[...e.changedTouches].find(t=>t.identifier===q?.id);if(!t)return;nu=null;const f=q.f;if(!f||f.disabled||q.rull||rullat>q.tid||Date.now()-q.tid>700||Math.hypot(t.clientX-q.x,t.clientY-q.y)>16)return;
+    const pa=document.activeElement===f;
+    if(!pa)f.focus();else if(Date.now()-sen>450&&!uppe()){const a=f.selectionStart,b=f.selectionEnd;f.blur();f.focus({preventScroll:true});try{f.setSelectionRange(a,b)}catch{}}
+    if(iphone){clearTimeout(koll);koll=setTimeout(()=>skriv(document.activeElement!==f?'fältet släpptes':uppe()?'':'inget tangentbord',q),1100)}},{capture:true,passive:true})}
 
 // Två tryck tätt efter varandra: iPhone rullar eller förstorar då hela sidan, i vissa webbläsare även fast sidan säger nej. Därför stoppas telefonens egen tolkning och klicket görs här i stället.
 // Utanför rutorna gäller det varje tryck, i rutorna bara det andra. Tiden tas från händelsen själv, för sidan kan vara upptagen när den kommer fram.
