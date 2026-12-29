@@ -46,7 +46,7 @@ const flytta=n=>{const d=new Date(dag+'T12:00');d.setDate(d.getDate()+n);visa(is
 // Fältet är alltid lika högt som texten. Rutan ligger still medan man skriver och följer med nedåt när texten når kanten.
 function vax(skriver){const t=$('l-tack'),L=$('logg');if(!L.open)return;const y=L.scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px';L.scrollTop=y;
   if(skriver&&t.selectionEnd===t.value.length){const v=window.visualViewport,ner=t.getBoundingClientRect().bottom+12-Math.min(L.getBoundingClientRect().bottom,v?v.offsetTop+v.height:innerHeight);if(ner>0)L.scrollTop+=ner}}
-export function oppnaLogg(d){if(lager.lage==='demo'){document.dispatchEvent(new Event('prova'));return}if(lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());oppnaKal(false);visa(d||iso(new Date()));$('logg').showModal();vax()}
+export function oppnaLogg(d){if(lager.lage==='demo'){document.dispatchEvent(new Event('prova'));return}if(lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());oppnaKal(false);visa(d||iso(new Date()));$('logg').dataset.oppnad=Date.now();ljud.vila(true);$('logg').showModal();vax()}
 export function byggLogg(klar){klarCb=klar;
   const rad=$('l-vanor');for(const v in VANOR){const V=VANOR[v];if(!V.enhet){const b=el('button',{type:'button',id:'l-'+v,className:'val',textContent:V.namn});b.setAttribute('aria-pressed','false');b.onclick=()=>{const p=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',p);spara({[v]:p?1:null})};$('l-gjort').append(b);continue}
     const i=el('input',{id:'l-'+v,type:'text',inputMode:v==='somn'?'decimal':'numeric',autocomplete:'off',placeholder:'–'});
@@ -58,7 +58,7 @@ export function byggLogg(klar){klarCb=klar;
   $('logg').addEventListener('cancel',e=>{if(!$('l-kal').hidden){e.preventDefault();oppnaKal(false);$('l-rubrik').focus()}});
   $('l-foto').onchange=e=>{const l=[...e.target.files];e.target.value='';if(l.length)laggBilder(l)};
   $('l-klar').onclick=()=>{document.activeElement?.blur();$('logg').close()};
-  $('logg').onclose=()=>{tomText();const nu=JSON.stringify(lager.alla());klarCb(nu!==innan?dag:null,JSON.parse(innan||'[]'))};
+  $('logg').onclose=()=>{ljud.vila(false);tomText();const nu=JSON.stringify(lager.alla());klarCb(nu!==innan?dag:null,JSON.parse(innan||'[]'))};
   $('meny').onclose=()=>klarCb(null);
   $('logga').onclick=()=>oppnaLogg();$('mer').onclick=oppnaMeny;
   byggVisare();

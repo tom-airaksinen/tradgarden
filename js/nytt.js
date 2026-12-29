@@ -8,7 +8,7 @@ const minns=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===nu
 async function nyare(){const r=await fetch('index.html?cb='+Date.now(),{method:'HEAD',cache:'no-store'}),t=r.ok?Date.parse(r.headers.get('last-modified')):NaN;if(!t)throw Error('ingen tid');return t>min+3e4?t:0}
 // Raden längst ner i Fler val: när versionen publicerades, och en knapp när det finns en nyare
 export function versionsrad({el,p,knapp}){const n=raddade(),ut=el('div',{id:'version'}),v=new Date(min).toLocaleString('sv-SE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).replace(' kl. ',' '),rad=p('Version '+v);ut.append(rad);if(n)ut.append(p(n===1?'Ett tryck som telefonen tappade har räddats':`${n} tryck som telefonen tappade har räddats`));
-  {const f=faltlogg();if(f.fel.length)ut.append(p(`Skrivfälten strulade senast: ${f.fel.join(' · ')} (av ${f.n} tryck)`))}
+  {const f=faltlogg(),k=f.kort;if(k||f.rader.length)ut.append(p(`Skrivfälten, senast ${k?`${k.kl}: ${k.finger} tryck i rutan, ${k.falt} på ett fält, ${k.pek} pekningar`:'okänt'}${f.rader.length?'. '+f.rader.join(' · '):''}`))}
   nyare().then(t=>{if(t)ut.append(knapp('Hämta nya versionen',()=>{minns('tradgarden.uppdaterar','1');location.reload()}));else rad.textContent+=' · senaste'},()=>{});return ut}
 // Var man stod före omladdningen. Läses en gång.
 export function platsen(){try{const p=JSON.parse(minns(P));minns(P,null);return p}catch{return null}}

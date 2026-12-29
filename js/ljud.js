@@ -31,17 +31,18 @@ export function byggLjudbild(c){const ut=c.createGain(),tak=c.createDynamicsComp
     if(porl>.05)while(nastaDroppe<t+.12){nastaDroppe=Math.max(nastaDroppe,t)+mellan(.03,.17);const hz=mellan(520,1500);ton(nastaDroppe,hz,hz*mellan(1.15,1.5),mellan(.03,.075),porl*mellan(.004,.02),klam(-.9,.9,pan+mellan(-.25,.25)))}
     // Bamburöret: ett slag en stund efter att man kommit dit, sedan ungefär en gång i minuten. Fryser det är det tyst.
     if(porl<.3)nastaSlag=null;else if(nastaSlag==null)nastaSlag=t+mellan(4,8);else if(t>=nastaSlag){slag(t+.02,.2*porl,pan);slag(t+.2,.04*porl,pan);nastaSlag=t+mellan(40,75);slagen++}}}}
-let pa=false,c=null,bild=null,sist=0,sov=0,stannar=false;try{pa=localStorage.getItem(K)==='1'}catch{}
+let pa=false,c=null,bild=null,sist=0,sov=0,stannar=false,vilar=false;try{pa=localStorage.getItem(K)==='1'}catch{}
 const egna=()=>lager.lage==='moln'||lager.lage==='lokal',nyc=()=>globalThis.AudioContext||globalThis.webkitAudioContext;
 // Telefonen släpper bara fram ljud efter ett tryck
-function vack(){if(!pa||!egna()||document.hidden||!nyc())return;clearTimeout(sov);
+function vack(){if(!pa||vilar||!egna()||document.hidden||!nyc())return;clearTimeout(sov);
   if(!c){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{} // blandas med musik och följer ljudlöst läge
     c=new(nyc())();bild=byggLjudbild(c);bild.ut.gain.value=0}
   if(c.state!=='running')c.resume().catch(()=>{});bild.ut.gain.cancelScheduledValues(c.currentTime);bild.ut.gain.setTargetAtTime(1,c.currentTime,.7)}
 function tyst(tid=.35){if(!c)return;bild.ut.gain.cancelScheduledValues(c.currentTime);bild.ut.gain.setTargetAtTime(0,c.currentTime,tid);clearTimeout(sov);sov=setTimeout(()=>c.suspend().catch(()=>{}),tid*5000)}
 for(const h of['pointerup','touchend','click','keydown'])addEventListener(h,e=>{if(pa&&!e.target.closest?.('input:not([type=checkbox]),textarea')&&(!c||c.state!=='running'))vack()},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>document.hidden?tyst(.08):c&&vack());
-export const ljud={finns:()=>!!nyc(),get pa(){return pa},get lage(){return c?c.state:'inget'},satt(v){pa=v;try{v?localStorage.setItem(K,'1'):localStorage.removeItem(K)}catch{}v?vack():tyst()},
+export const ljud={finns:()=>!!nyc(),get pa(){return pa},get lage(){return c?c.state:'inget'},// Tyst medan man skriver i dagen, så att telefonen inte har ljudet igång när tangentbordet ska upp
+  vila(v){vilar=v;v?tyst(.05):c&&vack()},satt(v){pa=v;try{v?localStorage.setItem(K,'1'):localStorage.removeItem(K)}catch{}v?vack():tyst()},
   steg(q){if(!pa||!c||c.state!=='running')return;if(!egna()){if(!stannar){stannar=true;tyst()}return}stannar=false;if(c.currentTime-sist<.09&&c.currentTime>=sist)return;sist=c.currentTime;bild.steg(sist,q())}};
 // Raden i inställningarna
 export function ljudVy({el}){const b=el('input',{type:'checkbox',id:'m-ljud',className:'vaxel',checked:pa});b.setAttribute('role','switch');b.onchange=()=>ljud.satt(b.checked);
