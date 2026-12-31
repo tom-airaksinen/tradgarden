@@ -4,7 +4,8 @@ import {lager} from './lager.js';
 const $=i=>document.getElementById(i),lugnt=matchMedia('(prefers-reduced-motion:reduce)');
 const el=(t,a={},...b)=>{const e=Object.assign(document.createElement(t),a);e.append(...b);return e},klam=(a,b,x)=>Math.min(b,Math.max(a,x));
 export function bildrad(ids,taBort,pa){const r=el('div',{className:'bilder'});ids.forEach((id,i)=>{const b=el('button',{type:'button',ariaLabel:ids.length>1?`Visa bild ${i+1} av ${ids.length}`:'Visa bilden större'});b.onclick=()=>oppnaBild(ids,i,taBort);b.dataset.id=id;if(pa?.upp.has(id))b.classList.add('laddar');r.append(b);
-  lager.tumme(id).then(u=>u?b.append(el('img',{src:u,alt:''})):b.remove(),()=>b.classList.add('borta'))});for(let k=0;k<(pa?.ko||0);k++)r.append(el('span',{className:'laddar'}));
+  const borta=()=>{b.querySelector('img')?.remove();b.classList.add('borta')};
+  lager.tumme(id).then(u=>{if(!u){b.remove();return}const m=el('img',{src:u,alt:''});m.onerror=()=>{m.onerror=borta;lager.tumme(id,true).then(n=>n?m.src=n:borta(),borta)};b.append(m)},borta)});for(let k=0;k<(pa?.ko||0);k++)r.append(el('span',{className:'laddar'}));
   // Raden tonar ut åt det håll där det finns fler bilder
   const tona=()=>{const x=r.scrollLeft,kvar=r.scrollWidth-r.clientWidth-x;r.classList.toggle('fler-v',x>4);r.classList.toggle('fler-h',kvar>4)};
   r.addEventListener('scroll',tona,{passive:true});r.addEventListener('load',tona,true);new ResizeObserver(tona).observe(r);new MutationObserver(tona).observe(r,{childList:true,subtree:true});return r}
@@ -13,7 +14,7 @@ let ids=[],nr=0,radera=null,adress=[],z={k:1,x:0,y:0};
 const spar=()=>$('b-spar'),bild=()=>spar().children[nr]?.querySelector('img');
 function oppnaBild(l,i,taBort){ids=[...l];nr=i;radera=taBort;rita();if(!$('storbild').open)$('storbild').showModal();$('b-stang').focus({preventScroll:true})}
 function rita(){for(const u of adress)URL.revokeObjectURL(u);adress=[];spar().replaceChildren(...ids.map((_,i)=>el('div',{className:'b-ruta'},el('img',{alt:`Bild ${i+1} av ${ids.length}`,draggable:false}))));
-  ids.forEach((id,i)=>lager.tumme(id).then(u=>{const m=spar().children[i]?.querySelector('img');if(u&&ids[i]===id&&m&&!m.src)m.src=u},()=>{}));ga(nr,false)}
+  ids.forEach((id,i)=>lager.tumme(id).then(u=>{const m=spar().children[i]?.querySelector('img');if(u&&ids[i]===id&&m&&!m.src){m.onerror=()=>m.removeAttribute('src');m.src=u}},()=>{}));ga(nr,false)}
 // Den lilla bilden ligger framme tills originalet är färdigt att visa. Grannarna hämtas i förväg.
 function skarp(i){const ruta=spar().children[i],id=ids[i];if(!ruta||ruta.dataset.klar)return;ruta.dataset.klar=1;const m=ruta.querySelector('img');
   lager.foto(id).then(async u=>{if(!u)throw 0;if(!ruta.isConnected){URL.revokeObjectURL(u);return}adress.push(u);const n=new Image();n.src=u;await n.decode();m.src=u},()=>{throw 0}).catch(()=>{delete ruta.dataset.klar;if(!m.src)ruta.dataset.fel='Bilden gick inte att hämta.'})}

@@ -1,6 +1,7 @@
 /*! J&JS 001 Trädgården · text 1.4 · inspirerad av John & Julius Salong · https://johnandjulius.com/catalog/001-garden */
 import * as T from 'three';
 import {Water} from '../vendor/Water.js';
+import {DROPPAR,pavatten} from './vader.js';
 import {fbm,brus,steg,mix,slump} from './bas.js';
 // Ryōan-ji mäter cirka 25 × 10 meter. Här är den i skala 0,584 med samma proportioner.
 const SK=.584;export const GRUS={x0:2.6,x1:17.2,z0:.8-10*SK,z1:.8};
@@ -155,8 +156,8 @@ export function vatten(sas,mobil){if(!sas.is&&oppet)return oppet;
   o.material.uniforms.natt={value:1};const fs=o.material.fragmentShader;
   // Två av vågorna är längre än hela trädgården. De krusar inget utan skjuter hela spegelbilden i sidled, bort från stegen och stolparna.
   // Kortare vågor i stället, och mest rörelse på höjden, som i riktigt vatten.
-  o.material.fragmentShader=[['vec3 outgoingLight = albedo;','vec3 outgoingLight = albedo*natt;'],['uv / vec2( 8907.0, 9803.0 )','uv / vec2( 47.0, 53.0 )'],['uv / vec2( 1091.0, 1027.0 )','uv / vec2( 61.0, 67.0 )'],['* distortionScale;','* distortionScale * vec2(.22,.42);']]
-    .reduce((f,[a,b])=>{if(!f.includes(a))throw Error('Water.js har ändrats');return f.replace(a,b)},'uniform float natt;\n'+fs);
+  o.material.fragmentShader=[['vec3 outgoingLight = albedo;','vec3 outgoingLight = albedo*natt;if(regn>0.){float kam=clamp(dr.z,0.,1.),ljus=smoothstep(.05,.15,dot(outgoingLight,vec3(.333)));outgoingLight=mix(outgoingLight,outgoingLight*.3,kam*ljus*.75)+fogColor*.5*kam*(1.-ljus);}'],['vec3 diffuseLight = vec3(0.0);','vec3 dr=regn>0.?droppar(worldPosition.xz):vec3(0.);surfaceNormal=normalize(surfaceNormal+vec3(dr.x,0.,dr.y)*.6);vec3 diffuseLight = vec3(0.0);'],['uv / vec2( 8907.0, 9803.0 )','uv / vec2( 47.0, 53.0 )'],['uv / vec2( 1091.0, 1027.0 )','uv / vec2( 61.0, 67.0 )'],['* distortionScale;','* distortionScale * vec2(.22,.42);']]
+    .reduce((f,[a,b])=>{if(!f.includes(a))throw Error('Water.js har ändrats');return f.replace(a,b)},'uniform float natt;\n'+DROPPAR+fs);Object.assign(o.material.uniforms,pavatten);
   // Mjuka kanter, och fler bildpunkter när man zoomar in
   o.renderTarget.samples=4;const bas=mobil?576:768;let skarp=false;o.userData.zoom=z=>{const v=skarp?z>1.3:z>1.7;if(v!==skarp){skarp=v;const n=v?bas*2:bas;o.renderTarget.setSize(n,n)}};o.rotation.x=-Math.PI/2;o.position.set(-69,-.12,-50);o.userData.behall=1;return oppet=o}
 export function brygga(){

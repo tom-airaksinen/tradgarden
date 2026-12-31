@@ -32,6 +32,17 @@ const regn=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.
 const flingor=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(lada(NS,1),3));
   return new T.Points(g,new T.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,vertexShader:FALL+'uniform float skala;void main(){vec3 q=fall(position,.075+.04*position.z);q.x+=.35*sin(t*.9+position.x*40.);q.z+=.3*sin(t*.7+position.z*50.);vec4 m=viewMatrix*vec4(q,1.);gl_PointSize=clamp(skala*(.045+.05*fract(position.x*91.))/-m.z,2.,20.);gl_Position=projectionMatrix*m;}',fragmentShader:'uniform vec3 farg;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(farg*1.25,smoothstep(.5,.15,d)*.9);\n#include <colorspace_fragment>\n}'}))})();
 for(const o of[regn,flingor]){o.frustumCulled=false;o.visible=false;o.renderOrder=3}
+// Regnet på vattnet: ringar som vidgar sig och tonar bort. De böjer speglingen, och syns mörka mot himlen och ljusa mot träden.
+export const pavatten={regn:{value:0},regnTid:uni.t};
+export const DROPPAR=`uniform float regn,regnTid;
+vec3 slumpa(vec2 p,float k){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)+k*.137);q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
+// xy: lutningen, z: hur mycket kam det är här
+vec3 droppar(vec2 p){vec3 u=vec3(0.);vec2 f=fwidth(p);float px=max(f.x,f.y),syns=1.-smoothstep(.07,.2,px);if(syns<=0.)return u;
+  for(int i=0;i<4;i++){float k=float(i),c=.8+.27*k;vec2 g=p/c+k*vec2(3.7,8.1),id=floor(g);float ti=regnTid/(1.25+.2*k)+slumpa(id,k).x,n=mod(floor(ti),97.),t=fract(ti);vec3 b=slumpa(id+n*vec2(17.,31.),k+5.);if(b.z>.15+.8*regn)continue;
+    vec2 d=(fract(g)-.32-.36*b.xy)*c;float l=length(d),v=max(.014+.014*t,px*.6),r=t*.3*c,a=(1.-t)*sqrt(1.-t)*smoothstep(0.,.05,t)*min(1.,.02/v+.35);
+    float e=(l-r)/v,e2=(l-r*.5)/v,h=exp(-e*e),h2=.55*exp(-e2*e2)*step(.12,t);u+=vec3(d/max(l,.001)*(e*h+e2*h2),h+h2)*a*syns;}
+  return u;}
+`;
 export const nederbord=new T.Group();nederbord.add(regn,flingor);
-export function visaVader(w,ljus){U.sno.value=w.tacke;U.vat.value=w.regn?Math.min(1,.4+w.regn):0;regn.visible=w.regn>0;flingor.visible=w.sno>0;regn.geometry.setDrawRange(0,2*Math.round(NR*w.regn));flingor.geometry.setDrawRange(0,Math.round(NS*w.sno));uni.lut.value=Math.min(.6,(w.vind||0)*.035);uni.farg.value.setScalar(.12+.62*ljus)}
+export function visaVader(w,ljus){U.sno.value=w.tacke;pavatten.regn.value=w.regn;U.vat.value=w.regn?Math.min(1,.4+w.regn):0;regn.visible=w.regn>0;flingor.visible=w.sno>0;regn.geometry.setDrawRange(0,2*Math.round(NR*w.regn));flingor.geometry.setDrawRange(0,Math.round(NS*w.sno));uni.lut.value=Math.min(.6,(w.vind||0)*.035);uni.farg.value.setScalar(.12+.62*ljus)}
 export function fall(tid,x,z,vid,djup,skala){uni.t.value=tid;uni.mitt.value.set(x,0,z);uni.bred.value.set(vid,djup);uni.skala.value=skala}

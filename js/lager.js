@@ -9,15 +9,17 @@ const konf=EMU?{apiKey:'demo',projectId:'demo-tradgarden',authDomain:'localhost'
 const las=k=>{try{return localStorage.getItem(k)}catch{return null}},skriv=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}};
 // Små bilder till raderna, bara i minnet här. Kön hämtar dem i förväg, tre åt gången.
 const tummar=new Map(),ko=[];let igang=0;
+// De små bilderna är hela bilden i text (data:), inte en tillfällig adress: iPhone tappar sådana när appen legat i bakgrunden, och då syns ett frågetecken.
+const text=b=>new Promise((ok,nej)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>nej(r.error);r.readAsDataURL(b)});
 const url=b=>URL.createObjectURL(b),jpeg=q=>new Blob([q.bild.toUint8Array()],{type:'image/jpeg'});
 async function forminska(blob){const b=await createImageBitmap(blob),s=Math.min(1,440/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(b,0,0,c.width,c.height);b.close();const ut=await new Promise(r=>c.toBlob(r,'image/jpeg',.7));if(!ut)throw Error('tumnagel');return ut}
 const dok=async r=>{try{const s=await fb.f.getDocFromCache(r);if(s.exists())return s.data()}catch{}return(await fb.f.getDoc(r)).data()};
 const sparaBild=async(ref,dag,blob)=>fb.f.setDoc(ref,{dag,typ:'image/jpeg',bild:fb.f.Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer()))});
 const dagMed=id=>[...dagar].find(([,q])=>q.foton?.includes?.(id))?.[0];
-async function hamtaTumme(id){const t=await dok(fb.tumme(id));if(t)return url(jpeg(t));
+async function hamtaTumme(id,om){const t=!om&&await dok(fb.tumme(id));if(t)return text(jpeg(t));
   // Bilder från före tumnaglarna får sin första gången de visas
-  const q=await dok(fb.foto(id));if(!q)return null;const stor=jpeg(q);let liten;try{liten=await forminska(stor)}catch{return url(stor)}
-  const d=dagMed(id);if(d)sparaBild(fb.tumme(id),d,liten).catch(()=>{});return url(liten)}
+  const q=await dok(fb.foto(id));if(!q)return null;const stor=jpeg(q);let liten;try{liten=await forminska(stor)}catch{return text(stor)}
+  const d=dagMed(id);if(d)sparaBild(fb.tumme(id),d,liten).catch(()=>{});return text(liten)}
 function beta(){while(igang<3&&ko.length){igang++;lager.tumme(ko.shift()).catch(()=>{}).finally(()=>{igang--;beta()})}}
 let dagar=new Map(),lyssna=()=>{},fb=null,avsluta=null;
 export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,inlast:false, // inlast: de egna dagarna är framme
@@ -35,11 +37,11 @@ export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,inlast:false,
   // Ett dokument per bild, så att dagarna går snabbt att hämta och bilderna bara läses när de visas.
   async sparaFoto(id,dag,blob){if(this.lage!=='moln')throw Error('Logga in först.');const t=await forminska(blob).catch(()=>null);await Promise.all([sparaBild(fb.foto(id),dag,blob),t&&sparaBild(fb.tumme(id),dag,t)])},
   // Bilden och dagen skrivs i samma steg. Utan nät köas de och syns ändå direkt.
-  async laggFoto(d,blob){if(this.lage!=='moln')throw Error('Logga in först.');const id='f-'+crypto.randomUUID(),t=await forminska(blob).catch(()=>null);tummar.set(id,Promise.resolve(url(t||blob)));return{id,klar:Promise.all([sparaBild(fb.foto(id),d,blob),t&&sparaBild(fb.tumme(id),d,t),this.satt(d,{foton:[id]})])}},
+  async laggFoto(d,blob){if(this.lage!=='moln')throw Error('Logga in först.');const id='f-'+crypto.randomUUID(),t=await forminska(blob).catch(()=>null);tummar.set(id,text(t||blob));return{id,klar:Promise.all([sparaBild(fb.foto(id),d,blob),t&&sparaBild(fb.tumme(id),d,t),this.satt(d,{foton:[id]})])}},
   taBortFoto(d,id){const q=dagar.get(d);if(q)dagar.set(d,{...q,foton:(q.foton||[]).filter(x=>x!==id)});tummar.delete(id);return fb.taBortFoto(d,id)},
   async foto(id){if(this.lage!=='moln')return null;const q=await dok(fb.foto(id));return q?url(jpeg(q)):null},
-  // Den lilla bilden. Adressen delas av alla som visar den och ska inte frigöras.
-  tumme(id){if(this.lage!=='moln')return Promise.resolve(null);let p=tummar.get(id);if(!p){p=hamtaTumme(id);tummar.set(id,p);const glom=()=>{if(tummar.get(id)===p)tummar.delete(id)};p.then(u=>u||glom(),glom)}return p},
+  // Den lilla bilden. Med om görs den på nytt ur originalet, när den sparade inte går att visa.
+  tumme(id,om){if(this.lage!=='moln')return Promise.resolve(null);let p=om?null:tummar.get(id);if(!p){p=hamtaTumme(id,om);tummar.set(id,p);const glom=()=>{if(tummar.get(id)===p)tummar.delete(id)};p.then(u=>u||glom(),glom)}return p},
   hamtaTummar(ids){if(this.lage!=='moln')return;for(const id of ids)if(!tummar.has(id)&&!ko.includes(id))ko.push(id);beta()},
   // Dagar som skrevs på enheten före inloggningen och väntar på att följa med.
   vantar(){try{return Object.keys(JSON.parse(las(ND)||'{}')).length}catch{return 0}},
