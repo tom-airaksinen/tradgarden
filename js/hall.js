@@ -3,8 +3,8 @@
 import * as T from 'three';
 import {slump,fbm,brus,steg,mix} from './bas.js';
 const X0=-9,Z0=-7.6;
-// Sprickor: punkt och riktning i hällens egna mått, bredd, djup
-const SPR=[[.35,.1,1.25,.085,.2],[-.75,-.2,1.05,.05,.11],[1.2,0,1.5,.06,.12],[-.2,.55,.22,.045,.09]];
+// Sprickan: punkt och riktning i hällens egna mått, bredd, djup
+const SPR=[[-.75,-.2,1.05,.05,.095]];
 const spricka=(x,z)=>{let d=0,inne=0;for(const[a,b,v,br,dj]of SPR){const u=Math.cos(v),w=Math.sin(v),l=(x-a)*u+(z-b)*w,t=(x-a)*w-(z-b)*u+.34*(fbm(l*1.1+a*9,b*7)-.5)+.07*(brus(l*6+a,3)-.5),k=steg(br*2.4,br*.35,Math.abs(t))*steg(2.1,1.2,Math.abs(l));d=Math.max(d,k*dj);inne=Math.max(inne,k)}return[d,inne]};
 // Lokala mått: x mot land, z mot verandan. Ger höjd, hur mycket i en spricka och hur nära kanten.
 function form(x,z){
@@ -15,14 +15,14 @@ function form(x,z){
   return[-.34-Math.max(0,kant-1)*1.5+kulle*(.74+.2*steg(-1.2,1.6,a))+.2*(fbm(x*1.3+8,z*1.3+2)-.5)+.03*steg(0,.7,trapp)*(1-steg(.74,1,trapp))*steg(.4,.6,fbm(x*.9+50,z*.9))+.04*(fbm(x*6,z*6)-.5)+.02*(brus(x*19,z*19)-.5)-sp*steg(1.05,.6,kant),inne,kant]}
 export function hall(X,vinter){
   const g=new T.PlaneGeometry(5.4,4.3,250,200);g.rotateX(-Math.PI/2);const p=g.attributes.position,c=[],f=new T.Color(),q=new T.Color(),s=slump('hallen'),
-    berg=new T.Color(0x6a6d70),varm=new T.Color(0x6c6863),vat=new T.Color(0x3a3d40),lav=new T.Color(0x7e817b),mo=new T.Color(vinter?0x7c8a2c:0x71872e),mo2=new T.Color(vinter?0x5c6b28:0x4c6426),lov=new T.Color(0x5a4030);
-  const mossa=(x,z,y,inne)=>steg(.5,.57,fbm(x*1.05+3,z*1.05+44)*.8+fbm(x*5,z*5)*.1+.3*steg(-1.1,1.7,x)-.16*steg(-.3,1.4,z)+inne*.05)*steg(.1,.24,y);
+    berg=new T.Color(0x7b7f84),varm=new T.Color(0x7c766f),vat=new T.Color(0x3b3e41),lav=new T.Color(0xafb2a5),mo=new T.Color(vinter?0x7c8a2c:0x71872e),mo2=new T.Color(vinter?0x5c6b28:0x4c6426),lov=new T.Color(0x5a4030);
+  const mossa=(x,z,y,inne)=>steg(.5,.57,fbm(x*2+3,z*2+44)*.66+fbm(x*7,z*7)*.24+.3*steg(-1.1,1.7,x)-.16*steg(-.3,1.4,z)+inne*.05)*steg(.1,.24,y);
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);let[y,inne]=form(x,z);
     const n=fbm(x*2.2+5,z*2.2+9),fin=brus(x*24,z*24),mm=mossa(x,z,y,inne),v=y-.07*(fbm(x*2.5,z*2.5+70)-.5);
-    f.copy(berg).lerp(varm,steg(.45,.7,fbm(x*.9+60,z*.9))).multiplyScalar(.74+.3*n+.16*fin-.1*brus(x*3,z*15));
-    f.lerp(vat,steg(.2,.02,v)*.88);f.lerp(vat,steg(.5,.75,fbm(x*.6+90,z*1.1+4))*.35); // blött och svart nederst, mörka stråk högre upp
-    f.lerp(lav,steg(.52,.6,fbm(x*1.05+20,z*1.05+33)*.88+fin*.05+brus(x*7,z*7)*.07)*steg(.08,.2,y)*.8);
-    f.multiplyScalar(1-.45*inne);if(inne>.4&&y>.12)f.lerp(lov,.5*brus(x*13,z*13));
+    f.copy(berg).lerp(varm,steg(.45,.7,fbm(x*1.6+60,z*1.6))).multiplyScalar(.62+.5*n+.2*fin-.14*brus(x*3,z*15));
+    f.lerp(vat,steg(.13,-.03,v)*.82);f.lerp(vat,steg(.5,.72,fbm(x*.9+90,z*2.2+4))*.45); // blött och svart nederst, mörka stråk högre upp
+    f.lerp(lav,steg(.58,.65,fbm(x*2.4+20,z*2.4+33)*.8+fin*.14+brus(x*9,z*9)*.1)*steg(.08,.2,y)*.7);
+    f.multiplyScalar(1-.45*inne);if(inne>.4&&y>.12)f.lerp(lov,.3*brus(x*13,z*13));
     q.copy(mo2).lerp(mo,steg(.3,.75,fbm(x*8+7,z*8)*.8+.2*fin)).multiplyScalar(.62+.3*fin+.3*brus(x*46,z*46));f.lerp(q,mm);y+=mm*(.03+.012*brus(x*9,z*9)+.012*brus(x*26,z*26));
     p.setY(i,y);c.push(f.r,f.g,f.b)}
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();
