@@ -76,7 +76,7 @@ export class Vaxter{
       const u=lage==='s'?tidig(q,s,art==='lonn'?.72:.68,art==='lonn'?.2*(q.y-bot)/(topp-bot):0):lage;
       if(lage==='n')novlov(f,s);
       else if(lage==='b')art==='plommon'?f.setHSL(.94,.75,.58+s()*.14):f.setHSL(.95,.55,.88+s()*.09);
-      else if(lage==='u')f.setHSL(art==='lonn'?.03+s()*.03:.22,.5,.42+s()*.12);
+      else if(lage==='u')art==='lonn'?f.setHSL(.2+s()*.045,.58,.46+s()*.14):f.setHSL(.22,.5,.42+s()*.12);
       else if(u==='h')art==='lonn'?f.setHSL(mix(.068,.005,Math.min(1,Math.max(0,(q.y-bot)/(topp-bot)+(s()-.5)*.5)))+s()*.015,.88,.38+s()*.15):art==='korsbar'?f.setHSL(.05+s()*.06,.8,.42+s()*.14):f.setHSL(.12+s()*.03,.8,.45+s()*.12);
       else f.setHSL(art==='lonn'?.26+s()*.03:.27+s()*.04,.45,.3+s()*.16);
       this.l(typ,q,N,st*(.75+s()*.55)*(lage==='u'?.7:1),f)}
