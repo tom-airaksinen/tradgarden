@@ -56,10 +56,17 @@
 </dialog>
 <dialog id="meny" aria-label="Inställningar"><div id="m-inne"></div></dialog>
 <dialog id="prova" aria-label="Prova hur det växer"><div id="p-inne"></div></dialog>
+<dialog id="minnen" aria-labelledby="mi-rubrik">
+  <div class="mi-topp"><button type="button" id="mi-bak" hidden>‹ Alla</button><h2 id="mi-rubrik">Minnen</h2><button type="button" id="mi-stang" aria-label="Stäng">×</button></div>
+  <p id="mi-demo" hidden>Påhittade dagar</p>
+  <div id="mi-urval" role="group" aria-label="Visa"><button type="button" data-u="alla">Alla</button><button type="button" data-u="hjarta">Hjärtan</button><button type="button" data-u="bild">Med bild</button></div>
+  <div class="mi-yta"><div id="mi-vagg"></div><div id="mi-dag" hidden><div id="mi-spar" tabindex="0" aria-label="En dag i taget"></div><button type="button" class="mi-pil" id="mi-fore" aria-label="Nyare dag">‹</button><button type="button" class="mi-pil" id="mi-efter" aria-label="Äldre dag">›</button></div><div id="mi-lapp" aria-live="polite" hidden></div></div>
+  <button type="button" id="mi-dra">Dra en lapp</button>
+</dialog>
 <dialog id="storbild" aria-label="Bilder från dagen">
   <div class="b-topp"><span id="b-nr" aria-live="polite"></span><button type="button" id="b-stang" aria-label="Stäng">×</button></div>
   <div id="b-yta"><div id="b-spar"></div></div>
-  <div class="b-fot"><div id="b-pilar"><button type="button" id="b-forra" aria-label="Föregående bild">‹</button><button type="button" id="b-nasta" aria-label="Nästa bild">›</button></div><button type="button" id="b-bort" hidden>Ta bort</button></div>
+  <div class="b-fot"><button type="button" id="b-hj" class="hj" aria-label="Hjärta på bilden" hidden></button><div id="b-pilar"><button type="button" id="b-forra" aria-label="Föregående bild">‹</button><button type="button" id="b-nasta" aria-label="Nästa bild">›</button></div><button type="button" id="b-bort" hidden>Ta bort</button></div>
 </dialog>
 <script type="module" src="js/main.js"></script>
 </body>

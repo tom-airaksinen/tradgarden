@@ -10,16 +10,17 @@ export function bildrad(ids,taBort,pa){const r=el('div',{className:'bilder'});id
   const tona=()=>{const x=r.scrollLeft,kvar=r.scrollWidth-r.clientWidth-x;r.classList.toggle('fler-v',x>4);r.classList.toggle('fler-h',kvar>4)};
   r.addEventListener('scroll',tona,{passive:true});r.addEventListener('load',tona,true);new ResizeObserver(tona).observe(r);new MutationObserver(tona).observe(r,{childList:true,subtree:true});return r}
 
-let ids=[],nr=0,radera=null,adress=[],z={k:1,x:0,y:0};
+let ids=[],nr=0,radera=null,hjarta=null,adress=[],z={k:1,x:0,y:0};
 const spar=()=>$('b-spar'),bild=()=>spar().children[nr]?.querySelector('img');
-function oppnaBild(l,i,taBort){ids=[...l];nr=i;radera=taBort;rita();if(!$('storbild').open)$('storbild').showModal();$('b-stang').focus({preventScroll:true})}
+// hj: {har(id), satt(id, på), klart()} när bilden kan få ett hjärta
+export function oppnaBild(l,i,taBort,hj=null){ids=[...l];nr=i;radera=taBort;hjarta=hj;rita();if(!$('storbild').open)$('storbild').showModal();$('b-stang').focus({preventScroll:true})}
 function rita(){for(const u of adress)URL.revokeObjectURL(u);adress=[];spar().replaceChildren(...ids.map((_,i)=>el('div',{className:'b-ruta'},el('img',{alt:`Bild ${i+1} av ${ids.length}`,draggable:false}))));
   ids.forEach((id,i)=>lager.tumme(id).then(u=>{const m=spar().children[i]?.querySelector('img');if(u&&ids[i]===id&&m&&!m.src){m.onerror=()=>m.removeAttribute('src');m.src=u}},()=>{}));ga(nr,false)}
 // Den lilla bilden ligger framme tills originalet är färdigt att visa. Grannarna hämtas i förväg.
 function skarp(i){const ruta=spar().children[i],id=ids[i];if(!ruta||ruta.dataset.klar)return;ruta.dataset.klar=1;const m=ruta.querySelector('img');
   lager.foto(id).then(async u=>{if(!u)throw 0;if(!ruta.isConnected){URL.revokeObjectURL(u);return}adress.push(u);const n=new Image();n.src=u;await n.decode();m.src=u},()=>{throw 0}).catch(()=>{delete ruta.dataset.klar;if(!m.src)ruta.dataset.fel='Bilden gick inte att hämta.'})}
 function ga(i,mjukt=true){nollstall();nr=klam(0,ids.length-1,i);lagg(0,mjukt);for(const j of[nr,nr+1,nr-1])skarp(j);
-  $('b-nr').textContent=ids.length>1?`${nr+1} av ${ids.length}`:'';$('b-pilar').hidden=ids.length<2;$('b-forra').disabled=!nr;$('b-nasta').disabled=nr>=ids.length-1;const t=$('b-bort');t.hidden=!radera;t.textContent='Ta bort';delete t.dataset.saker}
+  $('b-nr').textContent=ids.length>1?`${nr+1} av ${ids.length}`:'';$('b-pilar').hidden=ids.length<2;$('b-forra').disabled=!nr;$('b-nasta').disabled=nr>=ids.length-1;const h=$('b-hj');h.hidden=!hjarta;if(hjarta)h.setAttribute('aria-pressed',hjarta.har(ids[nr]));const t=$('b-bort');t.hidden=!radera;t.textContent='Ta bort';delete t.dataset.saker}
 function lagg(dx,mjukt){spar().style.transition=mjukt&&!lugnt.matches?'transform .28s cubic-bezier(.2,.7,.3,1)':'none';spar().style.transform=`translate3d(calc(${-nr*100}% + ${dx}px),0,0)`}
 function zooma(mjukt){const m=bild();if(!m)return;const mx=(z.k-1)*m.clientWidth/2,my=(z.k-1)*m.clientHeight/2;z.x=klam(-mx,mx,z.x);z.y=klam(-my,my,z.y);m.style.transition=mjukt&&!lugnt.matches?'transform .2s':'none';m.style.transform=z.k===1?'':`translate(${z.x}px,${z.y}px) scale(${z.k})`}
 const nollstall=()=>{z={k:1,x:0,y:0};zooma()};
@@ -27,10 +28,11 @@ const nollstall=()=>{z={k:1,x:0,y:0};zooma()};
 function skala(k,p,f){const r=$('b-yta').getBoundingClientRect(),x=p.x-r.left-r.width/2,y=p.y-r.top-r.height/2;z.k=klam(1,6,k);const s=z.k/f.k;z.x=x-s*(x-f.x);z.y=y-s*(y-f.y)}
 
 export function byggVisare(){const D=$('storbild'),Y=$('b-yta'),fingrar=new Map();let drag=null,nyp=null,tapp=null;
-  const stang=()=>D.close();D.addEventListener('close',()=>{for(const u of adress)URL.revokeObjectURL(u);adress=[];spar().replaceChildren();D.style.opacity='';fingrar.clear();drag=nyp=null});
+  const stang=()=>D.close();D.addEventListener('close',()=>{hjarta?.klart();hjarta=null;for(const u of adress)URL.revokeObjectURL(u);adress=[];spar().replaceChildren();D.style.opacity='';fingrar.clear();drag=nyp=null});
   $('b-stang').onclick=stang;$('b-forra').onclick=()=>ga(nr-1);$('b-nasta').onclick=()=>ga(nr+1);
   // På hela sidan: en pil som just stängts av tappar markeringen, och då når tangenterna inte rutan
   document.addEventListener('keydown',e=>{if(!D.open)return;if(e.key==='ArrowLeft')ga(nr-1);else if(e.key==='ArrowRight')ga(nr+1);else return;e.preventDefault()});
+  $('b-hj').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.6 2.8 12.3 2.8 8.9 2.8 6.2 4.9 4.2 7.4 4.2c1.9 0 3.6 1 4.6 2.8 1-1.8 2.7-2.8 4.6-2.8 2.5 0 4.6 2 4.6 4.7 0 3.4-2.2 6.7-9.2 11.6z"/></svg>';$('b-hj').onclick=()=>{const pa=!hjarta.har(ids[nr]);hjarta.satt(ids[nr],pa);$('b-hj').setAttribute('aria-pressed',pa)};
   $('b-bort').onclick=()=>{const t=$('b-bort');if(!t.dataset.saker){t.dataset.saker=1;t.textContent='Tryck igen för att ta bort';return}const[id]=ids.splice(nr,1);radera(id);if(ids.length)rita();else stang()};
   const mitt=()=>{const[a,b]=[...fingrar.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,l:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))}};
   Y.onpointerdown=e=>{if(e.button)return;if(e.isPrimary){fingrar.clear();nyp=null}Y.setPointerCapture(e.pointerId);fingrar.set(e.pointerId,{x:e.clientX,y:e.clientY});

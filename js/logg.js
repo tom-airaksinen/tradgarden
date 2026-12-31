@@ -6,13 +6,14 @@ import {bildrad,byggVisare} from './bilder.js';
 import {halsaVy} from './halsa.js';
 import {ljud,ljudVy} from './ljud.js';
 import {versionsrad} from './nytt.js';
+import {oppnaMinnen} from './minnen.js';
 import {finns,paminnVy,meddela,sluta,vidNotis} from './paminn.js';
 const $=i=>document.getElementById(i),iso=d=>d.toLocaleDateString('sv-SE');
 const el=(t,a={},...b)=>{const e=document.createElement(t);for(const k in a)k in e&&k!=='list'?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...b);return e};
 const MAX={traning:600,somn:24};
 let dag,sparar=null,innan='',klarCb=()=>{};
 let laddar=0;export const upptagen=()=>laddar>0||!!sparar;
-export const oppen=()=>$('logg').open||$('meny').open||$('storbild').open||$('oversikt').open||$('prova').open;
+export const oppen=()=>$('logg').open||$('meny').open||$('storbild').open||$('oversikt').open||$('prova').open||$('minnen').open;
 const status=t=>$('sparat').textContent=t;
 function spara(q){status('Sparar...');const nr=spara.nr=(spara.nr||0)+1;
   const p=lager.satt(dag,q);meddela(lager.dag(dag));if(!navigator.onLine&&lager.lage==='moln'){p.catch(()=>{});status('Sparat här, laddas upp när du får nät');return}
@@ -64,7 +65,7 @@ export function byggLogg(klar){klarCb=klar;
   byggVisare();
   for(const d of[$('logg'),$('meny')])d.onclick=e=>{if(e.target===d)d.close()}}
 // Startas när dagarna är inlästa, annars öppnas inloggningen i stället för dagens kort.
-export const startaNotiser=()=>vidNotis(()=>{for(const d of[$('meny'),$('storbild'),$('oversikt')])if(d.open)d.close();if(lager.lage==='demo')oppnaMeny();else if(!$('logg').open)oppnaLogg()});
+export const startaNotiser=()=>vidNotis(()=>{for(const d of[$('meny'),$('storbild'),$('minnen'),$('oversikt')])if(d.open)d.close();if(lager.lage==='demo')oppnaMeny();else if(!$('logg').open)oppnaLogg()});
 document.addEventListener('loggain',oppnaMeny);
 const FEL={'auth/invalid-credential':'Fel e-post eller lösenord.','auth/wrong-password':'Fel e-post eller lösenord.','auth/user-not-found':'Fel e-post eller lösenord.','auth/invalid-email':'E-postadressen ser inte rätt ut.','auth/too-many-requests':'För många försök. Vänta en stund.','auth/network-request-failed':'Ingen kontakt. Är du uppkopplad?'};
 export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>el('p',{textContent:t}),knapp=(t,f,k='')=>{const b=el('button',{type:'button',className:'knapp '+k,textContent:t});b.onclick=()=>f(b);return b},fel=el('p',{className:'fel',role:'alert'});m.dataset.lage=lager.lage;
@@ -79,6 +80,7 @@ export function oppnaMeny(){const m=$('m-inne');m.replaceChildren();const p=t=>e
     else m.append(p('Dagarna du loggar sparas tills vidare bara på den här enheten. De följer med när inloggningen är på plats.'),knapp('Börja med mina dagar',()=>{$('meny').close();lager.borjaLokalt();oppnaLogg()},'fylld'))}
   // Det man kan vilja ändra ligger framme, resten under Fler val
   else{const n=lager.alla().length,moln=lager.lage==='moln',fler=el('div'),f=el('details',{id:'fler'},el('summary',{textContent:'Fler val'}),fler);f.ontoggle=()=>f.open&&f.scrollIntoView({block:'start',behavior:'smooth'});m.append(el('h2',{textContent:'Inställningar'}));if(lager.fel)m.append(el('p',{className:'fel',textContent:lager.fel}));
+    m.append(knapp('Minnen',()=>{$('meny').close();oppnaMinnen()}));
     if(moln)fler.append(knapp('Hämta från Journal',()=>journalVy(m,{el,p,knapp,stang:()=>$('meny').close()})));
     if(finns())m.append(paminnVy({el,p,knapp,fler,idag:()=>lager.dag(iso(new Date()))}));
     if(moln)m.append(halsaVy({el,p,knapp,fler}));

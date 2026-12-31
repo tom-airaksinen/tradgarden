@@ -24,11 +24,11 @@ function beta(){while(igang<3&&ko.length){igang++;lager.tumme(ko.shift()).catch(
 let dagar=new Map(),lyssna=()=>{},fb=null,avsluta=null;
 export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,inlast:false, // inlast: de egna dagarna är framme
   // Släpper bara igenom det som ser ut som en dag, vad som än ligger i lagringen.
-  dag(d){const q=dagar.get(d)||{},h={};for(const v in VANOR){const n=q.habits?.[v];if(typeof n==='number'&&n>0)h[v]=n}return{date:d,habits:h,tack:typeof q.tack==='string'&&q.tack.trim()?q.tack:null,foton:Array.isArray(q.foton)?q.foton.filter(x=>typeof x==='string'):[],...(h.flippa&&Array.isArray(q.halsa?.sprak)?{sprak:q.halsa.sprak.filter(x=>typeof x==='string')}:{})}},
+  dag(d){const q=dagar.get(d)||{},h={};for(const v in VANOR){const n=q.habits?.[v];if(typeof n==='number'&&n>0)h[v]=n}return{date:d,habits:h,tack:typeof q.tack==='string'&&q.tack.trim()?q.tack:null,foton:Array.isArray(q.foton)?q.foton.filter(x=>typeof x==='string'):[],...(k=>k.length?{hjartan:k}:{})(Object.keys(q.hjartan||{}).filter(k=>q.hjartan[k]===true)),...(h.flippa&&Array.isArray(q.halsa?.sprak)?{sprak:q.halsa.sprak.filter(x=>typeof x==='string')}:{})}},
   alla(){return[...dagar.keys()].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().map(d=>this.dag(d)).filter(q=>q.tack||q.foton.length||Object.keys(q.habits).length)},
   manad(a,m){const p=`${a}-${String(m).padStart(2,'0')}-`;return this.alla().filter(q=>q.date.startsWith(p))},
   forsta(){return this.alla()[0]?.date.slice(0,7)||null},
-  // andring: {vana: tal|null, tack: text|null, foton: [id som läggs till]}. Bara de fälten rörs, så två enheter skriver inte över varandra.
+  // andring: {vana: tal|null, tack: text|null, foton: [id som läggs till], hjartan: {dag eller bildens id: true|null}}. Bara de fälten rörs, så två enheter skriver inte över varandra.
   async satt(d,andring){andra(d,andring);
     if(this.lage==='lokal'){if(!skriv(ND,JSON.stringify(Object.fromEntries(dagar))))throw Error('Telefonen släppte inte in fler dagar.');return}
     if(this.lage==='moln')return fb.skriv(d,andring)},
@@ -61,8 +61,8 @@ export const lager={lage:'demo',harMoln:!!konf,epost:null,fel:null,inlast:false,
   async raderaAllt(){if(this.lage==='moln'){ko.length=0;tummar.clear();await fb.radera()}else skriv(ND,null);skriv(NS,null);dagar=new Map();lyssna()},
 };
 // Ändringen i minnet, innan den sparas
-function andra(d,andring){const q=dagar.get(d)||{habits:{},tack:null},n={habits:{...q.habits},tack:q.tack??null,foton:q.foton||[],halsa:{...q.halsa}};
-    for(const k in andring)if(k==='tack')n.tack=andring[k];else if(k==='halsa')Object.assign(n.halsa,andring[k]);else if(k==='foton')n.foton=[...new Set([...n.foton,...andring[k]])];else if(andring[k]==null)delete n.habits[k];else n.habits[k]=andring[k];
+function andra(d,andring){const q=dagar.get(d)||{habits:{},tack:null},n={habits:{...q.habits},tack:q.tack??null,foton:q.foton||[],halsa:{...q.halsa},...(q.hjartan?{hjartan:{...q.hjartan}}:{})};
+    for(const k in andring)if(k==='tack')n.tack=andring[k];else if(k==='halsa')Object.assign(n.halsa,andring[k]);else if(k==='hjartan'){n.hjartan={...n.hjartan};for(const h in andring[k])if(andring[k][h])n.hjartan[h]=true;else delete n.hjartan[h]}else if(k==='foton')n.foton=[...new Set([...n.foton,...andring[k]])];else if(andring[k]==null)delete n.habits[k];else n.habits[k]=andring[k];
     dagar.set(d,n)}
 function lasLokalt(){try{dagar=new Map(Object.entries(JSON.parse(las(ND)||'{}')))}catch{dagar=new Map()}lager.inlast=true}
 async function anslut(){if(fb)return;
@@ -71,7 +71,7 @@ async function anslut(){if(fb)return;
   if(EMU){a.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});f.connectFirestoreEmulator(db,'127.0.0.1',8080)}
   const mapp=()=>f.collection(db,'tradgarden',auth.currentUser.uid,'dagar');
   fb={a,f,auth,db,data:Promise.resolve(),foto:id=>f.doc(db,'tradgarden',auth.currentUser.uid,'foton',id),tumme:id=>f.doc(db,'tradgarden',auth.currentUser.uid,'tumnaglar',id),
-    skriv(d,q,b){const h={},ut={andrad:f.serverTimestamp()};for(const k in q){const v=q[k]==null?f.deleteField():q[k];k==='tack'?ut.tack=v:k==='halsa'?ut.halsa=v:k==='foton'?ut.foton=f.arrayUnion(...q[k]):h[k]=v}if(Object.keys(h).length)ut.habits=h;return b?b.set(f.doc(mapp(),d),ut,{merge:true}):f.setDoc(f.doc(mapp(),d),ut,{merge:true})},
+    skriv(d,q,b){const h={},ut={andrad:f.serverTimestamp()};for(const k in q){const v=q[k]==null?f.deleteField():q[k];k==='tack'?ut.tack=v:k==='halsa'?ut.halsa=v:k==='hjartan'?ut.hjartan=Object.fromEntries(Object.entries(q[k]).map(([h,p])=>[h,p?true:f.deleteField()])):k==='foton'?ut.foton=f.arrayUnion(...q[k]):h[k]=v}if(Object.keys(h).length)ut.habits=h;return b?b.set(f.doc(mapp(),d),ut,{merge:true}):f.setDoc(f.doc(mapp(),d),ut,{merge:true})},
     taBortFoto:(d,id)=>Promise.all([f.setDoc(f.doc(mapp(),d),{foton:f.arrayRemove(id),andrad:f.serverTimestamp()},{merge:true}),f.deleteDoc(fb.foto(id)),f.deleteDoc(fb.tumme(id))]),
     async radera(){for(const m of[f.collection(db,'tradgarden',auth.currentUser.uid,'foton'),f.collection(db,'tradgarden',auth.currentUser.uid,'tumnaglar'),mapp()]){let s;do{s=await f.getDocsFromServer(f.query(m,f.limit(m.id==='foton'?25:400)));if(s.empty)break;const b=f.writeBatch(db);s.docs.forEach(x=>b.delete(x.ref));await b.commit()}while(!s.empty)}}};
   fb.klar=new Promise(klar=>a.onAuthStateChanged(auth,u=>{avsluta?.();avsluta=null;

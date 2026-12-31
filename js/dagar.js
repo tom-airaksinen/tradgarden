@@ -18,7 +18,7 @@ export const flaggor=l=>[...new Set((l||[]).map(k=>/^fr\b/.test(k)?'FR':k==='sv'
 const TACK=['Kaffet på bryggan innan någon annan var vaken.','Att regnet slutade lagom till promenaden.','Ett långt samtal i telefon med en gammal vän.','Att vi skrattade så mycket vid middagen.','Ljuset över viken i morse.','En bok som jag inte ville skulle ta slut.','Att benen orkade hela vägen hem.','Nybakat bröd och ingen brådska.','Att någon frågade hur jag mådde och väntade på svaret.','En ledig förmiddag utan planer.','Koltrasten utanför fönstret.','Soppan som blev bättre än receptet.'];
 const MAN=(ar,m)=>`${ar}-${String(m).padStart(2,'0')}`;
 // Alltid samma månad, ett tidigare år. Finns inget sådant hänger inget minne.
-export function minnen(ar,m,start,s,hamta=pahittadManad){const ut=[],ta=(a,k,sedan)=>{if(MAN(a,k)<start)return;const l=hamta(a,k).filter(q=>q.tack||q.foton?.length);if(l.length)ut.push({...l[Math.floor(s()*l.length)],sedan})};
+export function minnen(ar,m,start,s,hamta=pahittadManad){const ut=[],ta=(a,k,sedan)=>{if(MAN(a,k)<start)return;const l=hamta(a,k).filter(q=>q.tack||q.foton?.length);/* dagar med hjärta kommer oftare */const v=l.flatMap(q=>q.hjartan?[q,q,q,q]:[q]);if(v.length)ut.push({...v[Math.floor(s()*v.length)],sedan})};
   for(let i=1;ar-i>=+start.slice(0,4);i++)ta(ar-i,m,i===1?'för ett år sedan':`för ${i} år sedan`);
   return ut}
 export function pahittadManad(ar,m,idag=new Date(),start='0'){
