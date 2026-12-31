@@ -15,6 +15,7 @@ import {hamtaHalsa} from './halsa.js';
 import {osedda,minnare} from './sett.js';
 import {arstabron} from './arstabron.js';
 import {byggDjur} from './djur.js';
+import {hall as hallen} from './hall.js';
 import {fika,fikadags} from './fika.js';
 import {byggProva,provas,taProv,medProv,slutaProva,tomd} from './prova.js';
 import {radda,raddaFalt,dubbeltryck,forstorad} from './tryck.js';radda();raddaFalt();dubbeltryck();
@@ -42,6 +43,8 @@ const himmel=new T.Mesh(new T.SphereGeometry(200,32,20),new T.ShaderMaterial({si
 function platser(fro,fn,min){const s=slump(fro),ut=[];while(ut.length<31){let bast=null,bd=-1;for(let i=0;i<40;i++){const p=fn(s);if(!p)continue;let d=9;for(const q of ut)d=Math.min(d,Math.hypot(p.x-q.x,p.z-q.z));if(d>bd){bd=d;bast=p}if(d>min*2)break}ut.push(bast)}return ut}
 const ledig=p=>M.STIG.every(q=>Math.hypot(p.x-q[0],p.z-q[1])>.62)&&[[-5.9,-4.6,.8],[-1.2,-6.4,.8],[-2.9,-2.6,.6]].every(q=>Math.hypot(p.x-q[0],p.z-q[1])>q[2])?p:null;
 const pTrad=platser('trad',s=>ledig({x:mix(-7,1.4,s()),z:mix(-10.3,-5.4,s())}),1),pBusk=platser('busk',s=>ledig({x:mix(-6.7,.9,s()),z:mix(-5.8,-.6,s())}),.8);
+// Prydnadsapeln: läge och höjd. Dagarnas träd och buskar som stod för nära har flyttats rakt ut från stammen, alla andra står kvar.
+const APEL=[-3.5,-4.9,3.3];for(const[l,r]of[[pTrad,1.35],[pBusk,.6]])for(const q of l){const x=q.x-APEL[0],z=q.z-APEL[1],d=Math.hypot(x,z)||1;if(d<r){q.x=APEL[0]+x/d*r;q.z=APEL[1]+z/d*r}}
 const pBambu=platser('bambu',s=>({x:mix(M.GRUS.x1+.75,M.GRUS.x1+2.5,s()),z:mix(-.8,1.35,s())}),.24),pMoss=platser('moss',s=>{const p={x:M.DX+mix(13.6,22,s()),z:mix(-9.5,1.8,s())};return M.damm(p.x,p.z)>.35?p:null},.9);
 const pStrand=platser('strand',s=>{const z=mix(-9,1.2,s());return Math.abs(z-M.BRYGGA.z)<1.1?null:{x:M.strandX(z)-.35+s()*.6,z}},.25);
 // Bryggan och klippan skymmer en stor del av stranden. Det som hamnat där flyttas närmare verandan, dit där det är som glesast.
@@ -101,6 +104,7 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
   const S1=(x,z,h,a,l,n,f)=>X.trad(x,M.hojd(x,z),z,h,a,l,n,f);
   const gamla=S1(-5.9,-4.6,4.7,'korsbar',lage('korsbar'),sas.korsbar==='b'?6800:4200,'gamla korsbaret'),gamla2=S1(-1.2,-6.4,4.1,'lonn',lage('lonn'),3300,'gamla lonnen');
   S1(8,-7.6,4.9,'korsbar',lage('korsbar'),5200,'bakom muren');X.hang(8,2.05,-7.55,lage('korsbar'),'over muren');rot.add(kant(X,M.hojd,sas,vinter));S1(13.4,-8.3,4.3,'lonn',lage('lonn'),2400,'lonn bakom muren');S1(15.4+M.DX,-6.9,4.4,'lonn',lage('lonn'),3300,'mosslonnen');S1(1.2,-7.7,2.7,'plommon',man===4?'b':lage('korsbar'),1500,'plommon');
+  const apel=X.apel(...APEL,M.hojd,man);
   X.tall(1.5,M.hojd(1.5,-9.6),-9.6,4.6,'tall ett');X.tall(16.8,0,-7.9,4.6,'tall tva');X.tall(4.2,0,-8.6,4.2,'tall tre');X.tall(21.6+M.DX,M.hojd(21.6+M.DX,-4.4),-4.4,2.5,'dammtall');X.tall(-7.1,M.hojd(-7.1,-7.6),-7.6,2.7,'strandtall');
   // Skogen bakom
   const s=slump('skog'),f=new T.Color();
@@ -132,7 +136,7 @@ function bygg(){byggen++;clearTimeout(bytT);vantarBygge=false;latt=3;
   }
   {const g=new T.Color();for(let i=0;i<(mobil?12000:30000);i++){const x=M.DX+mix(12.9,23,s()),z=mix(-9,2.4,s());if(M.strandkant(x,z)<.3)continue;let t=.18,X0=X;for(const q of natter){const d=Math.hypot(x-q.x,z-q.z);t+=steg(q.r,q.r*.25,d)*1.1;if(q.X&&d<q.r*.8)X0=q.X}const n=fbm(x*1.7+30,z*1.7+30),tat=t*.75+n*.45-.05>.56;if(!tat&&s()<.6)continue;
     f.setHSL(.19+s()*.06,.42,(tat?.06:.04)+s()*.06);X0.langblad(x,M.hojd(x,z)+(tat?.07+.1*brus(x*2.6,z*2.6):0),z,.018+s()*.025,.005,.02*s(),s()*6.3,f)}}
-  const mk=M.mark(sas,natter);mossan=mk.userData.vaxt;rot.add(mk,M.grus(ring),M.brygga(),M.bro(),M.sten(-9,-.22,-7.6,1.9,.5,'hall ett',0x8d8780),M.stig(),X.bygg());rot.add(rot.userData.golv=M.veranda(),rot.userData.runt=M.omgivning(sas,man),rot.userData.fika=fika());
+  const mk=M.mark(sas,natter);mossan=mk.userData.vaxt;rot.add(mk,M.grus(ring),M.brygga(),M.bro(),hallen(X,vinter),M.stig(),X.bygg());rot.add(rot.userData.golv=M.veranda(),rot.userData.runt=M.omgivning(sas,man),rot.userData.fika=fika());
   for(const q of vx){const g=new T.Group(),i=q.N.bygg();i.position.set(-q.x,-q.y,-q.z);g.position.set(q.x,q.y,q.z);g.add(i);rot.add(g);saker.push({v:q.v,x:q.x,y:q.y,z:q.z,g,tur:q.tur,hog:q.hog,med:q.med})}
   const v=M.vatten(sas,mobil);rot.add(v);rot.userData.vatten=v.material.uniforms?.time?v:null;
   const ly=M.lykta();ly.position.set(-2.9,M.hojd(-2.9,-2.6),-2.6);rot.add(ly);rot.userData.glas=ly.userData.glas;
@@ -157,7 +161,7 @@ for(const q of (demo()?minnen(ar,man,`${+START.slice(0,4)-1}-01`,mi):minnen(ar,m
   // Var fjärilarna kan sätta sig, och de grenar längst fram där en fågel får plats
   {const ut=[],h=sas.strand[1];for(const q of val){const{x,y,z}=q.p;if(q.gammal)continue;if(q.v==='flippa')ut.push({x,y:M.hojd(x,z)+sas.smatt[4]+.02,z,n:niva('flippa',q.m)});else if(q.v==='situps'&&h!=='kaveldun')ut.push({x,y:y-.4+(h==='lag'?.2:.72),z,n:1});else if(q.v==='traning'&&sas.azalea&&niva('traning',q.m)===1)ut.push({x,y:y+.07,z,n:1})}
     const fram=l=>l.filter(p=>p.y>1.6&&p.y<3.6).sort((a,b)=>b.z-a.z).slice(0,2),i=new Date(),nuet=ar===i.getFullYear()&&man===i.getMonth()+1;
-    djur.manad({rot,man,is:sas.is,blommor:ut,grenar:[...fram(gamla),...fram(gamla2)],idag:nuet,dag:nuet?i.toLocaleDateString('sv-SE'):`${ar}-${man}`})}
+    djur.manad({rot,man,is:sas.is,blommor:ut,grenar:[...fram(gamla),...fram(gamla2),...fram(apel)],idag:nuet,dag:nuet?i.toLocaleDateString('sv-SE'):`${ar}-${man}`})}
   rot.userData.golv.traverse(o=>{if(o.material)o.material.userData.tork=1}); // verandan ligger under tak
   lager.hamtaTummar(val.flatMap(q=>q.foton||[]));vadra(rot);S.add(rot);rubrik();avbryts=mycket||egna.size>0||!fram.size;nyheten=avbryts?'':'Nytt: '+uppraknat([...new Set([...fram].map(k=>k.slice(10)))].map(v=>v==='tack'?'tacksamhet':['flippa','andas'].includes(v)?VANOR[v].namn:VANOR[v].namn.toLowerCase()));const forst=saker.find(q=>q.tur);egna=new Set();visning=!still&&saker.length?byggVisning({rot,saker,till:narmare,smal:K.aspect<1,skugga:()=>{R.shadowMap.needsUpdate=true}}):null;if(!visning)sedd();narma=null;vilar=!!visning&&!avbryts&&(rort||oppen())&&visning.vila();lapp();
   if(still&&forst)till(forst.x,forst.z);ljusna()}

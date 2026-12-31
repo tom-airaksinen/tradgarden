@@ -49,6 +49,7 @@ export class Vaxter{
       const o=new T.InstancedMesh(new T.PlaneGeometry(1,1),m,L.length);
       L.forEach(([p,n,st,f,plan],i)=>{const v=n.clone();if(!plan)v.add(V(s()-.5,s()-.5,s()-.2).multiplyScalar(1.1));q.setFromUnitVectors(Z,v.normalize());q2.setFromAxisAngle(Z,k==='barr'&&!plan?(s()-.5)*1:s()*6.3);q.multiply(q2);M.compose(p,q,V(st,st,st));o.setMatrixAt(i,M);o.setColorAt(i,f)});
       o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.map,alphaTest:.42});G.add(o)}
+    if(this.frukt?.length){const o=new T.InstancedMesh(new T.SphereGeometry(1,7,5),new T.MeshStandardMaterial({roughness:.35}),this.frukt.length);this.frukt.forEach(([p,r,f],i)=>{o.setMatrixAt(i,M.compose(p,q.identity(),V(r,r*.93,r)));o.setColorAt(i,f)});o.castShadow=o.receiveShadow=true;o.frustumCulled=false;G.add(o)}
     // Långa blad och kronblad: enkla trianglar med egen färg.
     const p=[],c=[];for(const[a,b]of this.blad){p.push(...a);for(let i=0;i<a.length/3;i++)c.push(b.r,b.g,b.b)}
     if(p.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));const n=[];for(let i=0;i<p.length/3;i++)n.push(0,.9,.43);g.setAttribute('normal',new T.Float32BufferAttribute(n,3));
@@ -81,6 +82,22 @@ export class Vaxter{
       else f.setHSL(art==='lonn'?.26+s()*.03:.27+s()*.04,.45,.3+s()*.16);
       this.l(typ,q,N,st*(.75+s()*.55)*(lage==='u'?.7:1),f)}
     if(lage==='b'||lage==='h')for(let i=0;i<antal*(art==='lonn'&&stor?.42:.1);i++){const a=s()*6.3,r=Math.sqrt(s())*h*.62,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(this.hojd){const Y=this.hojd(X,Z);if(Y>-.1){lage==='b'?f.setHSL(.95,.6,.9):art==='lonn'?f.setHSL(.985+s()*.045,.7,.2+s()*.18):f.setHSL(.05+s()*.06,.65,.38);this.l(typ,V(X,Y+.025,Z),V(0,1,0),.15,f,1)}}}
+    return spets}
+  // Prydnadsapeln, efter ett träd i Årsta: vita blommor ur rosa knoppar i maj, röda äpplen från september som hänger kvar in på nyåret
+  apel(x,z,h,hojd,man){const s=slump('apeln'),y=hojd(x,z),spets=[],f=new T.Color(),bark=0x8d8172,o={bark,krok:.42,lyft:-.05,delar:3,fram:.8,bred:.85,upp:.06},topp=V(x+.06,y+h*.36,z);
+    this.ved.dra([V(x,y-.08,z),V(x-.03,y+h*.18,z),topp],t=>h*.024*(1-.2*t),bark,9);
+    for(let i=0;i<6;i++){const a=i*1.05+s()*.4,up=i%2?.75:.42;this.gren(V(x+.05,y+h*(.33+.05*(i%3)),z),V(Math.cos(a),up,Math.sin(a)).normalize(),h*(.2+s()*.04),h*.014,3,o,s,spets)}
+    this.gren(topp,V(.05,1,0).normalize(),h*.27,h*.017,3,o,s,spets);
+    for(let i=0;i<42;i++){const p=spets[Math.floor(s()*spets.length)],q=p.clone().add(V((s()-.5)*.3,h*(.05+s()*.1),(s()-.5)*.3));if(p.y>y+h*.55)this.ved.dra([p,p.clone().lerp(q,.5).add(V((s()-.5)*.05,0,0)),q],t=>.005*(1-.6*t),bark,3)} // raka årsskott
+    const L={4:700,5:950,6:1900,7:1900,8:1900,9:1700,10:900,11:110}[man]||0,intill=r=>spets[Math.floor(s()*spets.length)].clone().add(V((s()-.5)*r,(s()-.5)*r,(s()-.5)*r)),mitt=V(x,y+h*.6,z),N=q=>q.clone().sub(mitt).normalize().add(V(0,.5,.25));
+    for(let i=0;i<L;i++){const q=intill(.32);man===4?f.setHSL(.24,.5,.36+s()*.12):man===5?f.setHSL(.26,.45,.32+s()*.14):man>9?f.setHSL(.08+s()*.09,.75,.4+s()*.14):f.setHSL(man===9&&s()<.2?.15:.27+s()*.04,.42,.23+s()*.14);this.l('lov',q,N(q),(man<6?.1:.15)*(.75+s()*.5),f)}
+    if(man===5)for(let i=0;i<2300;i++){const q=intill(.3);s()<.2?f.setHSL(.95,.75,.7+s()*.1):f.setHSL(.96,.4,.9+s()*.08);this.l('blom',q,N(q),.16*(.75+s()*.5),f)}
+    // Äpplena sitter i klasar på skaft, orange nederst på trädet och mörkare röda uppåt
+    const antal={8:420,9:1100,10:1400,11:1500,12:1450,1:800,2:220}[man]||0,F=this.frukt=[];
+    while(F.length<antal){const p=spets[Math.floor(s()*spets.length)],k=2+Math.floor(s()*5),t=(p.y-y)/h;for(let j=0;j<k&&F.length<antal;j++){const a=s()*6.3,q=p.clone().add(V(Math.cos(a)*(.02+s()*.045),-.05-s()*.06,Math.sin(a)*(.02+s()*.045)));
+        this.ved.dra([p,q],()=>.0022,0x7a4a35,3);man===8?f.setHSL(.12+s()*.06,.6,.42):man===2?f.setHSL(.02,.6,.14+s()*.08):f.setHSL((1.005-.03*t+(s()<.35-.35*t?.045:.012)*s())%1,.8,(man===1?.2:.27)+s()*.1-.07*t);
+        F.push([q,.023+s()*.012,f.clone()])}}
+    if(man>9||man<2)for(let i=0;i<60;i++){const a=s()*6.3,r=Math.sqrt(s())*h*.42,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;f.setHSL(.01+s()*.03,.7,.1+s()*.12);F.push([V(X,hojd(X,Z)+.015,Z),.024,f.clone()])}
     return spets}
   furu(x,y,z,h,fro){const s=slump(fro),pt=[],f=new T.Color(),lx=(s()-.5)*1.1;for(let i=0;i<=8;i++){const t=i/8;pt.push(V(x+lx*t*t+Math.sin(i*1.3+lx*9)*.07,y+h*t,z))}
     this.ved.dra(pt.slice(0,5),t=>h*.021*(1-.25*t),0x6f5b4c,7);this.ved.dra(pt.slice(4),t=>h*.016*(1-.8*t),0xb5744a,7);
