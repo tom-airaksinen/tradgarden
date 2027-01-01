@@ -334,7 +334,7 @@ const medPlats=()=>val.filter(q=>!q.gammal).map(q=>({d:+q.dag.slice(8),v:q.v,m:q
 // Vad som växte i en månad som inte är byggd än. Bara kartan behöver veta var.
 const utanPlats=()=>hamta(ar,man).flatMap(q=>[...Object.keys(VANOR).filter(v=>niva(v,q.habits[v])).map(v=>({d:+q.date.slice(8),v,m:q.habits[v]})),...(q.tack||q.foton?.length?[{d:+q.date.slice(8),v:'tack'}]:[])]);
 byggOversikt(()=>({ar,man,demo:demo(),sas:SASONG[man-1],dagar:hamta(ar,man),val:vantarBygge?utanPlats():medPlats(),plats(){fardig();return medPlats()}}),byt,visaI,{hamta,start,ga(a,m){if(a!==ar||m!==man)bytTill(a,m)}});$('oversikt').onclose=()=>vantarBygge?bytTill(ar,man):uppdatera();
-byggMinnen({demo,alla(){if(!demo())return lager.alla();const n=new Date(),ut=[];for(let k=+DEMOSTART.slice(0,4)*12-12;k<=n.getFullYear()*12+n.getMonth();k++)ut.push(...hamtaDemo(Math.floor(k/12),k%12+1));return ut},stangd(){ask.lock(false,still);uppdatera()}});
+byggMinnen({demo,manad:()=>manStr(ar,man),alla(){if(!demo())return lager.alla();const n=new Date(),ut=[];for(let k=+DEMOSTART.slice(0,4)*12-12;k<=n.getFullYear()*12+n.getMonth();k++)ut.push(...hamtaDemo(Math.floor(k/12),k%12+1));return ut},stangd(){ask.lock(false,still);uppdatera()}});
 byggProva({demo,nu:()=>({ar,man}),bygg(){vantaHamt=false;bytTill(ar,man)},vaxten:(v,q,d)=>vaxten(v,q,d,SASONG[man-1])});
 byggLogg((d,fore)=>{if(!d){uppdatera();halsa();return}egna=nyheter(fore);vantaHamt=false;bytTill(+d.slice(0,4),+d.slice(5,7))});
 for(const h of['pointerdown','wheel','keydown'])addEventListener(h,()=>{rort=true;narma=null;if(!visning||vilar)return;if(avbryts){if(!vantarBygge)spela=null;visning.avbryt();if(!vantaHamt)sedd()}else if(visning.vila()){vilar=true;lapp()}},{capture:true,passive:true});

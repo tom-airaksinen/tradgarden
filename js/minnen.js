@@ -12,13 +12,13 @@ export function byt(text,i,fore,ny){const l=(text||'').split('\n'),STRECK=/^\s*(
   if(k===undefined){if(ny)l.push(ny)}else if(ny)l[k]=(l[k].match(STRECK)?.[0]||'')+ny;else l.splice(k,1);return l.join('\n').trim()||null}
 const datum=(d,o)=>new Date(d+'T12:00').toLocaleDateString('sv-SE',o),dagen=d=>datum(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),stor=s=>s[0].toUpperCase()+s.slice(1);
 const hj=(q,k)=>!!q.hjartan?.includes(k),hjBild=q=>q.foton.filter(f=>hj(q,f)),kar=q=>hj(q,'dag')||hjBild(q).length>0,ordnade=q=>[...hjBild(q),...q.foton.filter(f=>!hj(q,f))];
-let hamtaAlla=()=>[],demo=()=>false,M=[],urval='alla',andrat=false,stangd=()=>{};
+let manad=()=>null,hamtaAlla=()=>[],demo=()=>false,M=[],urval='alla',andrat=false,stangd=()=>{};
 const valda=()=>M.filter(q=>(q.tack||q.foton.length)&&(urval==='alla'||(urval==='hjarta'?kar(q):q.foton.length)));
 // Bilderna visas hela. Formen (höjd/bredd) är känd först när bilden laddats, så den sparas och väggen ligger still nästa gång.
 const FORM='tradgarden.former';let former={};try{former=JSON.parse(localStorage.getItem(FORM))||{}}catch{}
 const form=id=>Math.min(2.4,Math.max(.4,former[id]||4/3));let sparar=0;
 function minnsForm(m){const id=m.dataset.id,f=+(m.naturalHeight/m.naturalWidth).toFixed(3);if(!f||former[id]===f)return;former[id]=f;clearTimeout(sparar);sparar=setTimeout(()=>{try{localStorage.setItem(FORM,JSON.stringify(former))}catch{}},400);
-  const r=m.closest('.nat button'),k=m.closest('.mosaik');if(r)hojd(r,id);if(k)lagg(k)}
+  const r=m.closest('.nat button'),k=m.closest('.mosaik');if(r)hojd(r,id);if(k)lagg(k);if(r)ankra()}
 // Väggens rader är en 24-del av en kolumn höga, så att varje ruta kan få bildens egen höjd
 const hojd=(e,id)=>{const n=e.classList.contains('stor')?2:1;e.style.gridRowEnd='span '+Math.round((24*n+(n-1)*1.2)*form(id)+1.2)};
 // Dagens bilder: en eller två rader där alla i raden är lika höga. Den delning som fyller ytan bäst vinner.
@@ -37,7 +37,7 @@ function vaggen(){syn?.disconnect();syn=nyttOga($('mi-vagg'));const l=valda(),V=
         // Varje bild och varje sak har en egen plats. Hjärtan och var fjärde dags första bild blir stora.
         const stort=s()<.26;ordnade(q).forEach((id,i)=>{const h=hj(q,id)||dag&&!i;hojd(ruta(h||stort&&!i?'stor':'',bild(id,syn),...(h?[marke()]:[])),id)});
         t.forEach((x,i)=>ruta('lapp'+(x.length>48?' bred':''),el('span',{textContent:x}),el('small',{textContent:datum(q.date,{weekday:'short',day:'numeric'})}),...(dag&&!i&&!q.foton.length?[marke()]:[])))}
-      return[el('h3',{textContent:stor(datum(k+'-01',{month:'long',year:'numeric'}))}),nat]}));
+      const h=el('h3',{textContent:stor(datum(k+'-01',{month:'long',year:'numeric'}))});h.dataset.man=k;return[h,nat]}));
   if(!l.length)V.append(el('p',{className:'tomt',textContent:urval==='hjarta'?'Här hamnar dagar och bilder du ger ett hjärta.':urval==='bild'?'Inga bilder än.':'Här samlas det du skriver att du är tacksam för.'}));
   lappHojd();$('mi-dra').hidden=!M.length;for(const b of $('mi-urval').children)b.setAttribute('aria-pressed',b.dataset.u===urval);andrat=false}
 // En dag i taget, svep i sidled till nästa. Sidorna fylls när de närmar sig.
@@ -61,6 +61,10 @@ function visaDag(d){const l=valda(),P=$('mi-spar');ogat?.disconnect();P.replaceC
   ogat=new IntersectionObserver((e,o)=>{for(const x of e)if(x.isIntersecting){o.unobserve(x.target);fyll(x.target)}},{root:P,rootMargin:'0px 100%'});const i=Math.max(0,l.findIndex(q=>q.date===d));sidor=l;P.scrollTo({left:i*P.clientWidth,behavior:'instant'});for(const s of P.children)ogat.observe(s);P.focus({preventScroll:true});pilar();topp()}
 const plats=()=>{const P=$('mi-spar');return Math.round(P.scrollLeft/(P.clientWidth||1))},pilar=()=>{const i=plats();$('mi-fore').disabled=i<=0;$('mi-efter').disabled=i>=sidor.length-1};
 const ga=n=>{klarRad();const P=$('mi-spar');P.scrollTo({left:(plats()+n)*P.clientWidth,behavior:lugnt.matches?'instant':'smooth'})};
+// Det man öppnade vid ligger still medan bilderna ovanför får sin rätta höjd, tills man själv tar i väggen
+let ankare=null;const ankra=()=>{if(!ankare?.isConnected)return;const V=$('mi-vagg');if(ankare.matches('h3'))V.scrollTop+=ankare.getBoundingClientRect().top-V.getBoundingClientRect().top-(ankare.previousElementSibling?10:18);else ankare.scrollIntoView({block:'center',behavior:'instant'})};
+// Månaden man står i, eller den närmaste som har minnen
+function tillManad(k){const n=s=>+s.slice(0,4)*12+ +s.slice(5,7);let e=null;for(const h of $('mi-vagg').querySelectorAll('h3'))if(!e||Math.abs(n(h.dataset.man)-n(k))<Math.abs(n(e.dataset.man)-n(k)))e=h;ankare=e;ankra()}
 function rulla(d){const e=d&&$('mi-vagg').querySelector(`[data-d="${d}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:'instant'})}
 function tillVaggen(){klarRad();const d=!$('mi-dag').hidden&&sidor?.[plats()]?.date;$('mi-dag').hidden=$('mi-lapp').hidden=true;$('mi-vagg').inert=false;if(andrat){const y=$('mi-vagg').scrollTop;vaggen();$('mi-vagg').scrollTop=y}
   // Den dag man bläddrat till är i bild, annars ligger väggen still
@@ -73,11 +77,11 @@ function dra(){const l=valda(),q=lotta(l.length>1?l.filter(q=>q.date!==nyss[0]):
   const kn=(t,f)=>{const b=el('button',{type:'button',textContent:t});b.onclick=f;return b},en=el('div',{className:'en'},el('small',{textContent:stor(dagen(v.q.date))}));if(v.x)en.append(el('p',{textContent:v.x}));else{const b=el('span',{className:'ensam'},bild(ordnade(v.q)[0]));en.append(b)}
   $('mi-lapp').replaceChildren(el('article',{className:'blad ord dragen'},en,el('div',{className:'igen'},kn('Lägg tillbaka',tillVaggen),kn('Hela dagen',()=>{$('mi-lapp').hidden=true;visaDag(v.q.date)}),kn('Dra en till',dra))));$('mi-lapp').hidden=false;$('mi-vagg').inert=true;topp()}
 const topp=()=>{const inne=!$('mi-dag').hidden||!$('mi-lapp').hidden;$('mi-bak').hidden=!inne;$('mi-urval').style.visibility=$('mi-dra').style.visibility=inne?'hidden':''};
-export function oppnaMinnen(d){M=hamtaAlla().filter(q=>q.tack||q.foton?.length).map(q=>({...q,foton:q.foton||[]})).sort((a,b)=>a.date<b.date?1:-1);urval='alla';const D=$('minnen');$('mi-demo').hidden=!demo();D.classList.toggle('utan-hj',demo());$('mi-dag').hidden=$('mi-lapp').hidden=true;$('mi-vagg').inert=false;if(!D.open)D.showModal();vaggen();topp();$('mi-vagg').scrollTop=0;rulla(d);$('mi-stang').focus({preventScroll:true})}
-export function byggMinnen(q){hamtaAlla=q.alla;demo=q.demo;stangd=q.stangd;const D=$('minnen');
+export function oppnaMinnen(d){M=hamtaAlla().filter(q=>q.tack||q.foton?.length).map(q=>({...q,foton:q.foton||[]})).sort((a,b)=>a.date<b.date?1:-1);urval='alla';const D=$('minnen');$('mi-demo').hidden=!demo();D.classList.toggle('utan-hj',demo());$('mi-dag').hidden=$('mi-lapp').hidden=true;$('mi-vagg').inert=false;if(!D.open)D.showModal();vaggen();topp();$('mi-vagg').scrollTop=0;ankare=null;const k=manad();if(d){rulla(d);ankare=$('mi-vagg').querySelector(`[data-d="${d}"]`)}else if(k)tillManad(k);$('mi-stang').focus({preventScroll:true})}
+export function byggMinnen(q){hamtaAlla=q.alla;manad=q.manad;demo=q.demo;stangd=q.stangd;const D=$('minnen');
   $('mi-stang').onclick=()=>{klarRad();D.close()};document.addEventListener('visibilitychange',()=>document.hidden&&klarRad());addEventListener('pagehide',()=>klarRad());$('mi-bak').onclick=tillVaggen;$('mi-dra').onclick=dra;$('mi-fore').onclick=()=>ga(-1);$('mi-efter').onclick=()=>ga(1);
   $('mi-urval').onclick=e=>{const b=e.target.closest('button');if(b){urval=b.dataset.u;vaggen();$('mi-vagg').scrollTop=0}};
-  $('mi-vagg').onclick=e=>{const b=e.target.closest('[data-d]');if(b)visaDag(b.dataset.d)};$('mi-spar').addEventListener('scroll',()=>sidor&&pilar(),{passive:true});
+  for(const t of['pointerdown','touchstart','wheel','keydown'])$('mi-vagg').addEventListener(t,()=>{ankare=null},{passive:true});$('mi-vagg').onclick=e=>{const b=e.target.closest('[data-d]');if(b)visaDag(b.dataset.d)};$('mi-spar').addEventListener('scroll',()=>sidor&&pilar(),{passive:true});
   D.addEventListener('cancel',e=>{if(e.target===D&&!$('mi-bak').hidden){e.preventDefault();tillVaggen()}});
   D.addEventListener('keydown',e=>{if(!$('mi-dag').hidden&&!$('storbild').open&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();ga(e.key==='ArrowRight'?1:-1)}});
   // Vrids telefonen ska samma dag vara kvar
