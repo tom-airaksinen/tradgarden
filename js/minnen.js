@@ -29,15 +29,17 @@ function lagg(k){const b=[...k.children],a=b.map(x=>1/form(x.querySelector('img'
 let syn=null;const bild=(id,oga)=>{const m=el('img',{alt:'',draggable:false});m.dataset.id=id;m.addEventListener('load',()=>minnsForm(m));oga?oga.observe(m):ladda(m);return m};
 const ladda=m=>lager.tumme(m.dataset.id).then(u=>{if(!u){m.parentElement?.classList.add('borta');return}m.onerror=()=>{m.onerror=null;lager.tumme(m.dataset.id,true).then(n=>n&&(m.src=n),()=>{})};m.src=u},()=>m.parentElement?.classList.add('borta'));
 const nyttOga=rot=>new IntersectionObserver((l,o)=>{for(const e of l)if(e.isIntersecting){o.unobserve(e.target);ladda(e.target)}},{root:rot,rootMargin:'60% 100%'});
+// Lapparna är så höga som texten. Allt mäts först och sätts sedan, annars räknar webbläsaren om väggen för varje lapp.
+function lappHojd(){const l=[...$('mi-vagg').querySelectorAll('.lapp')];if(!l.length)return;const u=parseFloat(getComputedStyle(l[0].parentElement).gridAutoRows),h=l.map(e=>e.firstChild.offsetHeight+e.children[1].offsetHeight+24);l.forEach((e,i)=>e.style.gridRowEnd='span '+Math.ceil(h[i]/u))}
 const marke=()=>{const i=el('i');i.innerHTML=HJ;return i};
 function vaggen(){syn?.disconnect();syn=nyttOga($('mi-vagg'));const l=valda(),V=$('mi-vagg'),man=[...new Set(l.map(q=>q.date.slice(0,7)))];
   V.replaceChildren(...man.flatMap(k=>{const nat=el('div',{className:'nat'});for(const q of l.filter(q=>q.date.startsWith(k))){const s=slump('vagg'+q.date),t=saker(q.tack),dag=hj(q,'dag'),ruta=(klass,...b)=>{const e=el('button',{type:'button',className:klass,ariaLabel:dagen(q.date)},...b);e.dataset.d=q.date;nat.append(e);return e};
-        // En bild per dag, fler om de har hjärta. Hjärtan och var fjärde dag får en stor.
-        const f=ordnade(q).slice(0,Math.max(1,Math.min(3,hjBild(q).length))),stort=s()<.26;f.forEach((id,i)=>{const h=hj(q,id)||dag&&!i;hojd(ruta(h||stort&&!i?'stor':'',bild(id,syn),...(h?[marke()]:[]),...(!i&&q.foton.length>f.length?[el('b',{textContent:q.foton.length+' bilder'})]:[])),id)});
-        if(t.length)ruta('lapp'+(t[0].length>70||dag&&!f.length||!f.length&&s()<.3?' bred':''),el('span',{textContent:t[0]}),...(t.length>1?[el('small',{textContent:`och ${t.length-1} till`})]:[]),...(dag&&!f.length?[marke()]:[]))}
+        // Varje bild och varje sak har en egen plats. Hjärtan och var fjärde dags första bild blir stora.
+        const stort=s()<.26;ordnade(q).forEach((id,i)=>{const h=hj(q,id)||dag&&!i;hojd(ruta(h||stort&&!i?'stor':'',bild(id,syn),...(h?[marke()]:[])),id)});
+        t.forEach((x,i)=>ruta('lapp'+(x.length>48?' bred':''),el('span',{textContent:x}),el('small',{textContent:datum(q.date,{weekday:'short',day:'numeric'})}),...(dag&&!i&&!q.foton.length?[marke()]:[])))}
       return[el('h3',{textContent:stor(datum(k+'-01',{month:'long',year:'numeric'}))}),nat]}));
   if(!l.length)V.append(el('p',{className:'tomt',textContent:urval==='hjarta'?'Här hamnar dagar och bilder du ger ett hjärta.':urval==='bild'?'Inga bilder än.':'Här samlas det du skriver att du är tacksam för.'}));
-  $('mi-dra').hidden=!M.length;for(const b of $('mi-urval').children)b.setAttribute('aria-pressed',b.dataset.u===urval);andrat=false}
+  lappHojd();$('mi-dra').hidden=!M.length;for(const b of $('mi-urval').children)b.setAttribute('aria-pressed',b.dataset.u===urval);andrat=false}
 // En dag i taget, svep i sidled till nästa. Sidorna fylls när de närmar sig.
 let sidor=null,ogat=null;
 const hjarta=(pa,namn)=>{const b=el('button',{type:'button',className:'hj',ariaLabel:namn});b.innerHTML=HJ;b.setAttribute('aria-pressed',pa);return b};
@@ -79,5 +81,5 @@ export function byggMinnen(q){hamtaAlla=q.alla;demo=q.demo;stangd=q.stangd;const
   D.addEventListener('cancel',e=>{if(e.target===D&&!$('mi-bak').hidden){e.preventDefault();tillVaggen()}});
   D.addEventListener('keydown',e=>{if(!$('mi-dag').hidden&&!$('storbild').open&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();ga(e.key==='ArrowRight'?1:-1)}});
   // Vrids telefonen ska samma dag vara kvar
-  let b=innerWidth,sist=0;$('mi-spar').addEventListener('scroll',()=>{if(innerWidth===b)sist=plats()},{passive:true});addEventListener('resize',()=>{if(innerWidth===b)return;b=innerWidth;const P=$('mi-spar');if(!$('mi-dag').hidden)P.scrollTo({left:sist*P.clientWidth,behavior:'instant'})});
+  let b=innerWidth,sist=0;$('mi-spar').addEventListener('scroll',()=>{if(innerWidth===b)sist=plats()},{passive:true});addEventListener('resize',()=>{if(innerWidth===b)return;b=innerWidth;if(D.open)lappHojd();const P=$('mi-spar');if(!$('mi-dag').hidden)P.scrollTo({left:sist*P.clientWidth,behavior:'instant'})});
   D.onclose=()=>{klarRad();syn?.disconnect();ogat?.disconnect();$('mi-vagg').replaceChildren();$('mi-spar').replaceChildren();$('mi-lapp').replaceChildren();sidor=null;stangd()}}
