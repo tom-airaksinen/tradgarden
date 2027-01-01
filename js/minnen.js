@@ -10,7 +10,7 @@ export const saker=t=>(t||'').split('\n').map(r=>r.replace(/^\s*(?:[-–—•*�
 // Byter sak nummer i i dagens text. Streck, tomrader och allt annat i texten ligger kvar. Har raden hunnit ändras på en annan enhet läggs den nya till i stället.
 export function byt(text,i,fore,ny){const l=(text||'').split('\n'),STRECK=/^\s*(?:[-–—•*·]\s*)+/,ren=r=>r.replace(STRECK,'').trim(),med=l.map((r,k)=>k).filter(k=>ren(l[k]));let k=med[i];if(k===undefined||ren(l[k])!==fore)k=med.find(k=>ren(l[k])===fore);
   if(k===undefined){if(ny)l.push(ny)}else if(ny)l[k]=(l[k].match(STRECK)?.[0]||'')+ny;else l.splice(k,1);return l.join('\n').trim()||null}
-const datum=(d,o)=>new Date(d+'T12:00').toLocaleDateString('sv-SE',o),dagen=d=>datum(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),stor=s=>s[0].toUpperCase()+s.slice(1);
+const datum=(d,o)=>new Date(d+'T12:00').toLocaleDateString('sv-SE',o),kort=d=>datum(d,{day:'numeric',month:'short',year:'numeric'}).replaceAll('.',''),dagen=d=>datum(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),stor=s=>s[0].toUpperCase()+s.slice(1);
 const hj=(q,k)=>!!q.hjartan?.includes(k),hjBild=q=>q.foton.filter(f=>hj(q,f)),kar=q=>hj(q,'dag')||hjBild(q).length>0,ordnade=q=>[...hjBild(q),...q.foton.filter(f=>!hj(q,f))];
 let manad=()=>null,hamtaAlla=()=>[],demo=()=>false,M=[],urval='alla',andrat=false,stangd=()=>{};
 const valda=()=>M.filter(q=>(q.tack||q.foton.length)&&(urval==='alla'||(urval==='hjarta'?kar(q):q.foton.length)));
@@ -35,8 +35,8 @@ const marke=()=>{const i=el('i');i.innerHTML=HJ;return i};
 function vaggen(){syn?.disconnect();syn=nyttOga($('mi-vagg'));const l=valda(),V=$('mi-vagg'),man=[...new Set(l.map(q=>q.date.slice(0,7)))];
   V.replaceChildren(...man.flatMap(k=>{const nat=el('div',{className:'nat'});for(const q of l.filter(q=>q.date.startsWith(k))){const s=slump('vagg'+q.date),t=saker(q.tack),dag=hj(q,'dag'),ruta=(klass,...b)=>{const e=el('button',{type:'button',className:klass,ariaLabel:dagen(q.date)},...b);e.dataset.d=q.date;nat.append(e);return e};
         // Varje bild och varje sak har en egen plats. Hjärtan och var fjärde dags första bild blir stora.
-        const stort=s()<.26;ordnade(q).forEach((id,i)=>{const h=hj(q,id)||dag&&!i;hojd(ruta(h||stort&&!i?'stor':'',bild(id,syn),...(h?[marke()]:[])),id)});
-        t.forEach((x,i)=>ruta('lapp'+(x.length>48?' bred':''),el('span',{textContent:x}),el('small',{textContent:datum(q.date,{weekday:'short',day:'numeric'})}),...(dag&&!i&&!q.foton.length?[marke()]:[])))}
+        const stort=s()<.26;ordnade(q).forEach((id,i)=>{const h=hj(q,id)||dag&&!i;hojd(ruta(h||stort&&!i?'stor':'',bild(id,syn),...(h?[marke()]:[]),...(i?[]:[el('b',{textContent:kort(q.date)})])),id)});
+        t.forEach((x,i)=>ruta('lapp'+(x.length>48?' bred':''),el('span',{textContent:x}),el('small',{textContent:kort(q.date)}),...(dag&&!i&&!q.foton.length?[marke()]:[])))}
       const h=el('h3',{textContent:stor(datum(k+'-01',{month:'long',year:'numeric'}))});h.dataset.man=k;return[h,nat]}));
   if(!l.length)V.append(el('p',{className:'tomt',textContent:urval==='hjarta'?'Här hamnar dagar och bilder du ger ett hjärta.':urval==='bild'?'Inga bilder än.':'Här samlas det du skriver att du är tacksam för.'}));
   lappHojd();$('mi-dra').hidden=!M.length;for(const b of $('mi-urval').children)b.setAttribute('aria-pressed',b.dataset.u===urval);andrat=false}
@@ -62,7 +62,7 @@ function visaDag(d){const l=valda(),P=$('mi-spar');ogat?.disconnect();P.replaceC
 const plats=()=>{const P=$('mi-spar');return Math.round(P.scrollLeft/(P.clientWidth||1))},pilar=()=>{const i=plats();$('mi-fore').disabled=i<=0;$('mi-efter').disabled=i>=sidor.length-1};
 const ga=n=>{klarRad();const P=$('mi-spar');P.scrollTo({left:(plats()+n)*P.clientWidth,behavior:lugnt.matches?'instant':'smooth'})};
 // Det man öppnade vid ligger still medan bilderna ovanför får sin rätta höjd, tills man själv tar i väggen
-let ankare=null;const ankra=()=>{if(!ankare?.isConnected)return;const V=$('mi-vagg');if(ankare.matches('h3'))V.scrollTop+=ankare.getBoundingClientRect().top-V.getBoundingClientRect().top-(ankare.previousElementSibling?10:18);else ankare.scrollIntoView({block:'center',behavior:'instant'})};
+let ankare=null;const ankra=()=>{if(!ankare?.isConnected)return;const V=$('mi-vagg');if(ankare.matches('h3'))V.scrollTop+=ankare.nextElementSibling.getBoundingClientRect().top-V.getBoundingClientRect().top-ankare.offsetHeight;else/* rubriken sitter fast, så det är rutorna under den som mäts */ ankare.scrollIntoView({block:'center',behavior:'instant'})};
 // Månaden man står i, eller den närmaste som har minnen
 function tillManad(k){const n=s=>+s.slice(0,4)*12+ +s.slice(5,7);let e=null;for(const h of $('mi-vagg').querySelectorAll('h3'))if(!e||Math.abs(n(h.dataset.man)-n(k))<Math.abs(n(e.dataset.man)-n(k)))e=h;ankare=e;ankra()}
 function rulla(d){const e=d&&$('mi-vagg').querySelector(`[data-d="${d}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:'instant'})}
