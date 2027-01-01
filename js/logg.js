@@ -19,8 +19,10 @@ function spara(q){status('Sparar...');const nr=spara.nr=(spara.nr||0)+1;
   const p=lager.satt(dag,q);meddela(lager.dag(dag));if(!navigator.onLine&&lager.lage==='moln'){p.catch(()=>{});status('Sparat här, laddas upp när du får nät');return}
   p.then(()=>nr===spara.nr&&status('Sparat'),()=>status('Kunde inte spara. Prova igen.'))}
 function tomText(){if(!sparar)return;clearTimeout(sparar.t);const{d,v}=sparar;sparar=null;const f=dag;dag=d;spara({tack:v.trim()||null});dag=f}
+// Fram till halv tre på natten hör man till dagen som var. Den skrivs då ut med datum, så att det inte går att ta miste.
+const natt=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()<150},dagnu=()=>{const n=new Date();if(natt())n.setDate(n.getDate()-1);return iso(n)};
 function visa(d){tomText();const idag=iso(new Date());dag=d>idag?idag:d;const q=lager.dag(dag);$('l-fram').disabled=dag>=idag;
-  const g=iso(new Date(Date.now()-864e5));$('l-rubrik').textContent=dag===idag?'I dag':dag===g?'I går':new Date(dag+'T12:00').toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
+  const g=iso(new Date(Date.now()-864e5));$('l-rubrik').textContent=dag===idag?'I dag':dag===g&&!natt()?'I går':new Date(dag+'T12:00').toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
   $('l-tack').value=q.tack||'';for(const v in VANOR){const e=$('l-'+v);if(VANOR[v].enhet)e.value=q.habits[v]!=null?String(q.habits[v]).replace('.',','):'';else e.setAttribute('aria-pressed',!!q.habits[v])}$('l-fotoknapp').hidden=lager.lage!=='moln';visaBilder();status('');vax();if(!$('l-kal').hidden){kal=dag.slice(0,7);ritaKal()}}
 // Egen kalender under dagens namn. Dagar där något vuxit har en prick, och månadens namn byter till årets månader.
 let kal='',kalAr=false;const tva=n=>String(n).padStart(2,'0'),vuxit=q=>!!(q.tack||q.foton.length||Object.keys(q.habits).some(v=>niva(v,q.habits[v])));
@@ -47,7 +49,7 @@ const flytta=n=>{const d=new Date(dag+'T12:00');d.setDate(d.getDate()+n);visa(is
 // Fältet är alltid lika högt som texten. Rutan ligger still medan man skriver och följer med nedåt när texten når kanten.
 function vax(skriver){const t=$('l-tack'),L=$('logg');if(!L.open)return;const y=L.scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px';L.scrollTop=y;
   if(skriver&&t.selectionEnd===t.value.length){const v=window.visualViewport,ner=t.getBoundingClientRect().bottom+12-Math.min(L.getBoundingClientRect().bottom,v?v.offsetTop+v.height:innerHeight);if(ner>0)L.scrollTop+=ner}}
-export function oppnaLogg(d){if(lager.lage==='demo'){document.dispatchEvent(new Event('prova'));return}if(lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());oppnaKal(false);visa(d||iso(new Date()));$('logg').dataset.oppnad=Date.now();ljud.vila(true);$('logg').showModal();vax()}
+export function oppnaLogg(d){if(lager.lage==='demo'){document.dispatchEvent(new Event('prova'));return}if(lager.lage==='hamtar'){oppnaMeny();return}innan=JSON.stringify(lager.alla());oppnaKal(false);visa(d||dagnu());$('logg').dataset.oppnad=Date.now();ljud.vila(true);$('logg').showModal();vax()}
 export function byggLogg(klar){klarCb=klar;
   const rad=$('l-vanor');for(const v in VANOR){const V=VANOR[v];if(!V.enhet){const b=el('button',{type:'button',id:'l-'+v,className:'val',textContent:V.namn});b.setAttribute('aria-pressed','false');b.onclick=()=>{const p=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',p);spara({[v]:p?1:null})};$('l-gjort').append(b);continue}
     const i=el('input',{id:'l-'+v,type:'text',inputMode:v==='somn'?'decimal':'numeric',autocomplete:'off',placeholder:'–'});
