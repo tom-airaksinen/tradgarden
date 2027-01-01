@@ -23,3 +23,7 @@ Driftsättning från `push/`: skapa KV med `npx wrangler kv namespace create tra
 Import från Apples Journal finns i `js/journal.js` och kräver Safari (HEIC). Test: `test/journal.mjs`, i en egen emulatorkörning.
 
 Loggning finns i `js/logg.js`, lagring och inloggning i `js/lager.js`. Test: `test/moln.mjs` mot Firebase-emulatorerna för auth och firestore, med `playwright-core` installerat.
+
+## Om-sidan
+
+`om/` är en egen sida som berättar om trädgården och hur man gör en egen. Alla bilder och filmer kommer från påhittade dagar. Test: `test/om.mjs`. Den har `noindex` tills den är godkänd.
